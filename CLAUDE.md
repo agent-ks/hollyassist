@@ -11,6 +11,7 @@ language and give click-by-click steps for anything they must do themselves.
 - Apply database changes automatically during the Vercel build, without deleting existing data.
 - The owner does the Vercel and Neon setup. Do not put the app online; give click-by-click steps instead
   (keep `docs/DEPLOY.md` up to date).
+- The GitHub repository is public, so nothing private may be committed or written in a pull request.
 - Open a pull request when finished, and explain it in plain language.
 
 ## Database changes
@@ -28,6 +29,8 @@ language and give click-by-click steps for anything they must do themselves.
   query is limited to that trip. Hiding a button is never the access check.
 - `app/**/page.tsx`, `components`: the screens. `useLive` refreshes every 15 seconds and on focus; `useSave` keeps
   what was typed when saving fails. Keep form state apart from `useLive` data, so a refresh never overwrites typing.
+- Checklists: every query on `checklist_items` uses `VISIBLE` or `requireItem` from `lib/checklist.ts`, so another
+  family's private items are never sent, and look the same as items that don't exist.
 - `lib`: shared code. Money calculations (prompt 3) go in their own module with no screen or database code.
 - A person is remembered by a private key in an httpOnly cookie. The database stores only its hash.
 - Keep every form to F1 to F4: defaults go in the one-line `Defaults` control, not in extra fields.

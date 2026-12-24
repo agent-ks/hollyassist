@@ -22,3 +22,10 @@ export function dateRange(start: string, end: string): string {
   const sameYear = start.slice(0, 4) === end.slice(0, 4);
   return `${format(start, sameYear ? { day: "numeric", month: "short" } : full)} – ${format(end, full)}`;
 }
+
+/** The return checklist comes first from the day before the trip ends (C4). */
+export function returnFirst(endDate: string, day: string): boolean {
+  const dayBefore = new Date(endDate);
+  dayBefore.setUTCDate(dayBefore.getUTCDate() - 1);
+  return day >= dayBefore.toISOString().slice(0, 10);
+}

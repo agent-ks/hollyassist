@@ -1,4 +1,3 @@
-import { NextRequest, type NextResponse } from "next/server";
 import { expect, test } from "vitest";
 import * as invites from "@/app/api/invites/[code]/route";
 import * as me from "@/app/api/me/route";
@@ -8,38 +7,7 @@ import * as families from "@/app/api/trips/[tripId]/families/route";
 import * as family from "@/app/api/trips/[tripId]/families/[familyId]/route";
 import * as details from "@/app/api/trips/[tripId]/me/route";
 import * as trip from "@/app/api/trips/[tripId]/route";
-
-/** One phone: keeps its own cookie, like a browser. */
-class Phone {
-  cookie = "";
-  async call(
-    handler: (req: NextRequest, ctx: { params: Promise<any> }) => Promise<NextResponse>,
-    params: Record<string, string> = {},
-    body?: unknown,
-  ) {
-    const req = new NextRequest("http://test.local/", {
-      method: body ? "POST" : "GET",
-      body: body ? JSON.stringify(body) : undefined,
-      headers: this.cookie ? { cookie: this.cookie } : {},
-    });
-    const res = await handler(req, { params: Promise.resolve(params) });
-    const set = res.headers.get("set-cookie");
-    if (set) this.cookie = set.split(";")[0];
-    return { status: res.status, setCookie: set, data: await res.json() };
-  }
-}
-
-const NEW_TRIP = {
-  name: "Lake house", startDate: "2027-01-03", endDate: "2027-01-10", memberName: "Ana", familyName: "Lopez",
-};
-
-async function tripWithTwoFamilies() {
-  const admin = new Phone();
-  const { tripId } = (await admin.call(trips.POST, {}, NEW_TRIP)).data;
-  const added = await admin.call(families.POST, { tripId }, { name: "Chen", adults: 1, children: 2 });
-  const { data } = await admin.call(trip.GET, { tripId });
-  return { admin, tripId, chen: added.data.familyId as string, code: data.inviteCode as string, lopez: data.families[0].id as string };
-}
+import { NEW_TRIP, Phone, tripWithTwoFamilies } from "./helpers";
 
 test("creating a trip fills in the defaults and makes its creator the admin", async () => {
   const admin = new Phone();

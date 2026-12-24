@@ -44,3 +44,26 @@ export type Invite = {
   tripId: string | null;
   lastName: string;
 };
+
+export type Leg = "going" | "return";
+export type Tick = { name: string; familyName: string };
+
+export type ChecklistItem = {
+  id: string;
+  name: string;
+  /** False means only the member's own family can see it. */
+  shared: boolean;
+  onGoing: boolean;
+  onReturn: boolean;
+  /** Added by this member. */
+  mine: boolean;
+  going: Tick | null;
+  return: Tick | null;
+};
+
+export type Checklist = {
+  tripName: string;
+  endDate: string;
+  familyName: string;
+  items: ChecklistItem[];
+};

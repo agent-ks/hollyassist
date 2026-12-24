@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { CURRENCIES, MAX_NAME, MAX_PEOPLE } from "./options";
 import { AppError } from "./http";
+import type { Leg } from "./types";
 
 export type Body = Record<string, unknown>;
 
@@ -51,4 +52,15 @@ export function familyFields(body: Body) {
     adults: count(body.adults, 2, 1, "adults"),
     children: count(body.children, 0, 0, "children"),
   };
+}
+
+export function flag(value: unknown, fallback: boolean): boolean {
+  if (value === undefined) return fallback;
+  if (typeof value !== "boolean") throw new AppError(400, "Something was missing. Please try again.");
+  return value;
+}
+
+export function leg(value: unknown): Leg {
+  if (value !== "going" && value !== "return") throw new AppError(400, "Choose the going or return checklist.");
+  return value;
 }

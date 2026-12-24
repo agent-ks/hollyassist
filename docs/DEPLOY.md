@@ -2,27 +2,21 @@
 
 Everything here uses free plans. Button names on these sites change now and then, so look for the closest match.
 
-## 1. Move the repository to your personal GitHub account
+## 1. Check that the repository is public
 
 Vercel's free (Hobby) plan does not deploy **private** repositories that belong to a GitHub **organization**, and
-`agent-ks` is an organization. Moving the repository is free and keeps it private.
+`agent-ks` is an organization. The repository is public, so nothing more is needed.
 
-1. Merge the open pull request first, using **Create a merge commit** (see step 5 for why).
-2. On GitHub, open the repository, then **Settings**.
-3. Scroll to **Danger Zone** at the bottom and click **Transfer**.
-4. Choose your personal account as the new owner, type the confirmation and finish.
-
-Afterwards, choose the repository at its new address when you start a new Claude Code session. GitHub may ask you to
-allow the Claude app on your personal account.
-
-(The alternatives are making the repository public, or paying for Vercel Pro.)
+Anyone can read a public repository, so never put the database address or any password in a file, pull request or
+comment. To make the repository private again, first move it to a personal GitHub account
+(**Settings → Danger Zone → Transfer**), and from then on merge pull requests with **Create a merge commit**.
 
 ## 2. Create the project on Vercel
 
 1. Go to <https://vercel.com/signup>, choose the **Hobby** plan for personal use, and click **Continue with GitHub**.
-   Sign in with the same GitHub account that merges your pull requests.
 2. Click **Add New…**, then **Project**.
-3. If the repository isn't listed, click the link to adjust GitHub permissions and allow `hollyassist`.
+3. If the repository isn't listed, click the link to adjust GitHub permissions, choose **agent-ks** and allow
+   `hollyassist`.
 4. Click **Import** beside `hollyassist`. Change no settings, and click **Deploy**.
 5. **This first attempt will fail** with "DATABASE_URL is not set". That is expected: the database comes next.
 
@@ -36,13 +30,17 @@ allow the Claude app on your personal account.
 5. In the project, open **Settings**, then **Environment Variables**, and check that `DATABASE_URL` is listed. You never
    need to copy or share its value.
 
+If the build still says "DATABASE_URL is not set" after redeploying, the database isn't connected to the project. Open
+**Storage**, click the database, then **Connect Project**, and check the environment and prefix as above. A longer name
+such as `STORAGE_DATABASE_URL` means that a prefix was added: disconnect it and connect again without one.
+
 Not in or near Australia? Pick the Neon region nearest you, and ask Claude to change `syd1` in `vercel.json` to match.
 
 ## 4. Deploy again
 
 1. Open **Deployments**, click the **…** menu beside the failed one, then **Redeploy**.
-2. Wait for **Ready**. The build log should say "Applied 001_trips_and_invites.sql".
-3. On the project's overview page, find the address under **Domains**, such as `hollyassist.vercel.app`.
+2. Wait for **Ready**. The build log should say "Database is up to date."
+3. On the project's overview page, find the address under **Domains**, such as `hollyassist-umber.vercel.app`.
 
 **Always open and share the app from that address.** Vercel also makes longer addresses for each deployment; those ask
 visitors to sign in to Vercel, so an invite link copied from one won't work for the other families.
@@ -51,9 +49,8 @@ visitors to sign in to Vercel, so an invite link copied from one won't work for 
 
 Merging a pull request puts the new version online by itself, including any database changes.
 
-When merging, choose **Create a merge commit**, not squash or rebase. On the free plan Vercel only deploys a private
-repository when the latest change is under your name, and a merge commit is. For the same reason, Vercel may show a
-"blocked" message on a pull request before it is merged. You can ignore that.
+Vercel may also build a preview of a pull request before it is merged. The preview's pages open but can't load or save
+anything, because the database is connected to **Production** only. That protects your real trips.
 
 ## 6. Check that it works
 
