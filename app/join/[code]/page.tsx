@@ -21,6 +21,14 @@ export default function Join() {
   }, [joined, router]);
   if (!invite || joined) return <Waiting error={loadError} retry={refresh} />;
 
+  if (invite.completed) {
+    return (
+      <Page title={invite.name}>
+        <p>This trip is complete, so nobody new can join. Ask the trip admin to reopen it.</p>
+      </Page>
+    );
+  }
+
   const name = typedName ?? invite.lastName;
   const familyId = invite.families.some((f) => f.id === picked) ? picked : "";
   const join = () =>

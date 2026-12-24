@@ -2,7 +2,7 @@
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { ExpenseForm } from "@/components/expense-form";
-import { Page, Stale, TripTabs, Waiting } from "@/components/ui";
+import { Completed, Page, Stale, TripTabs, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
 import { shortDate } from "@/lib/dates";
 import { formatAmount } from "@/lib/money";
@@ -28,7 +28,9 @@ export default function ExpensesPage() {
     <Page title={money.tripName} back>
       <TripTabs tripId={tripId} current="Expenses" />
       <Stale error={error} />
-      {editing === "add" ? (
+      {money.completed ? (
+        <Completed />
+      ) : editing === "add" ? (
         <ExpenseForm url={url} money={money} onDone={done} onCancel={close} />
       ) : (
         <button className="main" onClick={() => setEditing("add")}>Add an expense</button>
@@ -52,7 +54,7 @@ export default function ExpensesPage() {
                     <br />
                     {familyName(me.familyId)} share: {formatAmount(e.shares[me.familyId] ?? 0)}
                   </p>
-                  {(me.isAdmin || e.addedById === me.id) && (
+                  {!money.completed && (me.isAdmin || e.addedById === me.id) && (
                     <button className="plain" aria-label={`Edit ${e.description}`} onClick={() => setEditing(e.id)}>Edit</button>
                   )}
                 </div>

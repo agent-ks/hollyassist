@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Page, ShareLink, Stale, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
-import { dateRange, today, tripPhase, type TripPhase } from "@/lib/dates";
+import { dateRange, today, tripPhase, tripStatus, type TripPhase } from "@/lib/dates";
 import type { Me } from "@/lib/types";
 
 const SECTIONS: [TripPhase, string][] = [
@@ -44,7 +44,7 @@ export default function Home() {
                   <li key={t.id}>
                     <Link className="card" href={`/trip/${t.id}`}>
                       <strong>{t.name}</strong>
-                      <p className="quiet">{dateRange(t.startDate, t.endDate)} · {t.familyName}</p>
+                      <p className="quiet">{dateRange(t.startDate, t.endDate)} · {t.familyName}{phase === "completed" && ` · ${tripStatus(t, day)}`}</p>
                     </Link>
                   </li>
                 ))}

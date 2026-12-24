@@ -1,15 +1,17 @@
 import type { NextRequest } from "next/server";
-import { db, transaction } from "@/lib/db";
+import { db } from "@/lib/db";
 import { AppError, json, route } from "@/lib/http";
 import { createPerson, currentPerson, remember, requireId } from "@/lib/session";
+import { changeTrip } from "@/lib/trips";
 import type { Invite } from "@/lib/types";
 import { readBody, text } from "@/lib/validate";
 
 type Context = { params: Promise<{ code: string }> };
 
 async function findTrip(code: string) {
-  const { rows } = await db.query<{ id: string; name: string; startDate: string; endDate: string }>(
-    `select id, name, start_date as "startDate", end_date as "endDate" from trips where invite_code = $1`,
+  const { rows } = await db.query<{ id: string; name: string; startDate: string; endDate: string; completed: boolean }>(
+    `select id, name, start_date as "startDate", end_date as "endDate", completed_at is not null as completed
+     from trips where invite_code = $1`,
     [code],
   );
   if (!rows[0]) throw new AppError(404, "This invite link isn’t right. Ask the trip admin to send it again.");
@@ -45,7 +47,7 @@ export const POST = route(async (req: NextRequest, { params }: Context) => {
   const familyId = requireId(body.familyId, "Tap your family.");
   const existing = await currentPerson(req);
 
-  const person = await transaction(async (tx) => {
+  const person = await changeTrip(trip.id, async (tx) => {
     // Share lock: the family can't be removed between this check and joining it.
     const family = await tx.query("select 1 from families where id = $1 and trip_id = $2 for key share", [
       familyId, trip.id,

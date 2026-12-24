@@ -1,8 +1,9 @@
 "use client";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { CompleteTrip } from "@/components/complete-trip";
 import { DetailsForm, FamilyForm, TripForm } from "@/components/trip-forms";
-import { headcountText, Page, ShareLink, Stale, TripTabs, Waiting } from "@/components/ui";
+import { Completed, headcountText, Page, ShareLink, Stale, TripTabs, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
 import { dateRange } from "@/lib/dates";
 import type { Trip } from "@/lib/types";
@@ -14,7 +15,9 @@ export default function TripPage() {
   const [editing, setEditing] = useState("");
   if (!trip || error?.status === 404) return <Waiting error={error} retry={refresh} />;
 
-  const { isAdmin } = trip.me;
+  // The server refuses these changes too.
+  const canEdit = !trip.completed;
+  const isAdmin = trip.me.isAdmin && canEdit;
   const close = () => setEditing("");
   const done = async () => {
     await refresh();
@@ -25,6 +28,7 @@ export default function TripPage() {
     <Page title={trip.name} back>
       <TripTabs tripId={trip.id} current="Trip" />
       <Stale error={error} />
+      {trip.completed && <Completed />}
       {editing === "trip" ? (
         <TripForm trip={trip} onDone={done} onCancel={close} />
       ) : (
@@ -66,7 +70,7 @@ export default function TripPage() {
         <button className="main" onClick={() => setEditing("add")}>Add a family</button>
       )}
 
-      {trip.inviteCode && (
+      {canEdit && trip.inviteCode && (
         <section>
           <h2>Invite people</h2>
           <p className="quiet">
@@ -82,9 +86,11 @@ export default function TripPage() {
       ) : (
         <div className="card-head">
           <p>{trip.me.name}, {trip.families.find((f) => f.id === trip.me.familyId)?.name}</p>
-          <button className="plain" onClick={() => setEditing("me")}>Edit my details</button>
+          {canEdit && <button className="plain" onClick={() => setEditing("me")}>Edit my details</button>}
         </div>
       )}
+
+      {trip.me.isAdmin && <CompleteTrip trip={trip} onDone={done} />}
     </Page>
   );
 }

@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
 import { GONE, requireItem } from "@/lib/checklist";
-import { transaction } from "@/lib/db";
 import { AppError, json, route } from "@/lib/http";
 import { requireId, requireMember } from "@/lib/session";
+import { changeTrip } from "@/lib/trips";
 import { flag, readBody, text } from "@/lib/validate";
 
 type Context = { params: Promise<{ tripId: string; itemId: string }> };
@@ -12,7 +12,7 @@ export const PATCH = route(async (req: NextRequest, { params }: Context) => {
   const me = await requireMember(req, tripId);
   const body = await readBody(req);
   const name = text(body.name, "the item");
-  await transaction(async (tx) => {
+  await changeTrip(tripId, async (tx) => {
     const item = await requireItem(tx, me, requireId(itemId, GONE));
     const shared = flag(body.shared, item.shared);
     if (item.shared && !shared && !item.mine) {
@@ -31,7 +31,7 @@ export const PATCH = route(async (req: NextRequest, { params }: Context) => {
 export const DELETE = route(async (req: NextRequest, { params }: Context) => {
   const { tripId, itemId } = await params;
   const me = await requireMember(req, tripId);
-  await transaction(async (tx) => {
+  await changeTrip(tripId, async (tx) => {
     await requireItem(tx, me, requireId(itemId, GONE));
     await tx.query("delete from checklist_items where id = $1", [itemId]);
   });

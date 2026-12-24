@@ -8,32 +8,7 @@ import * as family from "@/app/api/trips/[tripId]/families/[familyId]/route";
 import * as details from "@/app/api/trips/[tripId]/me/route";
 import * as settlements from "@/app/api/trips/[tripId]/settlements/route";
 import * as settlement from "@/app/api/trips/[tripId]/settlements/[settlementId]/route";
-import type { Money } from "@/lib/types";
-import { Phone, tripWithTwoFamilies, tripWithTwoPhones } from "./helpers";
-
-const read = async (phone: Phone, tripId: string): Promise<Money> =>
-  (await phone.call(expenses.GET, { tripId })).data;
-
-const body = (familyId: string, change: object = {}) => ({
-  id: randomUUID(), amount: 100_00, description: "Lunch", date: "2027-01-04", split: "equal",
-  payer: { familyId }, familyIds: null, ...change,
-});
-
-/** The worked example: A (Lopez) has 4 people, B (Chen, with Bo) has 2, C has 3. */
-async function workedExample() {
-  const { admin, bo, tripId, lopez: A, chen: B, code } = await tripWithTwoPhones();
-  await admin.call(family.PATCH, { tripId, familyId: A }, { name: "A", adults: 2, children: 2 });
-  await admin.call(family.PATCH, { tripId, familyId: B }, { name: "B", adults: 2, children: 0 });
-  const C = (await admin.call(families.POST, { tripId }, { name: "C", adults: 1, children: 2 })).data.familyId;
-  for (const e of [
-    body(A, { amount: 900_00, description: "Cottage" }),
-    body(B, { amount: 180_00, description: "Groceries", split: "person" }),
-    body(C, { amount: 120_00, description: "Boat trip", familyIds: [B, C] }),
-  ]) {
-    expect((await admin.call(expenses.POST, { tripId }, e)).status).toBe(201);
-  }
-  return { admin, bo, tripId, code, A, B, C };
-}
+import { body, Phone, read, tripWithTwoFamilies, tripWithTwoPhones, workedExample } from "./helpers";
 
 test("the worked example gives the same transfers to every phone, and settling can be undone", async () => {
   const { admin, bo, tripId, A, B, C } = await workedExample();

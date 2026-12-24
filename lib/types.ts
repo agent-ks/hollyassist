@@ -7,6 +7,7 @@ export type TripSummary = {
   startDate: string;
   endDate: string;
   familyName: string;
+  completed: boolean;
 };
 
 export type Me = {
@@ -31,6 +32,8 @@ export type Trip = {
   startDate: string;
   endDate: string;
   currency: string;
+  /** Complete trips are read only. */
+  completed: boolean;
   /** Only sent to the trip admin. */
   inviteCode: string | null;
   families: Family[];
@@ -41,6 +44,7 @@ export type Invite = {
   name: string;
   startDate: string;
   endDate: string;
+  completed: boolean;
   families: { id: string; name: string }[];
   /** Set when this device has already joined. */
   tripId: string | null;
@@ -66,6 +70,7 @@ export type ChecklistItem = {
 export type Checklist = {
   tripName: string;
   endDate: string;
+  completed: boolean;
   familyName: string;
   items: ChecklistItem[];
 };
@@ -95,10 +100,11 @@ export type Settlement = {
   markedByName: string;
 };
 
-export type Money = {
+/** What the reports show. The same for every family, and for the super admin. */
+export type Report = {
   tripName: string;
   currency: string;
-  me: { id: string; familyId: string; isAdmin: boolean };
+  completed: boolean;
   /** In the order they were added. */
   families: { id: string; name: string; adults: number; children: number; members: { id: string; name: string }[] }[];
   /** Newest first. */
@@ -106,4 +112,19 @@ export type Money = {
   settlements: Settlement[];
   positions: Position[];
   transfers: Transfer[];
+};
+
+export type Money = Report & { me: { id: string; familyId: string; isAdmin: boolean } };
+
+export type SuperTrip = {
+  id: string;
+  name: string;
+  adminName: string;
+  startDate: string;
+  endDate: string;
+  currency: string;
+  completed: boolean;
+  families: string[];
+  cost: number;
+  unsettled: number;
 };

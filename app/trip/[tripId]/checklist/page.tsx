@@ -3,7 +3,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { AddItem } from "@/components/add-item";
 import { ItemForm } from "@/components/item-form";
-import { Choice, Page, Stale, TripTabs, Waiting } from "@/components/ui";
+import { Choice, Completed, Page, Stale, TripTabs, Waiting } from "@/components/ui";
 import { request, useLive, type RequestError } from "@/lib/client";
 import { returnFirst, today } from "@/lib/dates";
 import type { Checklist, ChecklistItem, Leg } from "@/lib/types";
@@ -57,7 +57,7 @@ export default function ChecklistPage() {
           setEditing("");
         }}
       />
-      <AddItem url={url} leg={leg} familyName={list.familyName} onAdded={refresh} />
+      {list.completed ? <Completed /> : <AddItem url={url} leg={leg} familyName={list.familyName} onAdded={refresh} />}
       {tickError && <p className="error" role="alert">{tickError}</p>}
       {items.length === 0 && (
         <p className="quiet">
@@ -87,7 +87,7 @@ export default function ChecklistPage() {
                     }}
                   />
                 ) : (
-                  <Row item={item} leg={leg} done={isDone(item)} onTick={() => tick(item)} onEdit={() => setEditing(item.id)} />
+                  <Row item={item} leg={leg} readOnly={list.completed} done={isDone(item)} onTick={() => tick(item)} onEdit={() => setEditing(item.id)} />
                 )}
               </li>
             ))}
@@ -98,20 +98,22 @@ export default function ChecklistPage() {
   );
 }
 
-function Row(props: { item: ChecklistItem; leg: Leg; done: boolean; onTick: () => void; onEdit: () => void }) {
+function Row(props: { item: ChecklistItem; leg: Leg; readOnly: boolean; done: boolean; onTick: () => void; onEdit: () => void }) {
   const { item, leg, done } = props;
   const by = done && item[leg];
   return (
     <div className="item">
       <label>
-        <input type="checkbox" checked={done} onChange={props.onTick} />
+        <input type="checkbox" checked={done} disabled={props.readOnly} onChange={props.onTick} />
         <span>
           <span className={done ? "done" : undefined}>{item.name}</span>
           {by && <small>Ticked by {by.name}{item.shared && ` (${by.familyName})`}</small>}
           {leg === "going" && item.onReturn && <small>Also for the return</small>}
         </span>
       </label>
-      <button className="plain" aria-label={`Edit ${item.name}`} onClick={props.onEdit}>Edit</button>
+      {!props.readOnly && (
+        <button className="plain" aria-label={`Edit ${item.name}`} onClick={props.onEdit}>Edit</button>
+      )}
     </div>
   );
 }

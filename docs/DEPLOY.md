@@ -45,14 +45,33 @@ Not in or near Australia? Pick the Neon region nearest you, and ask Claude to ch
 **Always open and share the app from that address.** Vercel also makes longer addresses for each deployment; those ask
 visitors to sign in to Vercel, so an invite link copied from one won't work for the other families.
 
-## 5. Later updates
+## 5. Set the super admin passcode
+
+The super admin page lists every trip. It stays locked until you add a passcode in Vercel.
+
+1. Make up a passcode of **at least 12 characters** that you use nowhere else. A password manager can create one, or join
+   four or five unrelated words. Save it in your password manager.
+2. In Vercel, open the **hollyassist** project, then **Settings → Environment Variables**, and add a new one.
+3. For the name (or key), type `SUPER_ADMIN_PASSCODE`.
+4. For the value, type your passcode.
+5. Choose **Production** only. If there is a **Sensitive** switch, turn it on.
+6. Click **Save**.
+7. A new setting works only in deployments started after you save it. Open **Deployments**, click **…** beside the
+   latest one, then **Redeploy**, and wait for **Ready**.
+8. Open your app's address with `/super` at the end, and enter the passcode.
+
+You stay signed in on that device for 12 hours. After 10 wrong tries, wait 15 minutes. To change the passcode, edit the
+same setting and redeploy, which also signs out every device. Never write the passcode in GitHub, because the repository
+is public.
+
+## 6. Later updates
 
 Merging a pull request puts the new version online by itself, including any database changes.
 
 Vercel may also build a preview of a pull request before it is merged. The preview's pages open but can't load or save
 anything, because the database is connected to **Production** only. That protects your real trips.
 
-## 6. Check that it works
+## 7. Check that it works
 
 1. On your phone, open the address and create a trip. Then tap **Add a family**.
 2. Under **Invite people**, tap **Send** and send the link to a second phone.

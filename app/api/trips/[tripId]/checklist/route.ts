@@ -3,6 +3,7 @@ import { VISIBLE } from "@/lib/checklist";
 import { db } from "@/lib/db";
 import { json, route } from "@/lib/http";
 import { requireId, requireMember } from "@/lib/session";
+import { changeTrip } from "@/lib/trips";
 import type { Checklist, ChecklistItem } from "@/lib/types";
 import { flag, leg, readBody, text } from "@/lib/validate";
 
@@ -13,7 +14,8 @@ export const GET = route(async (req: NextRequest, { params }: Context) => {
   const me = await requireMember(req, tripId);
   const [trip, items] = await Promise.all([
     db.query<Omit<Checklist, "items">>(
-      `select t.name as "tripName", t.end_date as "endDate", f.name as "familyName"
+      `select t.name as "tripName", t.end_date as "endDate", t.completed_at is not null as completed,
+              f.name as "familyName"
        from trips t join families f on f.trip_id = t.id where t.id = $1 and f.id = $2`,
       [tripId, me.familyId],
     ),
@@ -46,10 +48,12 @@ export const POST = route(async (req: NextRequest, { params }: Context) => {
   const shared = flag(body.shared, true);
   const going = leg(body.leg) === "going";
   const onReturn = !going || flag(body.alsoReturn, false);
-  await db.query(
-    `insert into checklist_items (id, trip_id, family_id, added_by, name, on_going, on_return)
-     values ($1, $2, $3, $4, $5, $6, $7) on conflict (id) do nothing`,
-    [id, tripId, shared ? null : me.familyId, me.id, name, going, onReturn],
+  await changeTrip(tripId, (tx) =>
+    tx.query(
+      `insert into checklist_items (id, trip_id, family_id, added_by, name, on_going, on_return)
+       values ($1, $2, $3, $4, $5, $6, $7) on conflict (id) do nothing`,
+      [id, tripId, shared ? null : me.familyId, me.id, name, going, onReturn],
+    ),
   );
   return json({ ok: true }, 201);
 });

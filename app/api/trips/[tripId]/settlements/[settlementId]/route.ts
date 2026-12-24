@@ -1,8 +1,7 @@
 import type { NextRequest } from "next/server";
-import { transaction } from "@/lib/db";
-import { lockTrip } from "@/lib/expenses";
 import { AppError, json, route } from "@/lib/http";
 import { requireId, requireMember } from "@/lib/session";
+import { changeTrip } from "@/lib/trips";
 
 /** Undoes a payment. Undoing one that is already undone is harmless. */
 export const DELETE = route(
@@ -10,8 +9,7 @@ export const DELETE = route(
     const { tripId, settlementId } = await params;
     const me = await requireMember(req, tripId);
     const id = requireId(settlementId, "That payment has already been undone.");
-    await transaction(async (tx) => {
-      await lockTrip(tx, tripId);
+    await changeTrip(tripId, async (tx) => {
       const { rows } = await tx.query("select from_family, to_family from settlements where id = $1 and trip_id = $2", [
         id, tripId,
       ]);

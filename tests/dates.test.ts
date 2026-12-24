@@ -1,12 +1,14 @@
 import { expect, test } from "vitest";
-import { dateRange, returnFirst, tripPhase } from "@/lib/dates";
+import { dateRange, returnFirst, tripPhase, tripStatus } from "@/lib/dates";
 
 test("trips are current on their first and last day", () => {
-  const trip = { startDate: "2027-01-03", endDate: "2027-01-10" };
+  const trip = { startDate: "2027-01-03", endDate: "2027-01-10", completed: false };
   expect(tripPhase(trip, "2027-01-02")).toBe("upcoming");
   expect(tripPhase(trip, "2027-01-03")).toBe("current");
   expect(tripPhase(trip, "2027-01-10")).toBe("current");
   expect(tripPhase(trip, "2027-01-11")).toBe("completed");
+  expect(tripStatus(trip, "2027-01-11")).toBe("Ended, still open");
+  expect(tripPhase({ ...trip, completed: true }, "2027-01-02")).toBe("completed");
 });
 
 test("date ranges read naturally", () => {

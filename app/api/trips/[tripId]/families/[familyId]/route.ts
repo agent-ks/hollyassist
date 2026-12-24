@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
-import { db, transaction } from "@/lib/db";
 import { AppError, json, route } from "@/lib/http";
 import { requireAdmin, requireId } from "@/lib/session";
+import { changeTrip } from "@/lib/trips";
 import { familyFields, readBody } from "@/lib/validate";
 
 type Context = { params: Promise<{ tripId: string; familyId: string }> };
@@ -11,9 +11,11 @@ export const PATCH = route(async (req: NextRequest, { params }: Context) => {
   const { tripId, familyId } = await params;
   await requireAdmin(req, tripId);
   const family = familyFields(await readBody(req));
-  const { rowCount } = await db.query(
-    "update families set name = $3, adults = $4, children = $5 where id = $1 and trip_id = $2",
-    [requireId(familyId, GONE), tripId, family.name, family.adults, family.children],
+  const id = requireId(familyId, GONE);
+  const { rowCount } = await changeTrip(tripId, (tx) =>
+    tx.query("update families set name = $3, adults = $4, children = $5 where id = $1 and trip_id = $2", [
+      id, tripId, family.name, family.adults, family.children,
+    ]),
   );
   if (!rowCount) throw new AppError(404, GONE);
   return json({ ok: true });
@@ -24,7 +26,7 @@ export const DELETE = route(async (req: NextRequest, { params }: Context) => {
   await requireAdmin(req, tripId);
   const family = [requireId(familyId, GONE), tripId];
   try {
-    await transaction(async (tx) => {
+    await changeTrip(tripId, async (tx) => {
       // Private items left behind by people who have since changed family. Undone if the family can't be removed.
       await tx.query("delete from checklist_items where family_id = $1 and trip_id = $2", family);
       await tx.query("delete from families where id = $1 and trip_id = $2", family);
