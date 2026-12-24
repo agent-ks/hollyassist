@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatAmount, MAX_AMOUNT, parseAmount, positions, splitAmount, transfers, type Headcount } from "@/lib/money";
+import { formatAmount, MAX_AMOUNT, parseAmount, perPerson, positions, splitAmount, transfers, unsettledAmount, type Headcount } from "@/lib/money";
 
 const A = { id: "A", adults: 2, children: 2 };
 const B = { id: "B", adults: 2, children: 0 };
@@ -27,6 +27,9 @@ test("the worked example: balances and transfers, before and after C settles", (
     { familyId: "B", paid: 180_00, cost: 400_00, balance: -220_00 },
     { familyId: "C", paid: 120_00, cost: 420_00, balance: -300_00 },
   ]);
+  expect(before.map((p, i) => perPerson(p.cost, [4, 2, 3][i]))).toEqual([95_00, 200_00, 140_00]);
+  expect(perPerson(1200_00, 9)).toBe(133_33);
+  expect(unsettledAmount(before)).toBe(520_00);
   const owed = transfers(before);
   expect(owed).toEqual([
     { fromFamilyId: "C", toFamilyId: "A", amount: 300_00 },

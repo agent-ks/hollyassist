@@ -133,3 +133,50 @@ input[type="checkbox"] { flex: none; width: 26px; height: 26px; min-height: 0; m
 .position strong { display: block; font-size: 1.9rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .position .quiet { color: #cfe2d9; }
 button.wide { width: 100%; margin-top: 10px; }
+
+.report-card { margin-top: 14px; padding: 12px 14px; }
+.report-card h2 { margin: 6px 0; }
+h3 { font-size: 1rem; margin: 16px 0 4px; }
+small { color: var(--quiet); font-size: 0.85rem; font-weight: 400; }
+
+/* A label and its amount. When both don't fit on one line, the amount moves below instead of squeezing the label. */
+.line-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 14px; overflow-wrap: break-word; }
+.line-item > span { max-width: 100%; }
+.line-item > b { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tap { align-items: center; width: 100%; min-height: 44px; padding: 6px 0; border: 0; background: none; color: var(--ink); font-weight: 400; text-align: left; }
+.tap > b { text-decoration: underline; text-decoration-color: #8a9993; text-underline-offset: 4px; }
+.tap.strong { font-weight: 700; }
+.tap.minor { padding-left: 14px; color: var(--quiet); font-size: 0.94rem; }
+.tap.minor > b { font-weight: 600; }
+.block { border-top: 1px solid var(--line); padding: 6px 0; }
+.block:first-of-type { border-top: 0; }
+.block h3 { margin: 6px 0 0; }
+.block .wide { margin: 4px 0 8px; }
+
+/* The two charts on the summary. Text stays dark; the colour beside it says which family. */
+.bar { display: block; width: 100%; padding: 8px 0; border: 0; background: none; color: var(--ink); font-weight: 400; text-align: left; }
+.bar-fill { display: block; height: 16px; margin-top: 4px; border-radius: 0 4px 4px 0; }
+.centre { display: grid; grid-template-columns: 1fr 1fr; background: linear-gradient(#56655f, #56655f) center / 2px 100% no-repeat; }
+.centre .left { grid-column: 1; display: flex; justify-content: flex-end; padding-right: 1px; }
+.centre .right { grid-column: 2; padding-left: 1px; }
+.centre .left .bar-fill { border-radius: 4px 0 0 4px; }
+.centre .bar-fill { margin: 4px 0; }
+.columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.columns button { display: flex; flex-direction: column; padding: 0 2px; border: 0; background: none; color: var(--ink); }
+.column { display: block; width: 100%; border-bottom: 2px solid #56655f; }
+.column b { display: block; white-space: nowrap; font-size: 0.94rem; font-variant-numeric: tabular-nums; }
+.column-space { display: flex; align-items: flex-end; justify-content: center; height: 150px; padding-top: 4px; }
+.column-fill { display: block; width: 56%; max-width: 64px; border-radius: 4px 4px 0 0; }
+.column-name { display: block; width: 100%; padding-top: 6px; font-weight: 400; line-height: 1.25; }
+.facts th { white-space: nowrap; padding-right: 12px; }
+.words { white-space: normal !important; }
+
+dialog { width: min(560px, 100%); max-width: none; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; background: var(--card); color: var(--ink); overflow-y: auto; }
+dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+.sheet { padding: 8px 16px 32px; }
+.sheet h2 { margin: 8px 0; }
+.sum tr:last-child > * { border-top: 2px solid var(--ink); font-weight: 700; }
+.behind { list-style: none; margin: 10px 0 0; padding: 0; }
+.behind li { padding: 10px 0; border-top: 1px solid var(--line); }
+.behind p { margin: 2px 0; }
+.share-line { font-size: 0.94rem; }

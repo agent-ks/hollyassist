@@ -2,13 +2,8 @@ import type { Db } from "./db";
 import { AppError } from "./http";
 import { positions, splitAmount, transfers, type Split } from "./money";
 import { requireId, type Member } from "./session";
-import type { Expense, Money, Settlement } from "./types";
+import type { Expense, Money, Report, Settlement } from "./types";
 import { amount, date, type Body, text } from "./validate";
-
-/** Money changes on one trip happen one at a time, so each is based on the latest balances. */
-export async function lockTrip(tx: Db, tripId: string) {
-  await tx.query("select 1 from trips where id = $1 for update", [tripId]);
-}
 
 export async function loadFamilies(db: Db, tripId: string): Promise<Money["families"]> {
   const { rows } = await db.query(
@@ -52,6 +47,15 @@ export async function loadMoney(db: Db, tripId: string) {
   };
 }
 
+export async function loadReport(db: Db, tripId: string): Promise<Report> {
+  const { rows } = await db.query<Pick<Report, "tripName" | "currency" | "completed">>(
+    `select name as "tripName", currency, completed_at is not null as completed from trips where id = $1`,
+    [tripId],
+  );
+  if (!rows[0]) throw new AppError(404, "That trip doesn’t exist.");
+  return { ...rows[0], ...(await loadMoney(db, tripId)) };
+}
+
 export function expenseFields(body: Body) {
   const { split, payer, familyIds } = body;
   if (split !== "equal" && split !== "person") throw new AppError(400, "Choose how to split it.");
@@ -69,7 +73,7 @@ export function expenseFields(body: Body) {
   };
 }
 
-/** Works out the shares from today's headcounts, and saves them with the expense. The trip must be locked. */
+/** Works out the shares from today's headcounts, and saves them with the expense. Call it inside changeTrip. */
 export async function saveExpense(
   tx: Db,
   me: Member,

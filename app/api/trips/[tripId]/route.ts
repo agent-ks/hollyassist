@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { json, route } from "@/lib/http";
 import { requireAdmin, requireMember } from "@/lib/session";
+import { changeTrip } from "@/lib/trips";
 import type { Family, Trip } from "@/lib/types";
 import { readBody, tripFields } from "@/lib/validate";
 
@@ -12,7 +13,8 @@ export const GET = route(async (req: NextRequest, { params }: Context) => {
   const me = await requireMember(req, tripId);
   const [trip, families] = await Promise.all([
     db.query<Omit<Trip, "families" | "me"> & { inviteCode: string }>(
-      `select id, name, start_date as "startDate", end_date as "endDate", currency, invite_code as "inviteCode"
+      `select id, name, start_date as "startDate", end_date as "endDate", currency, invite_code as "inviteCode",
+              completed_at is not null as completed
        from trips where id = $1`,
       [tripId],
     ),
@@ -38,8 +40,10 @@ export const PATCH = route(async (req: NextRequest, { params }: Context) => {
   const { tripId } = await params;
   await requireAdmin(req, tripId);
   const trip = tripFields(await readBody(req));
-  await db.query("update trips set name = $2, start_date = $3, end_date = $4, currency = $5 where id = $1", [
-    tripId, trip.name, trip.startDate, trip.endDate, trip.currency,
-  ]);
+  await changeTrip(tripId, (tx) =>
+    tx.query("update trips set name = $2, start_date = $3, end_date = $4, currency = $5 where id = $1", [
+      tripId, trip.name, trip.startDate, trip.endDate, trip.currency,
+    ]),
+  );
   return json({ ok: true });
 });

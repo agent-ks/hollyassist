@@ -8,7 +8,7 @@ const TABS = [
   ["", "Trip"],
   ["/checklist", "Checklist"],
   ["/expenses", "Expenses"],
-  ["/settle", "Settle up"],
+  ["/reports", "Reports"],
 ] as const;
 
 /** Moves between the parts of one trip. */
@@ -20,6 +20,11 @@ export function TripTabs({ tripId, current }: { tripId: string; current: (typeof
       ))}
     </nav>
   );
+}
+
+/** Shown on every tab of a trip that is read only. */
+export function Completed() {
+  return <p className="notice" role="status">This trip is complete, so nothing can be changed. The trip admin can reopen it.</p>;
 }
 
 export function Page({ title, back, children }: { title: string; back?: boolean; children: ReactNode }) {

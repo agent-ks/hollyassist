@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
-import { transaction } from "@/lib/db";
-import { loadMoney, lockTrip } from "@/lib/expenses";
+import { loadMoney } from "@/lib/expenses";
 import { AppError, json, route } from "@/lib/http";
 import { requireId, requireMember } from "@/lib/session";
+import { changeTrip } from "@/lib/trips";
 import { amount, date, readBody } from "@/lib/validate";
 
 /** Marks one of the current transfers as paid (R5). */
@@ -18,8 +18,7 @@ export const POST = route(
     if (!me.isAdmin && me.familyId !== from && me.familyId !== to) {
       throw new AppError(403, "Only the two families in a payment, or the trip admin, can mark it.");
     }
-    await transaction(async (tx) => {
-      await lockTrip(tx, tripId);
+    await changeTrip(tripId, async (tx) => {
       // Both families may tap at once, or an expense may have just changed. Only a transfer still owed can be paid.
       const { transfers } = await loadMoney(tx, tripId);
       if (!transfers.some((t) => t.fromFamilyId === from && t.toFamilyId === to && t.amount === paid)) {

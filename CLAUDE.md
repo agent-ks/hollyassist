@@ -33,8 +33,15 @@ language and give click-by-click steps for anything they must do themselves.
   family's private items are never sent, and look the same as items that don't exist.
 - `lib/money.ts`: every money calculation, in whole cents, with no screen, server or database code. Screens and server
   both use it; never repeat a calculation elsewhere.
-- `lib/expenses.ts`: reads and saves money. Every change calls `lockTrip` first, so each one sees the latest balances.
+- `lib/trips.ts`: every change to a trip runs inside `changeTrip`, which refuses changes to a completed trip and lets
+  one change happen at a time. A test checks that every route that changes a trip uses it.
+- `lib/expenses.ts`: reads and saves money.
   Shares and the paying family are saved with the expense, and change only when that expense is saved again.
+- `components/reports.tsx`: all the reports, used by members and by `/super`. The owner wants
+  charts only in its summary, of different kinds, with no chart/table switches and no squeezed labels: use plain
+  full-width lists (`line-item`) elsewhere. Every figure opens `Working`.
+- `lib/super-admin.ts`: `/super` is read only, and opens with `SUPER_ADMIN_PASSCODE` from the server settings. Never send
+  it private checklist items, invite links or personal keys.
 - A person is remembered by a private key in an httpOnly cookie. The database stores only its hash.
 - Keep every form to F1 to F4: defaults go in the one-line `Defaults` control, not in extra fields.
 

@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
 import { GONE, requireItem } from "@/lib/checklist";
-import { transaction } from "@/lib/db";
 import { AppError, json, route } from "@/lib/http";
 import { requireId, requireMember } from "@/lib/session";
+import { changeTrip } from "@/lib/trips";
 import { flag, leg, readBody } from "@/lib/validate";
 
 /** Sets a tick on or off. Sending the same thing twice is harmless. */
@@ -13,7 +13,7 @@ export const PUT = route(
     const body = await readBody(req);
     const on = leg(body.leg);
     const done = flag(body.done, true);
-    await transaction(async (tx) => {
+    await changeTrip(tripId, async (tx) => {
       const item = await requireItem(tx, me, requireId(itemId, GONE));
       if (!(on === "going" ? item.onGoing : item.onReturn)) throw new AppError(409, "That item is not on this list.");
       if (done) {

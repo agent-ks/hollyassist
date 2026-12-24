@@ -89,12 +89,10 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **R3. What you owe.** Show the member’s own family position at the top: “You owe”, “You are owed” or “All settled”.
 - **R4. Who pays whom.** Show all families the same short list of transfers that clears every balance, such as “Family B pays Family A 220.00”.
 - **R5. Mark as settled.** Either family in a transfer, or the trip admin, can mark it paid. This saves a payment with its date and who marked it, updates the balances, and can be undone.
-- **R6. Charts for every report.** Show a clear chart with each report, with names and amounts written on it:
-  - **Trip cost:** one bar per family, showing its cost
-  - **Who paid what:** two bars per family, showing what it paid beside what its share cost
-  - **What you owe:** a bar per family from a centre line, with money owed to it on one side and money it owes on the other
-  - **Who pays whom:** an arrow from the paying family to the receiving family, with the amount on it
-- **R7. Normal format too.** Every chart has a matching table with the same figures. A simple “Chart / Table” switch moves between them, and the chart shows first.
+- **R6. Charts only on the summary.** The reports have one summary with two charts of different kinds, with names and amounts written on them. Everything else is plain text and figures.
+  - **Cost for each family:** a column chart. When there are too many families, or names or amounts too long, to fit without squeezing, it becomes a bar chart
+  - **Who owes and who is owed:** a bar per family from a centre line, with money owed to it on one side and money it owes on the other
+- **R7. No chart options.** There are no switches between chart and table. The same figures are also written as plain lists below the summary.
 - **R8. Show the working.** Tapping any figure or bar opens the expenses behind it, each with its amount, payer, split and that family’s share, so anyone can check how a total was reached.
 - **R9. Easy to read.** Each family keeps the same colour in every chart. Never rely on colour alone, and keep charts readable at phone width without sideways scrolling.
 
@@ -189,8 +187,8 @@ Done when: the tests pass, an everyday expense needs only an amount and what it 
 ### Prompt 4: reports, completing a trip and super admin
 
 ```
-Using REQUIREMENTS.md, build R1, R2, R6 to R9, T4 and S1 to S3. Add the charts to the existing R3 and R4 reports as well. The server must refuse every change to a completed trip, not just hide the buttons.
-Done when: every report shows a chart and a table that both match the worked example, tapping a figure shows the expenses behind it, a completed trip cannot be changed until the admin reopens it, and the super admin page lists all trips without showing private checklists.
+Using REQUIREMENTS.md, build R1, R2, R6 to R9, T4 and S1 to S3. The server must refuse every change to a completed trip, not just hide the buttons.
+Done when: the summary charts and the lists all match the worked example, tapping a figure shows the expenses behind it, a completed trip cannot be changed until the admin reopens it, and the super admin page lists all trips without showing private checklists.
 ```
 
 ### Prompt 5: additions

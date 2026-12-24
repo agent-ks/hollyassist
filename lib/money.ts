@@ -70,6 +70,12 @@ export function transfers(from: Position[]): Transfer[] {
   }
 }
 
+/** Everything still owed on a trip. */
+export const unsettledAmount = (all: Position[]) => all.reduce((sum, p) => sum + Math.max(p.balance, 0), 0);
+
+/** Rounded to the nearest cent, because it is only for information and is never paid. */
+export const perPerson = (cost: number, people: number) => Math.round(cost / people);
+
 /** Reads what someone typed, such as "12", "12.5", "1,200.00" or "12,50". Null if it isn't an amount above zero. */
 export function parseAmount(typed: string): number | null {
   let text = typed.replace(/\s/g, "");

@@ -10,7 +10,7 @@ export const GET = route(async (req: NextRequest) => {
 
   const { rows } = await db.query<TripSummary & { memberName: string }>(
     `select t.id, t.name, t.start_date as "startDate", t.end_date as "endDate",
-            f.name as "familyName", m.name as "memberName"
+            t.completed_at is not null as completed, f.name as "familyName", m.name as "memberName"
      from members m join trips t on t.id = m.trip_id join families f on f.id = m.family_id
      where m.person_id = $1 order by m.created_at desc`,
     [person.id],

@@ -8,9 +8,19 @@ export function today(now = new Date()): string {
 
 export type TripPhase = "current" | "upcoming" | "completed";
 
-export function tripPhase(trip: { startDate: string; endDate: string }, day: string): TripPhase {
-  if (trip.endDate < day) return "completed";
+type Dated = { startDate: string; endDate: string; completed: boolean };
+
+/** A trip counts as completed once its admin says so, or its last day has passed. */
+export function tripPhase(trip: Dated, day: string): TripPhase {
+  if (trip.completed || trip.endDate < day) return "completed";
   return trip.startDate > day ? "upcoming" : "current";
+}
+
+/** Tells a trip that was marked complete from one that has only ended and can still be changed. */
+export function tripStatus(trip: Dated, day: string): string {
+  if (trip.completed) return "Complete";
+  if (trip.endDate < day) return "Ended, still open";
+  return tripPhase(trip, day) === "upcoming" ? "Upcoming" : "Current";
 }
 
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
