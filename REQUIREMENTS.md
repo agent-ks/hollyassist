@@ -1,0 +1,206 @@
+# Hollyassist: phase 1 requirements
+
+Dec 24, 2026 · @Kuldeep Singh
+
+This is a complete brief for the first version of Hollyassist. Save it in the project folder as `REQUIREMENTS.md`, then paste the prompts under “Build order” into Claude Code one at a time.
+
+## Choices to check before building
+
+The original list left these open. The brief uses the choice shown, so change the matching requirement if you disagree.
+
+| Open point | Choice in this brief | Where |
+| --- | --- | --- |
+| Web or React Native first | React web app, because an invite link then opens with nothing to install | Technical requirements |
+| Does a child count as a full person in a per-person split? | Yes | Calculation rules |
+| Who settles up | Families, not individual members | R4, R5 |
+| Can families settle after the trip is complete? | No, so settle first, or the admin reopens the trip | T4 |
+| Is a shared item ticked once, or once per family? | Once for everyone | C5 |
+| Sign-in | None. Anyone holding the invite link could join as any family, so share it only with people you trust | J1, J3 |
+
+## Product brief
+
+Hollyassist is a small web app for families going on holiday together. They share one trip, tick off checklists, record expenses and see who owes whom at the end. Entering anything should take a few seconds, and the reports should be clear at a glance. It is for private use by a few families, works mainly on phones, and is reused for many trips.
+
+**Words used below**
+
+- **Trip:** one holiday, with a name, start date, end date and one currency.
+- **Family:** a group on a trip, with a number of adults and a number of children.
+- **Member:** one named person using the app within a family. A family can have several members, each on their own phone.
+- **Trip admin:** the member who created the trip. They also belong to one of its families.
+- **Super admin:** the app owner, who can see every trip.
+
+## Requirements
+
+### Simple forms (applies to every screen)
+
+- **F1. Fewest possible fields.** Every form asks only for what the app cannot work without. Do not add any field that is not in the table below.
+- **F2. Sensible defaults.** Fill in everything else automatically. Show the defaults as one short line that can be tapped to change, not as extra empty fields.
+- **F3. Fast entry.** Use taps instead of typing wherever possible: plus and minus buttons for numbers of people, buttons for families, and a number keypad for amounts. After a checklist item is added, keep the cursor ready for the next one.
+- **F4. One screen.** Each form fits on one phone screen with one main button. Anything can be edited later.
+
+| Form | The person enters | Filled in automatically, can be changed |
+| --- | --- | --- |
+| Create a trip | Trip name, dates, their name, their family name | Currency AUD, 2 adults, 0 children |
+| Add a family | Family name | 2 adults, 0 children |
+| Join a trip | Their name, then tap their family | Nothing |
+| Add a checklist item | Item name | Shared with all families, not marked for return |
+| Add a return item | Item name | Shared with all families, return only |
+| Add an expense | Amount, what it was for | Paid by them, today, split equally between all families |
+| Mark as settled | One tap on the transfer | Amount, date, who marked it |
+
+### Trip setup (trip admin)
+
+- **T1. Create a trip.** Anyone who opens the app can create a trip with a name, start date, end date and currency. They become the trip admin, enter their own name and add their own family.
+- **T2. Add families.** Only the trip admin can add, edit or remove families. Each has a name, number of adults and number of children. A family that has members or expenses cannot be deleted.
+- **T3. Invite by link.** Each trip has one invite URL that is hard to guess. The admin can copy it or send it through the phone’s share menu.
+- **T4. Complete the trip.** The admin can mark the trip complete, which makes it read only for everyone. If any balance is unsettled, warn the admin first. The admin can reopen the trip.
+
+### Joining and seeing trips (all members)
+
+- **J1. Accept an invite.** Opening the link shows the trip name, dates and families. The person enters their name and selects their family from the list set up by the trip admin. They cannot add or rename a family.
+- **J2. Several people per family.** Any number of members can join under one family. All of them share the same family checklist and balance.
+- **J3. No password.** The device remembers the member. Opening the invite again on that device goes straight to the trip.
+- **J4. Personal link.** Each member has a private link that opens all their trips on another phone or after clearing the browser.
+- **J5. My trips.** The home screen lists every trip the member belongs to, split into current, upcoming and completed. Data stays available after a trip ends.
+
+### Checklists (all members)
+
+- **C1. Shared checklist.** Any member can add items that every family on the trip can see and tick.
+- **C2. Family checklist.** Any member can add private items that only their own family can see and tick. The server must enforce this, so private items are never sent to other families.
+- **C3. Return option.** When adding or editing an item, the member can switch on “Also check when returning”.
+- **C4. Return checklist.** A separate view shows the items marked for return. Any member can also add items directly here that apply only to the return, such as cleaning, putting the bins out or turning on the dishwasher. These can be shared or private to their family, and do not appear in the going checklist. The view is always available, and is shown first from the day before the trip’s end date.
+- **C5. Tick as done.** An item on both checklists has one tick for going and a separate tick for returning. Show who ticked it. Anyone who can see an item can untick it.
+- **C6. Progress.** Each list shows how many items are done, such as “12 of 18”.
+
+### Expenses (all members)
+
+- **E1. Add an expense.** The member enters only the amount and what it was for. The date, payer and split are filled in as described in F2, and can be changed with a tap.
+- **E2. Choose the split.** Each expense uses one of three splits:
+  - **Equally between all families**
+  - **Equally between selected families**
+  - **Per person**, using each family’s headcount, for all families or selected ones
+- **E3. Preview.** Show each family’s share before saving.
+- **E4. Edit or delete.** The member who added an expense, or the trip admin, can change or delete it. Balances update at once.
+
+### Reports and settling up (all members)
+
+- **R1. Trip cost.** Show the total cost of the trip, the cost per family and the cost per person.
+- **R2. Who paid what.** Show the total paid by each family, with a breakdown by member and the expenses behind it.
+- **R3. What you owe.** Show the member’s own family position at the top: “You owe”, “You are owed” or “All settled”.
+- **R4. Who pays whom.** Show all families the same short list of transfers that clears every balance, such as “Family B pays Family A 220.00”.
+- **R5. Mark as settled.** Either family in a transfer, or the trip admin, can mark it paid. This saves a payment with its date and who marked it, updates the balances, and can be undone.
+- **R6. Charts for every report.** Show a clear chart with each report, with names and amounts written on it:
+  - **Trip cost:** one bar per family, showing its cost
+  - **Who paid what:** two bars per family, showing what it paid beside what its share cost
+  - **What you owe:** a bar per family from a centre line, with money owed to it on one side and money it owes on the other
+  - **Who pays whom:** an arrow from the paying family to the receiving family, with the amount on it
+- **R7. Normal format too.** Every chart has a matching table with the same figures. A simple “Chart / Table” switch moves between them, and the chart shows first.
+- **R8. Show the working.** Tapping any figure or bar opens the expenses behind it, each with its amount, payer, split and that family’s share, so anyone can check how a total was reached.
+- **R9. Easy to read.** Each family keeps the same colour in every chart. Never rely on colour alone, and keep charts readable at phone width without sideways scrolling.
+
+### Super admin (app owner)
+
+- **S1. Private access.** The super admin page opens with a secret passcode kept in the server settings, never in the browser code.
+- **S2. All trips.** List every trip with its admin, dates, families, status, total cost and unsettled amount.
+- **S3. Trip reports.** Open any trip’s reports, read only. Private family checklists stay hidden.
+
+## Calculation rules
+
+- **Family balance** = expenses paid − share of expenses + settlements sent − settlements received. A positive balance is owed to the family, and a negative one is what it owes. All balances on a trip add up to zero.
+- **Cost per family** is its share of the expenses, not the amount it happened to pay. Settlements never change the trip cost.
+- **Cost per person** is a family’s cost divided by its headcount. Also show the whole trip’s cost divided by everyone.
+- **Headcount** is adults plus children, and a child counts as one full person.
+- **Rounding:** store money as whole pence or cents, never as decimals. Give leftover pence one at a time to families in the order they were added, so shares always add up to the expense. For example, 100.00 between three families is 33.34, 33.33 and 33.33.
+- **Headcount changes:** save the calculated shares with each expense. A later headcount change affects new expenses only, unless an old expense is opened and saved again.
+- **Transfers:** repeatedly match the family that owes most with the family owed most, until every balance is zero.
+
+### Worked example to use as a test
+
+Family A has 4 people, Family B has 2 and Family C has 3.
+
+| Expense | Amount | Paid by | Split | A’s share | B’s share | C’s share |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cottage | 900.00 | A | Equally, all families | 300.00 | 300.00 | 300.00 |
+| Groceries | 180.00 | B | Per person, all families | 80.00 | 40.00 | 60.00 |
+| Boat trip | 120.00 | C | Equally, B and C only | 0.00 | 60.00 | 60.00 |
+
+| Family | Paid | Cost | Balance | Cost per person |
+| --- | --- | --- | --- | --- |
+| A | 900.00 | 380.00 | +520.00 | 95.00 |
+| B | 180.00 | 400.00 | −220.00 | 200.00 |
+| C | 120.00 | 420.00 | −300.00 | 140.00 |
+
+The trip costs 1,200.00, or 133.33 per person. The transfers are C pays A 300.00, then B pays A 220.00. After C’s transfer is marked settled, only B’s 220.00 remains.
+
+## Technical requirements
+
+- **Platform:** a responsive React web app in TypeScript, designed for phones first and usable on a laptop.
+- **Data:** a hosted PostgreSQL database, so data survives restarts and new releases. Browser storage only remembers who the member is.
+- Check how the chosen free plan treats quiet periods between trips. Supabase, for example, [pauses free projects after 7 days of low activity](https://supabase.com/docs/guides/platform/free-project-pausing.md) and lets you restore them for up to a year.
+- **Access checks:** every read and write goes through the server, which checks the member’s trip and family.
+- **Updates:** refresh when the app regains focus and every 15 seconds while open, so families see each other’s changes.
+- **Poor signal:** if saving fails, say so and keep what the person typed.
+- **Ready for a mobile app:** keep the split, balance and transfer calculations in a separate module with no screen code, so React Native can reuse it.
+- **Not in this phase:** passwords, payments inside the app, several currencies in one trip, notifications and full offline use.
+
+## Suggested additions
+
+These are not part of the requirements above. The first four are small and useful on a first trip, so they are the ones to add today if time allows.
+
+| ID | Addition | Why it helps | When |
+| --- | --- | --- | --- |
+| A1 | Starter checklist: add common items such as passports, chargers and medicines in one tap | Saves typing before the first trip | Today |
+| A2 | “Who is bringing it”: assign a shared item to a family | Stops two families bringing the same thing | Today |
+| A3 | Share the settlement summary as a text message | Families can settle without opening the app | Today |
+| A4 | Trip notes: address, check-in time, booking reference | Everyone has the key details in one place | Today |
+| A5 | Expense categories, such as food, travel and stay | Shows where the money went | Next |
+| A6 | Copy a checklist from an earlier trip | Pays off from the second trip | Next |
+| A7 | Export expenses to a spreadsheet file | Gives you a backup outside the app | Next |
+| A8 | Receipt photos | Helps when an amount is questioned | Later |
+| A9 | Uneven splits by exact amount or percentage | Covers unusual expenses | Later |
+| A10 | Several currencies, notifications, offline use | Useful abroad, but slow to build well | Later |
+| A11 | Proper sign-in and privacy controls | Needed before any commercial launch | Before going commercial |
+
+## Build order
+
+Each prompt leaves a working app. Checklists come before expenses because packing happens first. If time runs short, prompts 1 to 3 are enough to start the trip, and prompt 4 can wait until you are away.
+
+### Prompt 1: trips and invites
+
+```
+Read REQUIREMENTS.md in full. Build only T1 to T3 and J1 to J5, keeping every form to F1 to F4 and following the technical requirements. Set up the database so later steps can add checklists, expenses and settlements. Ask me before choosing any paid service. Then put the app online and give me the URL.
+Done when: I create a trip with two families, open the invite link on a second phone, join the other family, and both phones still show the trip after a refresh.
+```
+
+### Prompt 2: checklists
+
+```
+Using REQUIREMENTS.md, build C1 to C6, keeping every form to F1 to F4. Keep everything already working. Add a test that a member of one family cannot read or change another family's private items through the server.
+Done when: a shared item appears on both phones, a private item appears only for its own family, an item marked for return can be ticked separately for going and returning, and an item added in the return checklist appears only there.
+```
+
+### Prompt 3: expenses and settling up
+
+```
+Using REQUIREMENTS.md, build E1 to E4 and R3 to R5, keeping every form to F1 to F4. Show R3 to R5 as plain figures for now; charts come in the next prompt. Put the calculations in their own module and follow the calculation rules exactly. Use the worked example and the 100.00 rounding example as automated tests.
+Done when: the tests pass, an everyday expense needs only an amount and what it was for, and entering the worked example in the app shows C pays A 300.00 and B pays A 220.00.
+```
+
+### Prompt 4: reports, completing a trip and super admin
+
+```
+Using REQUIREMENTS.md, build R1, R2, R6 to R9, T4 and S1 to S3. Add the charts to the existing R3 and R4 reports as well. The server must refuse every change to a completed trip, not just hide the buttons.
+Done when: every report shows a chart and a table that both match the worked example, tapping a figure shows the expenses behind it, a completed trip cannot be changed until the admin reopens it, and the super admin page lists all trips without showing private checklists.
+```
+
+### Prompt 5: additions
+
+```
+Using the suggested additions in REQUIREMENTS.md, build A1, A2, A3 and A4. Keep each one simple, make any new information optional so the forms in F1 stay as short as they are, and do not change how existing features work. Then test the whole app at phone width and fix anything that is hard to tap or read.
+```
+
+To build everything in one go, paste this instead:
+
+```
+Read REQUIREMENTS.md in full. Work through prompts 1 to 4 under Build order, one after another. After each one, run its "Done when" check and fix any problem before moving on. Do not build the suggested additions yet.
+```
