@@ -46,7 +46,7 @@ export default function ChecklistPage() {
 
   return (
     <Page title={list.tripName} back>
-      <TripTabs tripId={tripId} current="checklist" />
+      <TripTabs tripId={tripId} current="Checklist" />
       <Stale error={error} />
       <Choice
         label="Which checklist"

@@ -1,4 +1,6 @@
 // The shapes the server sends to the screens.
+import type { Position, Shares, Split, Transfer } from "./money";
+
 export type TripSummary = {
   id: string;
   name: string;
@@ -66,4 +68,42 @@ export type Checklist = {
   endDate: string;
   familyName: string;
   items: ChecklistItem[];
+};
+
+export type Payer = { familyId: string; memberId: string | null };
+
+export type Expense = {
+  id: string;
+  description: string;
+  amount: number;
+  date: string;
+  paidByFamilyId: string;
+  paidByMemberId: string | null;
+  paidByName: string | null;
+  split: Split;
+  allFamilies: boolean;
+  shares: Shares;
+  addedById: string;
+};
+
+export type Settlement = {
+  id: string;
+  fromFamilyId: string;
+  toFamilyId: string;
+  amount: number;
+  date: string;
+  markedByName: string;
+};
+
+export type Money = {
+  tripName: string;
+  currency: string;
+  me: { id: string; familyId: string; isAdmin: boolean };
+  /** In the order they were added. */
+  families: { id: string; name: string; adults: number; children: number; members: { id: string; name: string }[] }[];
+  /** Newest first. */
+  expenses: Expense[];
+  settlements: Settlement[];
+  positions: Position[];
+  transfers: Transfer[];
 };

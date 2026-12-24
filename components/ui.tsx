@@ -4,13 +4,20 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import type { RequestError } from "@/lib/client";
 import { MAX_NAME, MAX_PEOPLE } from "@/lib/options";
 
+const TABS = [
+  ["", "Trip"],
+  ["/checklist", "Checklist"],
+  ["/expenses", "Expenses"],
+  ["/settle", "Settle up"],
+] as const;
+
 /** Moves between the parts of one trip. */
-export function TripTabs({ tripId, current }: { tripId: string; current: "trip" | "checklist" }) {
-  const base = `/trip/${tripId}`;
+export function TripTabs({ tripId, current }: { tripId: string; current: (typeof TABS)[number][1] }) {
   return (
     <nav className="tabs" aria-label="Trip">
-      <Link href={base} aria-current={current === "trip" ? "page" : undefined}>Trip</Link>
-      <Link href={`${base}/checklist`} aria-current={current === "checklist" ? "page" : undefined}>Checklist</Link>
+      {TABS.map(([path, label]) => (
+        <Link key={path} href={`/trip/${tripId}${path}`} aria-current={label === current ? "page" : undefined}>{label}</Link>
+      ))}
     </nav>
   );
 }

@@ -29,3 +29,5 @@ export function returnFirst(endDate: string, day: string): boolean {
   dayBefore.setUTCDate(dayBefore.getUTCDate() - 1);
   return day >= dayBefore.toISOString().slice(0, 10);
 }
+
+export const shortDate = (date: string) => format(date, { day: "numeric", month: "short" });

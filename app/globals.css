@@ -94,8 +94,8 @@ fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
 .row > * { flex: 1; }
 .share input { color: var(--quiet); font-size: 1rem; text-overflow: ellipsis; }
 
-.tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
-.tabs a { padding: 11px 2px; font-weight: 600; text-decoration: none; color: var(--quiet); border-bottom: 3px solid transparent; }
+.tabs { display: flex; gap: clamp(8px, 3.5vw, 22px); border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.tabs a { padding: 12px 1px; font-size: 1rem; font-weight: 600; white-space: nowrap; text-decoration: none; color: var(--quiet); border-bottom: 3px solid transparent; }
 .tabs a[aria-current] { color: var(--green); border-color: var(--green); }
 
 .choice { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -118,3 +118,18 @@ input[type="checkbox"] { flex: none; width: 26px; height: 26px; min-height: 0; m
 .item small { display: block; color: var(--quiet); font-size: 0.85rem; }
 .item button { padding-inline: 14px; }
 .done { color: var(--quiet); text-decoration: line-through; }
+
+.amount { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.figure { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.toggles button[aria-pressed="true"] { background: var(--tint); border-color: var(--green); }
+.toggles button[aria-pressed="true"]::before { content: "✓ "; }
+.toggles button[aria-pressed="false"] { color: var(--quiet); }
+.shares { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.shares th { text-align: left; font-weight: 400; padding: 3px 0; }
+.shares td { text-align: right; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.position { background: var(--green); color: #fff; border-radius: 14px; padding: 16px; }
+.position p { margin: 0; }
+.position strong { display: block; font-size: 1.9rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.position .quiet { color: #cfe2d9; }
+button.wide { width: 100%; margin-top: 10px; }

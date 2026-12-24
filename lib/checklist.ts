@@ -11,7 +11,7 @@ export const VISIBLE = "i.trip_id = $1 and (i.family_id is null or i.family_id =
 type Item = { shared: boolean; onGoing: boolean; onReturn: boolean; mine: boolean };
 
 /** Another family's private item gets the same answer as one that doesn't exist. */
-export async function requireItem(tx: Pick<Db, "query">, me: Member, itemId: string): Promise<Item> {
+export async function requireItem(tx: Db, me: Member, itemId: string): Promise<Item> {
   const { rows } = await tx.query<Item>(
     `select i.family_id is null as shared, i.on_going as "onGoing", i.on_return as "onReturn", i.added_by = $4 as mine
      from checklist_items i where ${VISIBLE} and i.id = $3 for update`,

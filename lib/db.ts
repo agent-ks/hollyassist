@@ -3,6 +3,8 @@ import pg from "pg";
 
 // Keep dates as plain "YYYY-MM-DD" text, so time zones can never shift them.
 pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
+// Amounts are far below the size where JavaScript numbers stop being exact (see MAX_AMOUNT).
+pg.types.setTypeParser(pg.types.builtins.INT8, Number);
 
 let pool: pg.Pool | undefined;
 
@@ -17,10 +19,13 @@ function getPool() {
   return pool;
 }
 
-export type Db = Pick<pg.ClientBase, "query">;
+/** Runs a query, either on its own or inside a transaction. */
+export type Db = {
+  query<T extends pg.QueryResultRow = any>(sql: string, values?: unknown[]): Promise<pg.QueryResult<T>>;
+};
 
-export const db = {
-  query: <T extends pg.QueryResultRow>(sql: string, values?: unknown[]) => getPool().query<T>(sql, values),
+export const db: Db = {
+  query: (sql, values) => getPool().query(sql, values),
 };
 
 export async function transaction<T>(work: (tx: Db) => Promise<T>): Promise<T> {

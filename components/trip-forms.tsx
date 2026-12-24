@@ -88,6 +88,9 @@ export function DetailsForm({ trip, onDone, onCancel }: { trip: Trip } & Done) {
     >
       <TextField label="Your name" value={name} onChange={setName} autoComplete="given-name" />
       <FamilyPicker families={trip.families} value={familyId} onChange={setFamilyId} />
+      {familyId !== trip.me.familyId && (
+        <p className="quiet">Expenses you already added stay as they are. Edit any that your new family paid.</p>
+      )}
     </Form>
   );
 }
