@@ -1,0 +1,36 @@
+import type { NextRequest } from "next/server";
+import { transaction } from "@/lib/db";
+import { loadMoney, lockTrip } from "@/lib/expenses";
+import { AppError, json, route } from "@/lib/http";
+import { requireId, requireMember } from "@/lib/session";
+import { amount, date, readBody } from "@/lib/validate";
+
+/** Marks one of the current transfers as paid (R5). */
+export const POST = route(
+  async (req: NextRequest, { params }: { params: Promise<{ tripId: string }> }) => {
+    const { tripId } = await params;
+    const me = await requireMember(req, tripId);
+    const body = await readBody(req);
+    const from = requireId(body.fromFamilyId, "Choose a payment.");
+    const to = requireId(body.toFamilyId, "Choose a payment.");
+    const paid = amount(body.amount);
+    const on = date(body.date, "payment");
+    if (!me.isAdmin && me.familyId !== from && me.familyId !== to) {
+      throw new AppError(403, "Only the two families in a payment, or the trip admin, can mark it.");
+    }
+    await transaction(async (tx) => {
+      await lockTrip(tx, tripId);
+      // Both families may tap at once, or an expense may have just changed. Only a transfer still owed can be paid.
+      const { transfers } = await loadMoney(tx, tripId);
+      if (!transfers.some((t) => t.fromFamilyId === from && t.toFamilyId === to && t.amount === paid)) {
+        throw new AppError(409, "The amounts have just changed. Check the latest list below.");
+      }
+      await tx.query(
+        `insert into settlements (trip_id, from_family, to_family, amount, settled_on, marked_by)
+         values ($1, $2, $3, $4, $5, $6)`,
+        [tripId, from, to, paid, on, me.id],
+      );
+    });
+    return json({ ok: true }, 201);
+  },
+);

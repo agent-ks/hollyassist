@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { CURRENCIES, MAX_NAME, MAX_PEOPLE } from "./options";
 import { AppError } from "./http";
+import { MAX_AMOUNT } from "./money";
 import type { Leg } from "./types";
 
 export type Body = Record<string, unknown>;
@@ -18,7 +19,7 @@ export function text(value: unknown, label: string): string {
   return clean;
 }
 
-function date(value: unknown, label: string): string {
+export function date(value: unknown, label: string): string {
   const ok =
     typeof value === "string" &&
     /^20\d\d-\d\d-\d\d$/.test(value) &&
@@ -62,5 +63,12 @@ export function flag(value: unknown, fallback: boolean): boolean {
 
 export function leg(value: unknown): Leg {
   if (value !== "going" && value !== "return") throw new AppError(400, "Choose the going or return checklist.");
+  return value;
+}
+
+export function amount(value: unknown): number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value <= 0 || value > MAX_AMOUNT) {
+    throw new AppError(400, "Enter an amount above zero.");
+  }
   return value;
 }

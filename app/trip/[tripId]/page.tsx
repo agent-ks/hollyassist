@@ -23,7 +23,7 @@ export default function TripPage() {
 
   return (
     <Page title={trip.name} back>
-      <TripTabs tripId={trip.id} current="trip" />
+      <TripTabs tripId={trip.id} current="Trip" />
       <Stale error={error} />
       {editing === "trip" ? (
         <TripForm trip={trip} onDone={done} onCancel={close} />

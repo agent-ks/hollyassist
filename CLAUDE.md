@@ -31,7 +31,10 @@ language and give click-by-click steps for anything they must do themselves.
   what was typed when saving fails. Keep form state apart from `useLive` data, so a refresh never overwrites typing.
 - Checklists: every query on `checklist_items` uses `VISIBLE` or `requireItem` from `lib/checklist.ts`, so another
   family's private items are never sent, and look the same as items that don't exist.
-- `lib`: shared code. Money calculations (prompt 3) go in their own module with no screen or database code.
+- `lib/money.ts`: every money calculation, in whole cents, with no screen, server or database code. Screens and server
+  both use it; never repeat a calculation elsewhere.
+- `lib/expenses.ts`: reads and saves money. Every change calls `lockTrip` first, so each one sees the latest balances.
+  Shares and the paying family are saved with the expense, and change only when that expense is saved again.
 - A person is remembered by a private key in an httpOnly cookie. The database stores only its hash.
 - Keep every form to F1 to F4: defaults go in the one-line `Defaults` control, not in extra fields.
 
