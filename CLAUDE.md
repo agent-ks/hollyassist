@@ -37,8 +37,9 @@ language and give click-by-click steps for anything they must do themselves.
   one change happen at a time. A test checks that every route that changes a trip uses it.
 - `lib/expenses.ts`: reads and saves money.
   Shares and the paying family are saved with the expense, and change only when that expense is saved again.
-- `components/reports.tsx`: all the reports, used by members and by `/super`. Chart colours come from `familyColour`,
-  names and amounts are always written on the chart, and every figure opens `Working`.
+- `components/reports.tsx`: all the reports, used by members and by `/super`. The owner wants
+  charts only in its summary, of different kinds, with no chart/table switches and no squeezed labels: use plain
+  full-width lists (`line-item`) elsewhere. Every figure opens `Working`.
 - `lib/super-admin.ts`: `/super` is read only, and opens with `SUPER_ADMIN_PASSCODE` from the server settings. Never send
   it private checklist items, invite links or personal keys.
 - A person is remembered by a private key in an httpOnly cookie. The database stores only its hash.

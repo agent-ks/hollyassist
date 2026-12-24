@@ -1,100 +1,79 @@
 "use client";
-import type { CSSProperties, ReactNode } from "react";
-import { formatAmount, type Position, type Transfer } from "@/lib/money";
+import type { CSSProperties } from "react";
+import { formatAmount, type Position } from "@/lib/money";
 import type { Report } from "@/lib/types";
 
-export type Family = Report["families"][number];
+type Family = Report["families"][number];
+type ChartProps = { families: Family[]; positions: Position[]; mine?: string; onOpen: (familyId: string) => void };
 
-/** Each family keeps its colour in every chart: the order they were added picks it. */
+/** Each family keeps its colour in both charts: the order they were added picks it. */
 const COLOURS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
 
 /** Past eight families, new colours would look alike, so the rest are grey. Names are always written beside them. */
-export const familyColour = (families: Family[], id: string) =>
-  COLOURS[families.findIndex((f) => f.id === id)] ?? "#7a8782";
-
-const width = (amount: number, max: number): CSSProperties => ({
-  width: `${max ? (amount / max) * 100 : 0}%`,
+const fill = (index: number, size: "width" | "height", amount: number, max: number): CSSProperties => ({
+  background: COLOURS[index] ?? "#7a8782",
+  [size]: `${max ? (amount / max) * 100 : 0}%`,
   // Keeps a tiny amount visible, but shows nothing for zero.
-  minWidth: amount ? 2 : 0,
+  [size === "width" ? "minWidth" : "minHeight"]: amount ? 2 : 0,
 });
 
-/** One bar with its amount written above it. The whole row can be tapped. */
-export function Bar(props: {
-  label: ReactNode;
-  amount: number;
-  max: number;
-  colour: string;
-  striped?: boolean;
-  onOpen: () => void;
-}) {
-  return (
-    <button type="button" className="bar" onClick={props.onOpen}>
-      <span className="bar-text">
-        <span>{props.label}</span>
-        <b>{formatAmount(props.amount)}</b>
-      </span>
-      <span
-        className={props.striped ? "bar-fill striped" : "bar-fill"}
-        style={{ ...width(props.amount, props.max), "--c": props.colour } as CSSProperties}
-      />
-    </button>
-  );
+/** Columns have little room for words, so they are used only when every name and amount fits without squeezing. */
+function columnsFit(families: Family[], amounts: number[]) {
+  const longestWord = Math.max(...families.flatMap((f) => f.name.split(/[\s-]+/).map((word) => word.length)));
+  const longestAmount = Math.max(...amounts.map((a) => formatAmount(a).length));
+  const room = [0, 30, 15, 9, 7][families.length] ?? 0;
+  return longestWord <= room && longestAmount <= room + 1;
 }
 
-export function positionText(balance: number) {
-  if (balance === 0) return "settled";
-  return `${balance > 0 ? "is owed" : "owes"} ${formatAmount(Math.abs(balance))}`;
-}
-
-/** Bars from a centre line: money a family owes on the left, money owed to it on the right. */
-export function BalanceChart(props: {
-  families: Family[];
-  positions: Position[];
-  mine?: string;
-  onOpen: (familyId: string) => void;
-}) {
-  const max = Math.max(...props.positions.map((p) => Math.abs(p.balance)));
+/** What each family's share of the trip cost: columns, or bars when there are many families or long names. */
+export function CostChart({ families, positions, onOpen }: ChartProps) {
+  const costs = positions.map((p) => p.cost);
+  const max = Math.max(...costs);
+  if (!columnsFit(families, costs)) {
+    return families.map((f, i) => (
+      <button type="button" className="bar" key={f.id} onClick={() => onOpen(f.id)}>
+        <span className="line-item"><span>{f.name}</span><b>{formatAmount(costs[i])}</b></span>
+        <span className="bar-fill" style={fill(i, "width", costs[i], max)} />
+      </button>
+    ));
+  }
   return (
-    <div>
-      <div className="sides" aria-hidden="true"><span>◀ Owes</span><span>Is owed ▶</span></div>
-      {props.positions.map(({ familyId, balance }) => (
-        <button type="button" className="bar" key={familyId} onClick={() => props.onOpen(familyId)}>
-          <span className="bar-text">
-            <span>{props.families.find((f) => f.id === familyId)?.name}{familyId === props.mine && " (yours)"}</span>
-            <b>{positionText(balance)}</b>
+    <div className="columns">
+      {families.map((f, i) => (
+        <button type="button" key={f.id} onClick={() => onOpen(f.id)}>
+          <span className="column">
+            <b>{formatAmount(costs[i])}</b>
+            <span className="column-space"><span className="column-fill" style={fill(i, "height", costs[i], max)} /></span>
           </span>
-          <span className="centre">
-            <span className={balance < 0 ? "left" : "right"}>
-              <span
-                className="bar-fill"
-                style={{ ...width(Math.abs(balance), max), "--c": familyColour(props.families, familyId) } as CSSProperties}
-              />
-            </span>
-          </span>
+          <span className="column-name">{f.name}</span>
         </button>
       ))}
     </div>
   );
 }
 
-/** An arrow from the family that pays to the family that receives, with the amount on it. */
-export function TransferArrow(props: { families: Family[]; transfer: Transfer; onOpen: () => void }) {
-  const { fromFamilyId, toFamilyId, amount } = props.transfer;
-  const end = (id: string) => (
-    <span className="end">
-      <i style={{ background: familyColour(props.families, id) }} />
-      {props.families.find((f) => f.id === id)?.name}
-    </span>
-  );
-  return (
-    <button type="button" className="arrow" onClick={props.onOpen}>
-      {end(fromFamilyId)}
-      <span className="shaft">
-        <span className="sr">pays</span>
-        <b>{formatAmount(amount)}</b>
-        <span className="line" />
-      </span>
-      {end(toFamilyId)}
-    </button>
-  );
+export function positionText(balance: number) {
+  if (balance === 0) return "Settled";
+  return `${balance > 0 ? "Is owed" : "Owes"} ${formatAmount(Math.abs(balance))}`;
+}
+
+/** Bars from a centre line: money a family owes on the left, money owed to it on the right. */
+export function BalanceChart({ families, positions, mine, onOpen }: ChartProps) {
+  const max = Math.max(...positions.map((p) => Math.abs(p.balance)));
+  return families.map((f, i) => {
+    const { balance } = positions[i];
+    return (
+      <button type="button" className="bar" key={f.id} onClick={() => onOpen(f.id)}>
+        <span className="line-item">
+          <span>{f.name}{f.id === mine && " (yours)"}</span>
+          <b>{positionText(balance)}</b>
+        </span>
+        <span className="centre">
+          <span className={balance < 0 ? "left" : "right"}>
+            <span className="bar-fill" style={fill(i, "width", Math.abs(balance), max)} />
+          </span>
+        </span>
+      </button>
+    );
+  });
 }
