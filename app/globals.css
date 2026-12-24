@@ -93,3 +93,28 @@ fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
 .row { display: flex; gap: 8px; margin-top: 8px; }
 .row > * { flex: 1; }
 .share input { color: var(--quiet); font-size: 1rem; text-overflow: ellipsis; }
+
+.tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.tabs a { padding: 11px 2px; font-weight: 600; text-decoration: none; color: var(--quiet); border-bottom: 3px solid transparent; }
+.tabs a[aria-current] { color: var(--green); border-color: var(--green); }
+
+.choice { display: flex; gap: 8px; margin-bottom: 12px; }
+.choice button { flex: 1; min-width: 0; }
+.choice button[aria-pressed="true"] { background: var(--tint); border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.switch { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; cursor: pointer; }
+input[type="checkbox"] { flex: none; width: 26px; height: 26px; min-height: 0; margin: 0; accent-color: var(--green); }
+
+.add-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.add-row input { flex: 1; }
+.add-row .add { background: var(--green); border-color: var(--green); color: #fff; }
+.waiting { background: var(--card); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px; margin-top: 8px; }
+
+.progress { font-weight: 600; white-space: nowrap; margin: 28px 0 10px; }
+.checklist { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.checklist li + li { border-top: 1px solid var(--line); }
+.checklist li > form { padding: 14px 16px; }
+.item { display: flex; align-items: center; }
+.item label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 0 8px 16px; cursor: pointer; }
+.item small { display: block; color: var(--quiet); font-size: 0.85rem; }
+.item button { padding-inline: 14px; }
+.done { color: var(--quiet); text-decoration: line-through; }

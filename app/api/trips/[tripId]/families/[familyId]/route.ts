@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { db } from "@/lib/db";
+import { db, transaction } from "@/lib/db";
 import { AppError, json, route } from "@/lib/http";
 import { requireAdmin, requireId } from "@/lib/session";
 import { familyFields, readBody } from "@/lib/validate";
@@ -22,8 +22,13 @@ export const PATCH = route(async (req: NextRequest, { params }: Context) => {
 export const DELETE = route(async (req: NextRequest, { params }: Context) => {
   const { tripId, familyId } = await params;
   await requireAdmin(req, tripId);
+  const family = [requireId(familyId, GONE), tripId];
   try {
-    await db.query("delete from families where id = $1 and trip_id = $2", [requireId(familyId, GONE), tripId]);
+    await transaction(async (tx) => {
+      // Private items left behind by people who have since changed family. Undone if the family can't be removed.
+      await tx.query("delete from checklist_items where family_id = $1 and trip_id = $2", family);
+      await tx.query("delete from families where id = $1 and trip_id = $2", family);
+    });
   } catch (error) {
     // The database refuses while anything still belongs to the family.
     if ((error as { code?: string }).code === "23503") {

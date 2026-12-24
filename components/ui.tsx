@@ -4,6 +4,17 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import type { RequestError } from "@/lib/client";
 import { MAX_NAME, MAX_PEOPLE } from "@/lib/options";
 
+/** Moves between the parts of one trip. */
+export function TripTabs({ tripId, current }: { tripId: string; current: "trip" | "checklist" }) {
+  const base = `/trip/${tripId}`;
+  return (
+    <nav className="tabs" aria-label="Trip">
+      <Link href={base} aria-current={current === "trip" ? "page" : undefined}>Trip</Link>
+      <Link href={`${base}/checklist`} aria-current={current === "checklist" ? "page" : undefined}>Checklist</Link>
+    </nav>
+  );
+}
+
 export function Page({ title, back, children }: { title: string; back?: boolean; children: ReactNode }) {
   return (
     <main>
@@ -136,6 +147,33 @@ export function FamilyPicker(props: {
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/** A row of buttons where one is chosen. */
+export function Choice<T extends string | boolean>(props: {
+  label: string;
+  options: [T, string][];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="choice" role="group" aria-label={props.label}>
+      {props.options.map(([value, text]) => (
+        <button key={text} type="button" aria-pressed={value === props.value} onClick={() => props.onChange(value)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Switch(props: { label: string; value: boolean; onChange: (value: boolean) => void }) {
+  return (
+    <label className="switch">
+      <input type="checkbox" role="switch" checked={props.value} onChange={(e) => props.onChange(e.target.checked)} />
+      <span>{props.label}</span>
+    </label>
   );
 }
 

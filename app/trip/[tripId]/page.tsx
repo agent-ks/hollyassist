@@ -2,7 +2,7 @@
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { DetailsForm, FamilyForm, TripForm } from "@/components/trip-forms";
-import { headcountText, Page, ShareLink, Stale, Waiting } from "@/components/ui";
+import { headcountText, Page, ShareLink, Stale, TripTabs, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
 import { dateRange } from "@/lib/dates";
 import type { Trip } from "@/lib/types";
@@ -23,6 +23,7 @@ export default function TripPage() {
 
   return (
     <Page title={trip.name} back>
+      <TripTabs tripId={trip.id} current="trip" />
       <Stale error={error} />
       {editing === "trip" ? (
         <TripForm trip={trip} onDone={done} onCancel={close} />
