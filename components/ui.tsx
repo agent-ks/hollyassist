@@ -1,0 +1,196 @@
+"use client";
+import Link from "next/link";
+import { useState, type FormEvent, type ReactNode } from "react";
+import type { RequestError } from "@/lib/client";
+import { MAX_NAME, MAX_PEOPLE } from "@/lib/options";
+
+export function Page({ title, back, children }: { title: string; back?: boolean; children: ReactNode }) {
+  return (
+    <main>
+      {back && <Link className="back" href="/">‹ My trips</Link>}
+      <h1>{title}</h1>
+      {children}
+    </main>
+  );
+}
+
+/** Shown before the first load has worked. */
+export function Waiting({ error, retry }: { error: RequestError | null; retry: () => void }) {
+  if (!error) return <main><p className="quiet" role="status">Loading…</p></main>;
+  return (
+    <main>
+      <h1>{error.status === 404 ? "Can’t open this" : "Can’t load"}</h1>
+      <p>{error.message}</p>
+      {error.status !== 404 && <button className="main" onClick={retry}>Try again</button>}
+      <p><Link href="/">Go to my trips</Link></p>
+    </main>
+  );
+}
+
+/** Shown when a refresh fails but there is earlier data on screen. */
+export function Stale({ error }: { error: RequestError | null }) {
+  return error && <p className="notice" role="status">{error.message} Showing the last update.</p>;
+}
+
+export function TextField(props: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoFocus?: boolean;
+  autoComplete?: string;
+}) {
+  return (
+    <label className="field">
+      <span>{props.label}</span>
+      <input
+        type="text"
+        value={props.value}
+        onChange={(e) => props.onChange(e.target.value)}
+        maxLength={MAX_NAME}
+        autoFocus={props.autoFocus}
+        autoComplete={props.autoComplete ?? "off"}
+        autoCapitalize="words"
+        enterKeyHint="done"
+        required
+      />
+    </label>
+  );
+}
+
+export function DateFields(props: { start: string; end: string; onChange: (start: string, end: string) => void }) {
+  const { start, end, onChange } = props;
+  return (
+    <div className="pair">
+      <label className="field">
+        <span>Start</span>
+        <input
+          type="date"
+          required
+          value={start}
+          onChange={(e) => {
+            const next = e.target.value;
+            // Moves the end along, so the end picker opens near the right month.
+            onChange(next, !end || end < next ? next : end);
+          }}
+        />
+      </label>
+      <label className="field">
+        <span>End</span>
+        <input type="date" required min={start} value={end} onChange={(e) => onChange(start, e.target.value)} />
+      </label>
+    </div>
+  );
+}
+
+function Stepper(props: { label: string; value: number; min: number; onChange: (value: number) => void }) {
+  const { label, value, min, onChange } = props;
+  return (
+    <div className="stepper" role="group" aria-label={label}>
+      <span>{label}</span>
+      <button type="button" aria-label={`Fewer ${label.toLowerCase()}`} disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
+      <output>{value}</output>
+      <button type="button" aria-label={`More ${label.toLowerCase()}`} disabled={value >= MAX_PEOPLE} onClick={() => onChange(value + 1)}>+</button>
+    </div>
+  );
+}
+
+export type Headcount = { adults: number; children: number };
+
+export function Steppers({ value, onChange }: { value: Headcount; onChange: (value: Headcount) => void }) {
+  return (
+    <>
+      <Stepper label="Adults" value={value.adults} min={1} onChange={(adults) => onChange({ ...value, adults })} />
+      <Stepper label="Children" value={value.children} min={0} onChange={(children) => onChange({ ...value, children })} />
+    </>
+  );
+}
+
+export const headcountText = ({ adults, children }: Headcount) =>
+  `${adults} ${adults === 1 ? "adult" : "adults"}, ${children} ${children === 1 ? "child" : "children"}`;
+
+/** Defaults as one short line (F2). Tapping it shows the controls. */
+export function Defaults({ summary, children }: { summary: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  if (open) return <div className="defaults-open">{children}</div>;
+  return (
+    <button type="button" className="defaults" onClick={() => setOpen(true)}>
+      <span>{summary}</span>
+      <b>Change</b>
+    </button>
+  );
+}
+
+export function FamilyPicker(props: {
+  families: { id: string; name: string }[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <fieldset>
+      <legend>Your family</legend>
+      <div className="choices">
+        {props.families.map((f) => (
+          <button key={f.id} type="button" aria-pressed={f.id === props.value} onClick={() => props.onChange(f.id)}>
+            {f.name}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function Form(props: {
+  button: string;
+  saving: boolean;
+  error: string;
+  disabled?: boolean;
+  onSave: () => void;
+  onCancel?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <form
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        props.onSave();
+      }}
+    >
+      {props.children}
+      {props.error && <p className="error" role="alert">{props.error}</p>}
+      <button className="main" disabled={props.saving || props.disabled}>{props.saving ? "Saving…" : props.button}</button>
+      {props.onCancel && <button type="button" className="plain" onClick={props.onCancel}>Cancel</button>}
+    </form>
+  );
+}
+
+/** A link with a copy button and, on phones that have one, the share menu. */
+export function ShareLink({ path, message, label }: { path: string; message: string; label: string }) {
+  const [status, setStatus] = useState("");
+  const url = window.location.origin + path;
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setStatus("Copied");
+    } catch {
+      setStatus("Couldn’t copy. Press and hold the link to copy it.");
+    }
+  }
+  async function share() {
+    try {
+      await navigator.share({ text: message, url });
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") await copy();
+    }
+  }
+  return (
+    <div className="share">
+      <input type="text" readOnly aria-label={label} value={url} onFocus={(e) => e.target.select()} />
+      <div className="row">
+        <button type="button" onClick={copy}>Copy link</button>
+        {"share" in navigator && <button type="button" onClick={share}>Send</button>}
+      </div>
+      <p className="quiet" role="status">{status}</p>
+    </div>
+  );
+}
