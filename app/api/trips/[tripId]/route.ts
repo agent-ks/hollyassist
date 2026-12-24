@@ -1,0 +1,45 @@
+import type { NextRequest } from "next/server";
+import { db } from "@/lib/db";
+import { json, route } from "@/lib/http";
+import { requireAdmin, requireMember } from "@/lib/session";
+import type { Family, Trip } from "@/lib/types";
+import { readBody, tripFields } from "@/lib/validate";
+
+type Context = { params: Promise<{ tripId: string }> };
+
+export const GET = route(async (req: NextRequest, { params }: Context) => {
+  const { tripId } = await params;
+  const me = await requireMember(req, tripId);
+  const [trip, families] = await Promise.all([
+    db.query<Omit<Trip, "families" | "me"> & { inviteCode: string }>(
+      `select id, name, start_date as "startDate", end_date as "endDate", currency, invite_code as "inviteCode"
+       from trips where id = $1`,
+      [tripId],
+    ),
+    db.query<Family>(
+      `select f.id, f.name, f.adults, f.children,
+              coalesce(json_agg(json_build_object('id', m.id, 'name', m.name, 'isAdmin', m.is_admin)
+                                order by m.created_at) filter (where m.id is not null), '[]') as members
+       from families f left join members m on m.family_id = f.id
+       where f.trip_id = $1 group by f.id order by f.added_order`,
+      [tripId],
+    ),
+  ]);
+  const body: Trip = {
+    ...trip.rows[0],
+    inviteCode: me.isAdmin ? trip.rows[0].inviteCode : null,
+    families: families.rows,
+    me: { id: me.id, name: me.name, familyId: me.familyId, isAdmin: me.isAdmin },
+  };
+  return json(body);
+});
+
+export const PATCH = route(async (req: NextRequest, { params }: Context) => {
+  const { tripId } = await params;
+  await requireAdmin(req, tripId);
+  const trip = tripFields(await readBody(req));
+  await db.query("update trips set name = $2, start_date = $3, end_date = $4, currency = $5 where id = $1", [
+    tripId, trip.name, trip.startDate, trip.endDate, trip.currency,
+  ]);
+  return json({ ok: true });
+});

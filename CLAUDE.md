@@ -1,0 +1,41 @@
+# Hollyassist
+
+A phone-first web app for families sharing a holiday. `REQUIREMENTS.md` is the source of truth: read it in full
+before building, and build only the prompt that was asked for. The owner is not a developer, so explain things in plain
+language and give click-by-click steps for anything they must do themselves.
+
+## Hosting and code rules (set by the owner)
+
+- Host on Vercel's free plan, with a free Neon PostgreSQL database. Ask before choosing any paid service.
+- Read the database address from `DATABASE_URL`. Never put passwords or keys in the code.
+- Apply database changes automatically during the Vercel build, without deleting existing data.
+- The owner does the Vercel and Neon setup. Do not put the app online; give click-by-click steps instead
+  (keep `docs/DEPLOY.md` up to date).
+- Open a pull request when finished, and explain it in plain language.
+
+## Database changes
+
+- Add a new numbered file in `db/migrations`. Never edit one that has been merged: it will not run again.
+- `scripts/migrate.mjs` runs from the `buildCommand` in `vercel.json` and refuses SQL that drops or deletes data.
+- The old version of the app keeps running while a build updates the database, so changes must work with both versions:
+  add tables, or columns that are optional or have a default.
+- New tables that mention a family or member should use the pairs `(family_id, trip_id)` / `(member_id, trip_id)` as
+  foreign keys, without cascade. That keeps them on the right trip and stops a family with expenses being deleted.
+
+## How the code is laid out
+
+- `app/api`: the server. Every trip route starts with `requireMember` or `requireAdmin` from `lib/session.ts`, and every
+  query is limited to that trip. Hiding a button is never the access check.
+- `app/**/page.tsx`, `components`: the screens. `useLive` refreshes every 15 seconds and on focus; `useSave` keeps
+  what was typed when saving fails. Keep form state apart from `useLive` data, so a refresh never overwrites typing.
+- `lib`: shared code. Money calculations (prompt 3) go in their own module with no screen or database code.
+- A person is remembered by a private key in an httpOnly cookie. The database stores only its hash.
+- Keep every form to F1 to F4: defaults go in the one-line `Defaults` control, not in extra fields.
+
+## Commands
+
+- `npm run dev`, `npm run build`, `npm run typecheck`
+- `npm run db:migrate`: updates the database in `DATABASE_URL`
+- `npm test`: needs a separate `TEST_DATABASE_URL` (see `.env.example`)
+
+Check screens at 320px wide as well as on a normal phone, with no sideways scrolling.
