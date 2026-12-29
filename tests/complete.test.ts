@@ -14,7 +14,7 @@ import * as details from "@/app/api/trips/[tripId]/me/route";
 import * as trip from "@/app/api/trips/[tripId]/route";
 import * as settlements from "@/app/api/trips/[tripId]/settlements/route";
 import * as settlement from "@/app/api/trips/[tripId]/settlements/[settlementId]/route";
-import { body, NEW_TRIP, Phone, read, workedExample } from "./helpers";
+import { body, NEW_TRIP, newMember, type Phone, read, workedExample } from "./helpers";
 
 test("completing warns while money is owed, and only the admin can do it", async () => {
   const { admin, bo, tripId } = await workedExample();
@@ -65,7 +65,7 @@ test("the server refuses every change to a completed trip until it is reopened",
     const res = await admin.call(handler, where, sent);
     expect([res.status, res.data.error]).toEqual([409, expect.stringContaining("trip is complete")]);
   }
-  expect((await new Phone().call(invites.POST, { code }, { name: "Late", familyId: B })).status).toBe(409);
+  expect((await (await newMember()).call(invites.POST, { code }, { name: "Late", familyId: B })).status).toBe(409);
   expect(await everything()).toEqual(before);
 
   await admin.call(complete.POST, { tripId }, { complete: false });

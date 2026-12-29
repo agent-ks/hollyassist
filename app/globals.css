@@ -70,10 +70,9 @@ input, select {
 }
 .field > label { display: block; font-weight: 600; margin-bottom: 6px; }
 .password { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-section > a.button, button.wide { display: block; width: 100%; margin-top: 10px; text-align: center; text-decoration: none; }
+section > a.button, .button.wide, button.wide { display: block; width: 100%; margin-top: 10px; text-align: center; text-decoration: none; }
+.unseen { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .tap-link { display: inline-block; padding: 10px 0; font-weight: 600; }
-.account-offer { margin: 14px 0 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
-.account-offer .button { flex: 1; padding-inline: 8px; text-align: center; text-decoration: none; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pair input { padding-inline: 8px; }
 .pair input[type="date"] { padding-inline: 6px; -webkit-appearance: none; appearance: none; }

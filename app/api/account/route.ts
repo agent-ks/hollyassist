@@ -1,45 +1,49 @@
 import type { NextRequest } from "next/server";
 import { transaction } from "@/lib/db";
 import { AppError, json, route } from "@/lib/http";
-import { limitTries, loginField, loginOf, newPassword, seal } from "@/lib/login";
+import { checkCode, emailField, forgetWrongTries, newPassword, seal, spendCode } from "@/lib/login";
 import { createPerson, currentPerson, remember, replaceKey } from "@/lib/session";
 import { readBody, text } from "@/lib/validate";
 
-/** Creates a login. Trips already on this device become part of it. */
+/** Creates an account, once the code proves the email address is theirs. Trips already on this device join it. */
 export const POST = route(async (req: NextRequest) => {
   const body = await readBody(req);
+  const email = emailField(body.email);
   const name = text(body.name, "your name");
-  const login = loginField(body.login);
   const password = newPassword(body.password);
-  await limitTries(req);
   const existing = await currentPerson(req);
-  if (await loginOf(existing)) throw new AppError(409, "You already have an account on this device. Log out first.");
+  if (existing?.email) throw new AppError(409, "You’re already logged in on this device. Log out first.");
+  const code = await checkCode(req, email, body.code);
 
   const person = await transaction(async (tx) => {
-    const person = existing ?? (await createPerson(tx));
-    await tx.query("insert into logins (person_id, login, name, sealed_key) values ($1, $2, $3, $4)", [
-      person.id, login, name, await seal(person.key, password),
+    await spendCode(tx, email, code);
+    // A new key, so that an old personal link can't get around the password.
+    const person = existing ? await replaceKey(tx, existing.id) : await createPerson(tx);
+    await tx.query("insert into logins (person_id, email, name, sealed_key) values ($1, $2, $3, $4)", [
+      person.id, email, name, await seal(person.key, password),
     ]);
     return person;
   });
   return remember(json({ ok: true }, 201), person);
 });
 
-/** Changes the login and password. The private key changes too, which signs out every other device. */
+/**
+ * Replaces a password, using a code. The private key changes too, which logs out every device. It doesn't log in:
+ * the screen does that next, so there is only one way in.
+ */
 export const PATCH = route(async (req: NextRequest) => {
   const body = await readBody(req);
-  const login = loginField(body.login);
+  const email = emailField(body.email);
   const password = newPassword(body.password);
-  await limitTries(req);
-  const current = await currentPerson(req);
+  const code = await checkCode(req, email, body.code);
 
-  const person = await transaction(async (tx) => {
-    const person = current && (await loginOf(current, tx)) ? await replaceKey(tx, current) : null;
-    if (!person) throw new AppError(401, "Log in first.");
-    await tx.query("update logins set login = $2, sealed_key = $3 where person_id = $1", [
-      person.id, login, await seal(person.key, password),
-    ]);
-    return person;
+  await transaction(async (tx) => {
+    const { rows } = await tx.query<{ id: string }>('select person_id as "id" from logins where email = $1 for update', [email]);
+    if (!rows[0]) throw new AppError(404, "There is no account with that email address. Create one instead.");
+    await spendCode(tx, email, code);
+    const { key } = await replaceKey(tx, rows[0].id);
+    await tx.query("update logins set sealed_key = $2 where person_id = $1", [rows[0].id, await seal(key, password)]);
   });
-  return remember(json({ ok: true }), person);
+  await forgetWrongTries(email);
+  return json({ ok: true });
 });

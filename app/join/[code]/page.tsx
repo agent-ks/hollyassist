@@ -22,21 +22,19 @@ export default function Join() {
   }, [joined, router]);
   if (!invite || joined) return <Waiting error={loadError} retry={refresh} />;
 
-  // First, so that somebody who already joined gets back in without joining twice.
-  const account = !invite.loggedIn && (
-    <div className="account-offer">
-      <p>Joined before, or want your trips on any phone?</p>
-      <div className="row">
-        <Link className="button" href={`/login?next=/join/${code}`}>Log in</Link>
-        <Link className="button" href={`/signup?next=/join/${code}`}>Sign up</Link>
-      </div>
-    </div>
-  );
-  if (invite.completed) {
+  if (!invite.loggedIn || invite.completed) {
+    const next = `?next=/join/${code}`;
     return (
       <Page title={invite.name}>
-        <p>This trip is complete, so nobody new can join. Ask the trip admin to reopen it.</p>
-        {account}
+        <p>{dateRange(invite.startDate, invite.endDate)}</p>
+        {invite.completed && <p>This trip is complete, so nobody new can join. Ask the trip admin to reopen it.</p>}
+        {!invite.loggedIn && (
+          <>
+            <p>{invite.completed ? "Joined before? Log in to see it." : "You’re invited. Create an account to join, or log in if you have one."}</p>
+            {!invite.completed && <Link className="button main" href={`/signup${next}`}>Create an account</Link>}
+            <Link className="button wide" href={`/login${next}`}>Log in</Link>
+          </>
+        )}
       </Page>
     );
   }
@@ -53,7 +51,6 @@ export default function Join() {
     <Page title={invite.name}>
       <p>{dateRange(invite.startDate, invite.endDate)}</p>
       <Stale error={loadError} />
-      {account}
       <Form button="Join trip" saving={saving} error={error} disabled={!familyId} onSave={join}>
         <TextField label="Your name" value={name} onChange={setName} autoFocus autoComplete="given-name" />
         <FamilyPicker families={invite.families} value={familyId} onChange={setPicked} />

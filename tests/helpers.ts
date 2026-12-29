@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { expect } from "vitest";
 import { NextRequest, type NextResponse } from "next/server";
 import * as invites from "@/app/api/invites/[code]/route";
@@ -7,6 +7,7 @@ import * as expenses from "@/app/api/trips/[tripId]/expenses/route";
 import * as families from "@/app/api/trips/[tripId]/families/route";
 import * as family from "@/app/api/trips/[tripId]/families/[familyId]/route";
 import * as trip from "@/app/api/trips/[tripId]/route";
+import { db } from "@/lib/db";
 import type { Money } from "@/lib/types";
 
 /** One phone: keeps its own cookie, like a browser. */
@@ -30,12 +31,32 @@ export class Phone {
   }
 }
 
+/** A phone used before accounts existed: remembered, but with no login. */
+export async function oldPhone() {
+  const key = randomBytes(24).toString("base64url");
+  const { rows } = await db.query("insert into people (key_hash) values ($1) returning id", [
+    createHash("sha256").update(key).digest("hex"),
+  ]);
+  const phone = new Phone();
+  phone.cookie = `hollyassist_key=${key}`;
+  return { phone, key, personId: rows[0].id as string };
+}
+
+/** A phone that is logged in. Skips the emailed code, which tests/login.test.ts covers. */
+export async function newMember(name = "Someone") {
+  const { phone, personId } = await oldPhone();
+  await db.query("insert into logins (person_id, email, name, sealed_key) values ($1, $2, $3, 'none')", [
+    personId, `${randomUUID()}@example.com`, name,
+  ]);
+  return phone;
+}
+
 export const NEW_TRIP = {
   name: "Lake house", startDate: "2027-01-03", endDate: "2027-01-10", memberName: "Ana", familyName: "Lopez",
 };
 
 export async function tripWithTwoFamilies() {
-  const admin = new Phone();
+  const admin = await newMember("Ana");
   const { tripId } = (await admin.call(trips.POST, {}, NEW_TRIP)).data;
   const added = await admin.call(families.POST, { tripId }, { name: "Chen", adults: 1, children: 2 });
   const { data } = await admin.call(trip.GET, { tripId });
@@ -45,7 +66,7 @@ export async function tripWithTwoFamilies() {
 /** A trip whose second family, Chen, has one member: Bo. */
 export async function tripWithTwoPhones() {
   const made = await tripWithTwoFamilies();
-  const bo = new Phone();
+  const bo = await newMember("Bo");
   await bo.call(invites.POST, { code: made.code }, { name: "Bo", familyId: made.chen });
   return { ...made, bo };
 }

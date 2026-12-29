@@ -11,19 +11,29 @@ export type TripSummary = {
 };
 
 export type Me = {
-  /** Null until this device has created, joined or opened something. */
-  personalKey: string | null;
-  /** The mobile number or email they log in with. Null without an account. */
-  login: string | null;
+  /** Null when not logged in. Trips are then those joined on this device before accounts existed. */
+  email: string | null;
   lastName: string;
   lastFamilyName: string;
   trips: TripSummary[];
 };
 
+/** A trip that isn't in an account. */
+export type LooseTrip = { name: string; memberName: string };
+
 /** When it isn't opened, this device has trips outside any account, so the person is asked what to do with them. */
 export type LoginResult =
   | { opened: true }
-  | { opened: false; trips: { name: string; memberName: string }[]; currentKey: string };
+  | { opened: false; trips: LooseTrip[]; currentKey: string };
+
+/**
+ * When it isn't opened, either somebody is logged in ("email") and is asked whether to add the link's trips, or this
+ * device has other trips that aren't in an account.
+ */
+export type LinkResult =
+  | { opened: true }
+  | { opened: false; trips: LooseTrip[]; email: string; currentKey: null }
+  | { opened: false; trips: LooseTrip[]; email: null; currentKey: string };
 
 export type Family = {
   id: string;

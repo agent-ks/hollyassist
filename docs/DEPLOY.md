@@ -64,25 +64,54 @@ You stay signed in on that device for 12 hours. After 10 wrong tries, wait 15 mi
 same setting and redeploy, which also signs out every device. Never write the passcode in GitHub, because the repository
 is public.
 
-## 6. Later updates
+## 6. Set up the email that sends codes
+
+New accounts and forgotten passwords use a 6-digit code sent by email. The app sends it from a Gmail address, which is
+free. **Without this step, new versions won't go online:** the build stops, and the version already online stays.
+
+**Create the mailbox**
+
+1. Create a new Gmail account just for the app at <https://accounts.google.com/signup>. Don't use your own: families will
+   see this address as the sender, and Vercel will hold a password for it.
+2. While signed in to the new account, open <https://myaccount.google.com/security> and turn on **2-Step Verification**.
+3. Open <https://myaccount.google.com/apppasswords>. For the app name, type `Hollyassist`, then click **Create**.
+4. Google shows a 16-letter password once. Keep that window open for the next part.
+
+If Google says app passwords aren't available, check that 2-Step Verification is on, then try again.
+
+**Add it to Vercel**
+
+1. In Vercel, open the **hollyassist** project, then **Settings → Environment Variables**.
+2. Add `EMAIL_ADDRESS`, with the new Gmail address as its value. Choose **Production** only, then **Save**.
+3. Add `EMAIL_APP_PASSWORD`, with the 16-letter password as its value. Spaces don't matter. Choose **Production** only,
+   turn on **Sensitive** if offered, then **Save**.
+4. Merge the waiting pull request, or open **Deployments**, click **…** beside the latest one, then **Redeploy**.
+
+The build log should say "Email settings work." If it says that the mailbox refused them, make a new app password and
+save it again. Never write the app password in GitHub. Changing that Google account's password cancels it, so you would
+need to make a new one.
+
+The app sends at most 300 codes a day, and at most 10 a day to one address.
+
+## 7. Later updates
 
 Merging a pull request puts the new version online by itself, including any database changes.
 
 Vercel may also build a preview of a pull request before it is merged. The preview's pages open but can't load or save
 anything, because the database is connected to **Production** only. That protects your real trips.
 
-## 7. Check that it works
+## 8. Check that it works
 
-1. On your phone, open the address and create a trip. Then tap **Add a family**.
-2. Under **Invite people**, tap **Send** and send the link to a second phone.
-3. On the second phone, open the link, enter a name, tap the other family, then **Join trip**.
-4. Refresh both phones. Both should still show the trip.
-5. On each phone, open **My trips** and tap **Create an account**. Use a mobile number or email, and a password.
-6. Open the app in another browser, tap **Log in**, and check that the same trip appears.
-7. Save **Your personal link** somewhere private. It is the way back in if you forget your password.
+1. On your phone, open the address and tap **Create an account**. Enter your email address, then the code you are sent.
+   If it isn't in your inbox, look in junk or spam.
+2. Create a trip, then tap **Add a family**.
+3. Under **Invite people**, tap **Send** and send the link to a second phone.
+4. On the second phone, open the link, create an account, tap the other family, then **Join trip**.
+5. Open the app in another browser without using the link, tap **Log in**, and check that the trip is listed.
+6. On the log-in screen, try **Forgot password?**.
 
-If a link opens inside another app, such as WhatsApp or Facebook, choose "Open in browser" before joining. Otherwise that
-app, not your normal browser, is what remembers you.
+If a link opens inside another app, such as WhatsApp or Facebook, that app stays logged in rather than your normal
+browser. Log in once in your browser too, and the same trips appear.
 
 ## Quiet periods between trips
 

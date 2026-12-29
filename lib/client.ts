@@ -29,6 +29,9 @@ export async function request<T>(url: string, method = "GET", body?: unknown): P
         : "Not saved. Check your signal and try again. What you entered is still here.",
     );
   }
+  if (res.status === 401 && method === "GET" && !url.startsWith("/api/super")) {
+    window.location.replace(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+  }
   if (!res.ok) {
     throw new RequestError((data as { error?: string })?.error ?? "Something went wrong. Please try again.", res.status);
   }
