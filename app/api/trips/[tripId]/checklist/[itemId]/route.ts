@@ -5,6 +5,7 @@ import { requireId, requireMember } from "@/lib/session";
 import { changeTrip } from "@/lib/trips";
 import { flag, readBody, text } from "@/lib/validate";
 
+const NO_FAMILY = "That family is no longer on the trip. Tap another one.";
 type Context = { params: Promise<{ tripId: string; itemId: string }> };
 
 export const PATCH = route(async (req: NextRequest, { params }: Context) => {
@@ -21,9 +22,17 @@ export const PATCH = route(async (req: NextRequest, { params }: Context) => {
     }
     // Items added in the return checklist always stay there.
     const onReturn = !item.onGoing || flag(body.alsoReturn, item.onReturn);
-    await tx.query("update checklist_items set name = $2, family_id = $3, on_return = $4 where id = $1", [
-      itemId, name, shared ? null : me.familyId, onReturn,
-    ]);
+    // Left out means no change. Only shared items on the going list need somebody to bring them.
+    const chosen = body.bringingFamilyId === undefined ? item.bringingFamilyId : body.bringingFamilyId;
+    const bringing = shared && item.onGoing && chosen !== null ? requireId(chosen, NO_FAMILY) : null;
+    if (bringing) {
+      const family = await tx.query("select 1 from families where id = $1 and trip_id = $2", [bringing, tripId]);
+      if (!family.rowCount) throw new AppError(409, NO_FAMILY);
+    }
+    await tx.query(
+      `update checklist_items set name = $2, family_id = $3, on_return = $4, bringing_family_id = $5 where id = $1`,
+      [itemId, name, shared ? null : me.familyId, onReturn, bringing],
+    );
   });
   return json({ ok: true });
 });

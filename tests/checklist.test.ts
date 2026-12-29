@@ -2,9 +2,11 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "vitest";
 import * as checklist from "@/app/api/trips/[tripId]/checklist/route";
 import * as item from "@/app/api/trips/[tripId]/checklist/[itemId]/route";
+import * as starter from "@/app/api/trips/[tripId]/checklist/starter/route";
 import * as tick from "@/app/api/trips/[tripId]/checklist/[itemId]/tick/route";
 import * as family from "@/app/api/trips/[tripId]/families/[familyId]/route";
 import * as details from "@/app/api/trips/[tripId]/me/route";
+import { STARTER_ITEMS } from "@/lib/options";
 import type { ChecklistItem } from "@/lib/types";
 import { newMember, type Phone, tripWithTwoFamilies, tripWithTwoPhones } from "./helpers";
 
@@ -119,4 +121,60 @@ test("deleting works on ticked items, and leftover private items don't block rem
   expect(await items(bo, tripId)).toHaveLength(1);
   await bo.call(details.PATCH, { tripId }, { name: "Bo", familyId: lopez });
   expect((await admin.call(family.DELETE, { tripId, familyId: chen })).status).toBe(200);
+});
+
+test("the starter list goes to one family only, once, without repeating what is there", async () => {
+  const { admin, bo, tripId, lopez } = await tripWithTwoPhones();
+  await add(bo, tripId, { name: "medicines", shared: false });
+  await add(admin, tripId, { name: "Toiletries" }); // Shared, so Bo can see it.
+  await add(admin, tripId, { name: "Swimwear", shared: false }); // Private, so Bo must not be able to tell.
+  await Promise.all([bo.call(starter.POST, { tripId }, {}), bo.call(starter.POST, { tripId }, {})]);
+
+  const seen = await items(bo, tripId);
+  const names = seen.map((i) => i.name.toLowerCase());
+  expect(names.sort()).toEqual(STARTER_ITEMS.map((i) => i.name.toLowerCase()).sort());
+  expect(seen.find((i) => i.name === "Passports or ID")).toMatchObject({ shared: false, onGoing: true, onReturn: true });
+  expect((await items(admin, tripId)).map((i) => i.name)).toEqual(["Toiletries", "Swimwear"]);
+
+  await bo.call(details.PATCH, { tripId }, { name: "Bo", familyId: lopez });
+  await bo.call(starter.POST, { tripId }, {});
+  expect(await items(admin, tripId)).toHaveLength(STARTER_ITEMS.length);
+});
+
+test("a shared item can say which family is bringing it", async () => {
+  const { admin, bo, tripId, chen, lopez } = await tripWithTwoPhones();
+  const where = { tripId, itemId: await add(admin, tripId, { name: "Tent" }) };
+  const bringing = async () => (await items(admin, tripId))[0].bringingFamilyId;
+  expect(await bringing()).toBeNull();
+  await bo.call(item.PATCH, where, { name: "Tent", bringingFamilyId: chen });
+  expect(await bringing()).toBe(chen);
+  await admin.call(item.PATCH, where, { name: "Big tent" }); // Not mentioned, so it stays.
+  expect(await bringing()).toBe(chen);
+
+  const other = await tripWithTwoFamilies();
+  for (const wrong of [other.chen, randomUUID()]) {
+    expect((await bo.call(item.PATCH, where, { name: "X", bringingFamilyId: wrong })).status).toBe(409);
+  }
+  expect((await bo.call(item.PATCH, where, { name: "X", bringingFamilyId: 5 })).status).toBe(400);
+  expect((await items(admin, tripId))[0]).toMatchObject({ name: "Big tent", bringingFamilyId: chen });
+
+  await bo.call(item.PATCH, where, { name: "Tent", bringingFamilyId: null });
+  expect(await bringing()).toBeNull();
+
+  // Private items and jobs for the return have nobody bringing them.
+  await admin.call(item.PATCH, where, { name: "Tent", bringingFamilyId: lopez });
+  await admin.call(item.PATCH, where, { name: "Tent", shared: false });
+  await admin.call(item.PATCH, where, { name: "Tent", shared: true });
+  expect(await bringing()).toBeNull();
+  const bins = await add(admin, tripId, { name: "Bins", leg: "return" });
+  await admin.call(item.PATCH, { tripId, itemId: bins }, { name: "Bins", bringingFamilyId: lopez });
+  expect((await items(admin, tripId))[1].bringingFamilyId).toBeNull();
+});
+
+test("removing a family leaves its shared items with nobody bringing them", async () => {
+  const { admin, tripId, chen } = await tripWithTwoFamilies();
+  const where = { tripId, itemId: await add(admin, tripId, { name: "Tent" }) };
+  await admin.call(item.PATCH, where, { name: "Tent", bringingFamilyId: chen });
+  expect((await admin.call(family.DELETE, { tripId, familyId: chen })).status).toBe(200);
+  expect(await items(admin, tripId)).toMatchObject([{ name: "Tent", bringingFamilyId: null }]);
 });

@@ -49,6 +49,8 @@ export type Trip = {
   startDate: string;
   endDate: string;
   currency: string;
+  /** Empty when nobody has written any. */
+  notes: string;
   /** Complete trips are read only. */
   completed: boolean;
   /** Only sent to the trip admin. */
@@ -79,6 +81,8 @@ export type ChecklistItem = {
   shared: boolean;
   onGoing: boolean;
   onReturn: boolean;
+  /** The family bringing it. Only for shared items on the going list. */
+  bringingFamilyId: string | null;
   /** Added by this member. */
   mine: boolean;
   going: Tick | null;
@@ -90,6 +94,7 @@ export type Checklist = {
   endDate: string;
   completed: boolean;
   familyName: string;
+  families: { id: string; name: string }[];
   items: ChecklistItem[];
 };
 

@@ -3,6 +3,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { CompleteTrip } from "@/components/complete-trip";
 import { DetailsForm, FamilyForm, TripForm } from "@/components/trip-forms";
+import { TripNotes } from "@/components/trip-notes";
 import { Completed, headcountText, Page, ShareLink, Stale, TripTabs, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
 import { dateRange } from "@/lib/dates";
@@ -11,7 +12,7 @@ import type { Trip } from "@/lib/types";
 export default function TripPage() {
   const { tripId } = useParams<{ tripId: string }>();
   const { data: trip, error, refresh } = useLive<Trip>(`/api/trips/${tripId}`);
-  // Which one form is open: "trip", "me", "add" or a family's id.
+  // Which one form is open: "trip", "notes", "me", "add" or a family's id.
   const [editing, setEditing] = useState("");
   if (!trip || error?.status === 404) return <Waiting error={error} retry={refresh} />;
 
@@ -37,6 +38,8 @@ export default function TripPage() {
           {isAdmin && <button className="plain" onClick={() => setEditing("trip")}>Edit trip</button>}
         </div>
       )}
+
+      <TripNotes trip={trip} refresh={refresh} editing={editing === "notes"} onEdit={() => setEditing("notes")} onDone={done} onCancel={close} />
 
       <h2>Families</h2>
       <ul className="list">

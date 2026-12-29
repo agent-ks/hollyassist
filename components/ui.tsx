@@ -45,7 +45,7 @@ export function Waiting({ error, retry }: { error: RequestError | null; retry: (
       <h1>{error.status === 404 ? "Can’t open this" : "Can’t load"}</h1>
       <p>{error.message}</p>
       {error.status !== 404 && <button className="main" onClick={retry}>Try again</button>}
-      <p><Link href="/">Go to my trips</Link></p>
+      <p><Link className="tap-link" href="/">Go to my trips</Link></p>
     </main>
   );
 }
@@ -215,18 +215,41 @@ export function Form(props: {
   );
 }
 
+const copyText = (text: string) =>
+  navigator.clipboard.writeText(text).then(() => true, () => false);
+
+/** Sends a message through the phone's share menu, or copies it where there isn't one. */
+export function ShareMessage({ label, message }: { label: string; message: string }) {
+  const [copied, setCopied] = useState<boolean | null>(null);
+  async function send() {
+    if ("share" in navigator) {
+      try {
+        return await navigator.share({ text: message });
+      } catch (e) {
+        if ((e as Error).name === "AbortError") return;
+      }
+    }
+    setCopied(await copyText(message));
+  }
+  return (
+    <>
+      <button type="button" className="wide" onClick={send}>{label}</button>
+      <p className="quiet" role="status">
+        {copied === true && "Copied. Paste it into a message."}
+        {copied === false && "Couldn’t copy. Press and hold the text below to copy it."}
+      </p>
+      {copied === false && <p className="card notes">{message}</p>}
+    </>
+  );
+}
+
 /** A link with a copy button and, on phones that have one, the share menu. */
 export function ShareLink({ path, message, label }: { path: string; message: string; label: string }) {
   const [status, setStatus] = useState("");
   const url = window.location.origin + path;
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      setStatus("Copied");
-    } catch {
-      setStatus("Couldn’t copy. Press and hold the link to copy it.");
-    }
+    setStatus((await copyText(url)) ? "Copied" : "Couldn’t copy. Press and hold the link to copy it.");
   }
   async function share() {
     try {

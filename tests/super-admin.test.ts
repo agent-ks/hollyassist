@@ -4,6 +4,7 @@ import * as session from "@/app/api/super/session/route";
 import * as superTrips from "@/app/api/super/trips/route";
 import * as superTrip from "@/app/api/super/trips/[tripId]/route";
 import * as checklist from "@/app/api/trips/[tripId]/checklist/route";
+import * as notes from "@/app/api/trips/[tripId]/notes/route";
 import type { SuperTrip } from "@/lib/types";
 import { Phone, read, workedExample } from "./helpers";
 
@@ -12,9 +13,10 @@ beforeEach(() => {
   passcode = process.env.SUPER_ADMIN_PASSCODE = randomUUID();
 });
 
-test("the super admin sees every trip and its reports, but no private checklists or invite links", async () => {
+test("the super admin sees every trip and its reports, but no private checklists, notes or invite links", async () => {
   const { admin, bo, tripId, code } = await workedExample();
   await bo.call(checklist.POST, { tripId }, { id: randomUUID(), name: "Surprise cake", leg: "going", shared: false });
+  await bo.call(notes.PUT, { tripId }, { notes: "Booking AB12CD", was: "" });
   const owner = new Phone();
   expect((await owner.call(session.POST, {}, { passcode })).setCookie).toMatch(/HttpOnly/i);
 
@@ -26,7 +28,7 @@ test("the super admin sees every trip and its reports, but no private checklists
   const report = await owner.call(superTrip.GET, { tripId });
   const { me: _, ...same } = await read(admin, tripId);
   expect(report.data).toEqual(same);
-  for (const secret of ["Surprise", code, passcode]) {
+  for (const secret of ["Surprise", "AB12CD", code, passcode]) {
     expect(JSON.stringify([list.data, report.data])).not.toContain(secret);
   }
 });

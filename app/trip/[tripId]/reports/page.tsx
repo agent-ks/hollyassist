@@ -1,10 +1,11 @@
 "use client";
 import { useParams } from "next/navigation";
 import { Reports } from "@/components/reports";
-import { Completed, Page, Stale, TripTabs, Waiting } from "@/components/ui";
+import { Completed, Page, ShareMessage, Stale, TripTabs, Waiting } from "@/components/ui";
 import { request, useLive, useSave } from "@/lib/client";
 import { shortDate, today } from "@/lib/dates";
 import { formatAmount } from "@/lib/money";
+import { settlementMessage } from "@/lib/share";
 import type { Money } from "@/lib/types";
 
 export default function ReportsPage() {
@@ -54,6 +55,9 @@ export default function ReportsPage() {
           </button>
         )}
       >
+        {money.expenses.length > 0 && (
+          <ShareMessage label="Send who pays whom" message={settlementMessage(money, today())} />
+        )}
         {settlements.length > 0 && (
           <section className="card report-card" aria-label="Settled payments">
             <h2>Settled payments</h2>

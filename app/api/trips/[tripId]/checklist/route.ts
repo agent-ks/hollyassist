@@ -12,15 +12,17 @@ type Context = { params: Promise<{ tripId: string }> };
 export const GET = route(async (req: NextRequest, { params }: Context) => {
   const { tripId } = await params;
   const me = await requireMember(req, tripId);
-  const [trip, items] = await Promise.all([
-    db.query<Omit<Checklist, "items">>(
+  const [trip, families, items] = await Promise.all([
+    db.query<Omit<Checklist, "families" | "items">>(
       `select t.name as "tripName", t.end_date as "endDate", t.completed_at is not null as completed,
               f.name as "familyName"
        from trips t join families f on f.trip_id = t.id where t.id = $1 and f.id = $2`,
       [tripId, me.familyId],
     ),
+    db.query<Checklist["families"][number]>("select id, name from families where trip_id = $1 order by added_order", [tripId]),
     db.query<ChecklistItem>(
       `select i.id, i.name, i.family_id is null as shared, i.on_going as "onGoing", i.on_return as "onReturn",
+              case when i.family_id is null then i.bringing_family_id end as "bringingFamilyId",
               i.added_by = $3 as mine, ticks.going, ticks.return
        from checklist_items i
        cross join lateral (
@@ -36,7 +38,7 @@ export const GET = route(async (req: NextRequest, { params }: Context) => {
       [tripId, me.familyId, me.id],
     ),
   ]);
-  return json({ ...trip.rows[0], items: items.rows } satisfies Checklist);
+  return json({ ...trip.rows[0], families: families.rows, items: items.rows } satisfies Checklist);
 });
 
 export const POST = route(async (req: NextRequest, { params }: Context) => {
