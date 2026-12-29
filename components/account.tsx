@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
+import { InstallButton } from "@/components/install";
 import { Form, Page, ShareLink, TextField, Waiting } from "@/components/ui";
 import { request, useLive, useSave } from "@/lib/client";
 import { MIN_PASSWORD } from "@/lib/options";
@@ -314,6 +315,7 @@ export function Welcome({ me }: { me: Me }) {
       {claiming && <Link className="button main" href="/signup">Create an account</Link>}
       <Link className={`button ${claiming ? "wide" : "main"}`} href="/login">Log in</Link>
       {!claiming && <Link className="button wide" href="/signup">Create an account</Link>}
+      <InstallButton />
       <p className="quiet">You stay logged in on this device.</p>
     </Page>
   );

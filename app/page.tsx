@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { AccountSection, Welcome } from "@/components/account";
+import { InstallButton } from "@/components/install";
 import { Page, Stale, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
 import { dateRange, today, tripPhase, tripStatus, type TripPhase } from "@/lib/dates";
@@ -26,6 +27,7 @@ export default function Home() {
         <p>You have no trips yet.</p>
         <Link className="button main" href="/new">Create a trip</Link>
         <p className="quiet">Been invited? Open the invite link you were sent.</p>
+        <InstallButton />
         {account}
       </Page>
     );
@@ -59,6 +61,7 @@ export default function Home() {
         );
       })}
       <Link className="button main" href="/new">Create a trip</Link>
+      <InstallButton />
 
       {account}
     </Page>
