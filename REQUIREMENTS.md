@@ -2,11 +2,13 @@
 
 Dec 24, 2026 · @Kuldeep Singh
 
-This is a complete brief for the first version of Hollyassist. Save it in the project folder as `REQUIREMENTS.md`, then paste the prompts under “Build order” into Claude Code one at a time.
+This is the brief for Hollyassist, kept up to date with the app. Last updated Dec 29, 2026.
 
-## Choices to check before building
+**Built and online:** everything under Requirements. **Not built yet:** everything under Suggested additions.
 
-The original list left these open. The brief uses the choice shown, so change the matching requirement if you disagree.
+## Choices made
+
+The original list left these open. The app uses the choice shown. To change one, change the matching requirement too.
 
 | Open point | Choice in this brief | Where |
 | --- | --- | --- |
@@ -15,6 +17,9 @@ The original list left these open. The brief uses the choice shown, so change th
 | Who settles up | Families, not individual members | R4, R5 |
 | Can families settle after the trip is complete? | No, so settle first, or the admin reopens the trip | T4 |
 | Is a shared item ticked once, or once per family? | Once for everyone | C5 |
+| Who can join a completed trip | Nobody new, until the admin reopens it | T4 |
+| Charts | Only in the summary, because charts everywhere squeezed the labels | R6, R7 |
+| Sending codes | By email from a free Gmail account, because text messages need a paid service | J6, J8 |
 | Sign-in | Required, with a confirmed email address and a password. Anyone holding the invite link could join as any family, so share it only with people you trust | J1, J3, J6 to J8 |
 
 ## Product brief
@@ -45,6 +50,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Join a trip | Tap their family | Their name, from their account |
 | Create an account | Their email address; then the emailed code, their name and a password | Name, if they joined a trip before accounts existed |
 | Log in | Email address, password | Nothing |
+| Replace a password | Their email address; then the emailed code and a new password | Email address, if they are logged in |
 | Add a checklist item | Item name | Shared with all families, not marked for return |
 | Add a return item | Item name | Shared with all families, return only |
 | Add an expense | Amount, what it was for | Paid by them, today, split equally between all families |
@@ -52,10 +58,10 @@ Hollyassist is a small web app for families going on holiday together. They shar
 
 ### Trip setup (trip admin)
 
-- **T1. Create a trip.** Anyone who opens the app can create a trip with a name, start date, end date and currency. They become the trip admin, enter their own name and add their own family.
+- **T1. Create a trip.** Anyone with an account can create a trip with a name, start date, end date and currency. They become the trip admin, enter their own name and add their own family.
 - **T2. Add families.** Only the trip admin can add, edit or remove families. Each has a name, number of adults and number of children. A family that has members or expenses cannot be deleted.
 - **T3. Invite by link.** Each trip has one invite URL that is hard to guess. The admin can copy it or send it through the phone’s share menu.
-- **T4. Complete the trip.** The admin can mark the trip complete, which makes it read only for everyone. If any balance is unsettled, warn the admin first. The admin can reopen the trip.
+- **T4. Complete the trip.** The admin can mark the trip complete, which makes it read only for everyone. If any balance is unsettled, warn the admin first. Nobody new can join while it is complete. The admin can reopen the trip.
 
 ### Joining and seeing trips (all members)
 
@@ -63,10 +69,10 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **J2. Several people per family.** Any number of members can join under one family. All of them share the same family checklist and balance.
 - **J3. Login required.** Every screen and every change needs an account, checked by the server. Opening an invite that was already accepted goes straight to the trip.
 - **J4. Older personal links.** These were the way back to trips before accounts existed. They now only bring trips that are not in an account yet into one, and stop working after that.
-- **J5. My trips.** The home screen lists every trip the member belongs to, split into current, upcoming and completed. Data stays available after a trip ends.
+- **J5. My trips.** The home screen lists every trip the member belongs to, split into current, upcoming and completed. A trip whose end date has passed is listed under completed as “Ended, still open”, and can still be changed until the admin marks it complete. Data stays available after a trip ends.
 - **J6. Create an account.** From the main screen or an invite link, with an email address. The app emails a 6-digit code, and the account is created only once the code is entered and a password is set. Trips joined on that device before accounts existed become part of it.
 - **J7. Stay logged in.** Logging in on any phone or browser shows every trip the person has joined, without the invite link. The device stays logged in until they log out, change their password, or do not visit for 400 days. It keeps a private key and never the password.
-- **J8. Forgotten password.** A “Forgot password?” link on the log-in screen emails a code, which sets a new password and logs out every other device.
+- **J8. Forgotten password.** A “Forgot password?” link on the log-in screen emails a code, which sets a new password and logs out every other device. A code works for 15 minutes. “Change password” on the main screen works the same way.
 - **J9. Add to Home Screen.** A button on the main screen puts the app on a phone’s home screen, with its own icon and no browser bars. Android opens its own install window. iPhones do not allow that, so the button shows the steps instead. It is hidden once the app is open from the home screen.
 
 ### Checklists (all members)
@@ -104,9 +110,9 @@ Hollyassist is a small web app for families going on holiday together. They shar
 
 ### Super admin (app owner)
 
-- **S1. Private access.** The super admin page opens with a secret passcode kept in the server settings, never in the browser code.
+- **S1. Private access.** The super admin page opens with a secret passcode kept in the server settings, never in the browser code. It stays open for 12 hours, and locks for 15 minutes after 10 wrong tries.
 - **S2. All trips.** List every trip with its admin, dates, families, status, total cost and unsettled amount.
-- **S3. Trip reports.** Open any trip’s reports, read only. Private family checklists stay hidden.
+- **S3. Trip reports.** Open any trip’s reports, read only. Private family checklists, invite links and email addresses are never sent to it.
 
 ## Calculation rules
 
@@ -139,36 +145,47 @@ The trip costs 1,200.00, or 133.33 per person. The transfers are C pays A 300.00
 ## Technical requirements
 
 - **Platform:** a responsive React web app in TypeScript, designed for phones first and usable on a laptop.
-- **Data:** a hosted PostgreSQL database, so data survives restarts and new releases. Browser storage only remembers who the member is.
-- Check how the chosen free plan treats quiet periods between trips. Supabase, for example, [pauses free projects after 7 days of low activity](https://supabase.com/docs/guides/platform/free-project-pausing.md) and lets you restore them for up to a year.
+- **Data:** a hosted PostgreSQL database, so data survives restarts and new releases. The browser only remembers who the member is.
+- **Hosting:** Vercel’s free plan, with a free Neon database, which sleeps between visits and wakes by itself. Vercel’s free plan is for personal, non-commercial use, so a commercial launch needs its paid plan. The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 - **Access checks:** every read and write goes through the server, which checks the member’s trip and family.
 - **Updates:** refresh when the app regains focus and every 15 seconds while open, so families see each other’s changes.
 - **Poor signal:** if saving fails, say so and keep what the person typed.
-- **Ready for a mobile app:** keep the split, balance and transfer calculations in a separate module with no screen code, so React Native can reuse it.
-- **Not in this phase:** mobile numbers and text messages, signing in with Google or Facebook, payments inside the app, several currencies in one trip, notifications and full offline use.
+- **Ready for a mobile app:** keep the split, balance and transfer calculations in a separate module with no screen code, so React Native can reuse it. Until then, the app can be added to a phone’s home screen (J9).
+- **Not in this version:** mobile numbers and text messages, signing in with Google or Facebook, payments inside the app, several currencies in one trip, notifications and full offline use.
 
 ## Suggested additions
 
-These are not part of the requirements above. The first four are small and useful on a first trip, so they are the ones to add today if time allows.
+None of these are built yet. The first four are small and useful on a first trip, so they come next, with Prompt 5.
 
 | ID | Addition | Why it helps | When |
 | --- | --- | --- | --- |
-| A1 | Starter checklist: add common items such as passports, chargers and medicines in one tap | Saves typing before the first trip | Today |
-| A2 | “Who is bringing it”: assign a shared item to a family | Stops two families bringing the same thing | Today |
-| A3 | Share the settlement summary as a text message | Families can settle without opening the app | Today |
-| A4 | Trip notes: address, check-in time, booking reference | Everyone has the key details in one place | Today |
-| A5 | Expense categories, such as food, travel and stay | Shows where the money went | Next |
-| A6 | Copy a checklist from an earlier trip | Pays off from the second trip | Next |
-| A7 | Export expenses to a spreadsheet file | Gives you a backup outside the app | Next |
+| A1 | Starter checklist: add common items such as passports, chargers and medicines in one tap | Saves typing before the first trip | Next: Prompt 5 |
+| A2 | “Who is bringing it”: assign a shared item to a family | Stops two families bringing the same thing | Next: Prompt 5 |
+| A3 | Share the settlement summary as a text message | Families can settle without opening the app | Next: Prompt 5 |
+| A4 | Trip notes: address, check-in time, booking reference | Everyone has the key details in one place | Next: Prompt 5 |
+| A5 | Expense categories, such as food, travel and stay | Shows where the money went | After that |
+| A6 | Copy a checklist from an earlier trip | Pays off from the second trip | After that |
+| A7 | Export expenses to a spreadsheet file | Gives you a backup outside the app | After that |
 | A8 | Receipt photos | Helps when an amount is questioned | Later |
 | A9 | Uneven splits by exact amount or percentage | Covers unusual expenses | Later |
 | A10 | Several currencies, notifications, offline use | Useful abroad, but slow to build well | Later |
 | A11 | Account deletion and privacy controls | Needed before any commercial launch, and by the app stores | Before going commercial |
 | A12 | Sign in with Google or Facebook | One tap, with no password to remember | Later |
+| A13 | Apple and Android app store versions, by wrapping this app | People can find and install it from the stores | Later, after A11 |
 
 ## Build order
 
-Each prompt leaves a working app. Checklists come before expenses because packing happens first. If time runs short, prompts 1 to 3 are enough to start the trip, and prompt 4 can wait until you are away.
+| Step | What it added | Status |
+| --- | --- | --- |
+| Prompt 1 | Trips and invites | Done |
+| Prompt 2 | Checklists | Done |
+| Prompt 3 | Expenses and settling up | Done |
+| Prompt 4 | Reports, completing a trip and super admin | Done |
+| Asked for later | Accounts with a confirmed email address (J6 to J8) | Done |
+| Asked for later | Add to Home Screen and the app icon (J9) | Done |
+| Prompt 5 | A1 to A4 | Not started |
+
+Prompts 1 to 4 are kept below as a record of what was asked at the time. The requirements above have changed since, so follow those where they differ.
 
 ### Prompt 1: trips and invites
 
@@ -202,10 +219,4 @@ Done when: the summary charts and the lists all match the worked example, tappin
 
 ```
 Using the suggested additions in REQUIREMENTS.md, build A1, A2, A3 and A4. Keep each one simple, make any new information optional so the forms in F1 stay as short as they are, and do not change how existing features work. Then test the whole app at phone width and fix anything that is hard to tap or read.
-```
-
-To build everything in one go, paste this instead:
-
-```
-Read REQUIREMENTS.md in full. Work through prompts 1 to 4 under Build order, one after another. After each one, run its "Done when" check and fix any problem before moving on. Do not build the suggested additions yet.
 ```
