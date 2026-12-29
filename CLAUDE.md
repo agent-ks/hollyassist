@@ -13,6 +13,8 @@ language and give click-by-click steps for anything they must do themselves.
   (keep `docs/DEPLOY.md` up to date).
 - The GitHub repository is public, so nothing private may be committed or written in a pull request.
 - Open a pull request when finished, and explain it in plain language.
+- When the owner changes what the app does, update `REQUIREMENTS.md` in the same pull request, and the other `.md` files
+  where they mention it.
 
 ## Database changes
 
@@ -41,7 +43,7 @@ language and give click-by-click steps for anything they must do themselves.
   charts only in its summary, of different kinds, with no chart/table switches and no squeezed labels: use plain
   full-width lists (`line-item`) elsewhere. Every figure opens `Working`.
 - `lib/super-admin.ts`: `/super` is read only, and opens with `SUPER_ADMIN_PASSCODE` from the server settings. Never send
-  it private checklist items, invite links or personal keys.
+  it private checklist items, invite links, email addresses or personal keys.
 - A person is remembered by a private key in an httpOnly cookie. The database stores only its hash.
 - Everything about trips needs an account: `requireAccount` in `lib/session.ts`, which `requireMember` uses. A test tries
   every trip route without one. People without an account can only see an invite, and the names of trips that this device
@@ -52,6 +54,7 @@ language and give click-by-click steps for anything they must do themselves.
   codes or email addresses, and never send an email address to other members or to `/super`.
 - `scripts/check-settings.mjs` stops the production build when the email settings are missing or refused, because
   otherwise nobody could sign up.
+- `components/sheet.tsx`: the panel that slides over a screen, used by `Working` and the install steps.
 - `components/install.tsx`: the Add to Home Screen button. The icon is drawn in `app/icon.svg`; `app/apple-icon.png` and
   `public/icon-*.png` are the same drawing with square corners, because phones round the corners themselves.
 - Keep every form to F1 to F4: defaults go in the one-line `Defaults` control, not in extra fields.
@@ -60,6 +63,7 @@ language and give click-by-click steps for anything they must do themselves.
 
 - `npm run dev`, `npm run build`, `npm run typecheck`
 - `npm run db:migrate`: updates the database in `DATABASE_URL`
+- `node scripts/check-settings.mjs`: runs first in the Vercel build, and does nothing outside production
 - `npm test`: needs a separate `TEST_DATABASE_URL` (see `.env.example`)
 
 Check screens at 320px wide as well as on a normal phone, with no sideways scrolling.

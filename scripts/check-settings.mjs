@@ -3,7 +3,7 @@
 import { mailbox } from "../lib/email-transport.mjs";
 
 const stop = (message) => {
-  console.error(`${message} See step 6 in docs/DEPLOY.md.`);
+  console.error(`${message} See “Set up the email that sends codes” in docs/DEPLOY.md.`);
   process.exit(1);
 };
 

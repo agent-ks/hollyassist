@@ -2,6 +2,9 @@
 
 Everything here uses free plans. Button names on these sites change now and then, so look for the closest match.
 
+**Already online?** Merging a pull request is all you need (step 8). The other steps are for setting up from the start, or
+for changing a setting.
+
 ## 1. Check that the repository is public
 
 Vercel's free (Hobby) plan does not deploy **private** repositories that belong to a GitHub **organization**, and
@@ -18,7 +21,7 @@ comment. To make the repository private again, first move it to a personal GitHu
 3. If the repository isn't listed, click the link to adjust GitHub permissions, choose **agent-ks** and allow
    `hollyassist`.
 4. Click **Import** beside `hollyassist`. Change no settings, and click **Deploy**.
-5. **This first attempt will fail** with "DATABASE_URL is not set". That is expected: the database comes next.
+5. **This first attempt will fail**, because the settings are missing. That is expected: steps 3 to 5 add them.
 
 ## 3. Add the free Neon database
 
@@ -36,16 +39,7 @@ such as `STORAGE_DATABASE_URL` means that a prefix was added: disconnect it and 
 
 Not in or near Australia? Pick the Neon region nearest you, and ask Claude to change `syd1` in `vercel.json` to match.
 
-## 4. Deploy again
-
-1. Open **Deployments**, click the **…** menu beside the failed one, then **Redeploy**.
-2. Wait for **Ready**. The build log should say "Database is up to date."
-3. On the project's overview page, find the address under **Domains**, such as `hollyassist-umber.vercel.app`.
-
-**Always open and share the app from that address.** Vercel also makes longer addresses for each deployment; those ask
-visitors to sign in to Vercel, so an invite link copied from one won't work for the other families.
-
-## 5. Set the super admin passcode
+## 4. Set the super admin passcode
 
 The super admin page lists every trip. It stays locked until you add a passcode in Vercel.
 
@@ -56,15 +50,15 @@ The super admin page lists every trip. It stays locked until you add a passcode 
 4. For the value, type your passcode.
 5. Choose **Production** only. If there is a **Sensitive** switch, turn it on.
 6. Click **Save**.
-7. A new setting works only in deployments started after you save it. Open **Deployments**, click **…** beside the
-   latest one, then **Redeploy**, and wait for **Ready**.
-8. Open your app's address with `/super` at the end, and enter the passcode.
+
+It works once the app has been deployed again, which is step 6. Then open your app's address with `/super` at the end, and
+enter the passcode.
 
 You stay signed in on that device for 12 hours. After 10 wrong tries, wait 15 minutes. To change the passcode, edit the
 same setting and redeploy, which also signs out every device. Never write the passcode in GitHub, because the repository
 is public.
 
-## 6. Set up the email that sends codes
+## 5. Set up the email that sends codes
 
 New accounts and forgotten passwords use a 6-digit code sent by email. The app sends it from a Gmail address, which is
 free. **Without this step, new versions won't go online:** the build stops, and the version already online stays.
@@ -85,22 +79,34 @@ If Google says app passwords aren't available, check that 2-Step Verification is
 2. Add `EMAIL_ADDRESS`, with the new Gmail address as its value. Choose **Production** only, then **Save**.
 3. Add `EMAIL_APP_PASSWORD`, with the 16-letter password as its value. Spaces don't matter. Choose **Production** only,
    turn on **Sensitive** if offered, then **Save**.
-4. Merge the waiting pull request, or open **Deployments**, click **…** beside the latest one, then **Redeploy**.
 
-The build log should say "Email settings work." If it says that the mailbox refused them, make a new app password and
-save it again. Never write the app password in GitHub. Changing that Google account's password cancels it, so you would
-need to make a new one.
+Never write the app password in GitHub. Changing that Google account's password cancels it, so you would need to make a
+new one.
 
 The app sends at most 300 codes a day, and at most 10 a day to one address.
 
-## 7. Later updates
+## 6. Deploy again
 
-Merging a pull request puts the new version online by itself, including any database changes.
+1. Open **Deployments**, click the **…** menu beside the newest one, then **Redeploy**.
+2. Wait for **Ready**. The build log should say "Email settings work." and "Database is up to date."
+3. On the project's overview page, find the address under **Domains**, such as `hollyassist-umber.vercel.app`.
 
-Vercel may also build a preview of a pull request before it is merged. The preview's pages open but can't load or save
-anything, because the database is connected to **Production** only. That protects your real trips.
+**Always open and share the app from that address.** Vercel also makes longer addresses for each deployment; those ask
+visitors to sign in to Vercel, so an invite link copied from one won't work for the other families.
 
-## 8. Check that it works
+**Do this again whenever you change a setting.** Vercel uses a new or changed setting only in deployments started after
+you save it.
+
+If the build fails, the version already online stays in place. Open the failed deployment and look for one of these in its
+log:
+
+| The log says | What to do |
+| --- | --- |
+| "EMAIL_ADDRESS and EMAIL_APP_PASSWORD must both be set" | Add both, as in step 5, for **Production** |
+| "The mailbox refused EMAIL_ADDRESS or EMAIL_APP_PASSWORD" | Make a new app password while signed in to that same Gmail account, and save both settings again. The normal Gmail password doesn't work |
+| "DATABASE_URL is not set" | Connect the database, as in step 3 |
+
+## 7. Check that it works
 
 1. On your phone, open the address and tap **Create an account**. Enter your email address, then the code you are sent.
    If it isn't in your inbox, look in junk or spam.
@@ -109,9 +115,21 @@ anything, because the database is connected to **Production** only. That protect
 4. On the second phone, open the link, create an account, tap the other family, then **Join trip**.
 5. Open the app in another browser without using the link, tap **Log in**, and check that the trip is listed.
 6. On the log-in screen, try **Forgot password?**.
+7. On the main screen, tap **Add to Home Screen**. Android opens its own install window. An iPhone shows the steps to follow
+   in Safari.
 
 If a link opens inside another app, such as WhatsApp or Facebook, that app stays logged in rather than your normal
 browser. Log in once in your browser too, and the same trips appear.
+
+On an iPhone, the app on the home screen may ask you to log in once more, and invite links still open in the browser. The
+trip appears in both.
+
+## 8. Later updates
+
+Merging a pull request puts the new version online by itself, including any database changes.
+
+Vercel may also build a preview of a pull request before it is merged. The preview's pages open but can't load or save
+anything, because the database is connected to **Production** only. That protects your real trips.
 
 ## Quiet periods between trips
 
