@@ -1,96 +1,32 @@
 "use client";
-import type { ReactNode } from "react";
 import { Sheet } from "@/components/sheet";
 import { shortDate } from "@/lib/dates";
 import { expenseSplitText } from "@/lib/describe";
-import { formatAmount, headcount, overpaid, perPerson, type Transfer } from "@/lib/money";
+import { formatAmount, overpaid } from "@/lib/money";
 import type { Expense, Report } from "@/lib/types";
 
-/** The figure that was tapped. */
-export type Figure =
-  | { kind: "trip" }
-  | { kind: "cost"; familyId: string }
-  | { kind: "balance"; familyId: string }
-  | { kind: "paid"; familyId: string; memberId?: string | null }
-  | { kind: "transfer"; transfer: Transfer };
+/** The figure that was tapped: the trip total, or one family. */
+export type Figure = { kind: "trip" } | { kind: "family"; familyId: string };
 
 const signed = (amount: number) => (amount > 0 ? "+" : amount < 0 ? "−" : "") + formatAmount(Math.abs(amount));
 
 /** Shows the expenses behind a figure, so anyone can check how it was reached (R8). */
 export function Working({ report, figure, onClose }: { report: Report; figure: Figure; onClose: () => void }) {
-  const { title, body } = explain(report, figure);
-  return <Sheet title={title} onClose={onClose}>{body}</Sheet>;
-}
-
-function explain(report: Report, figure: Figure): { title: string; body: ReactNode } {
   const { families, expenses, positions } = report;
-  const name = (id: string) => families.find((f) => f.id === id)?.name;
-  const position = (id: string) => positions.find((p) => p.familyId === id)!;
-
-  if (figure.kind === "trip") {
-    const total = positions.reduce((sum, p) => sum + p.cost, 0);
-    const people = families.reduce((sum, f) => sum + headcount(f), 0);
-    return {
-      title: "Trip cost",
-      body: (
-        <>
-          <Sum lines={[[`All ${expenses.length} expenses`, formatAmount(total)], [`Divided by ${people} people`, formatAmount(perPerson(total, people))]]} />
-          <Expenses report={report} expenses={expenses} shareOf={families.map((f) => f.id)} />
-        </>
-      ),
-    };
-  }
-  if (figure.kind === "cost") {
-    const { familyId } = figure;
-    const { cost } = position(familyId);
-    const people = headcount(families.find((f) => f.id === familyId)!);
-    return {
-      title: `${name(familyId)}: cost`,
-      body: (
-        <>
-          <Sum lines={[["All its shares, added up", formatAmount(cost)], [`Divided by ${people} ${people === 1 ? "person" : "people"}`, formatAmount(perPerson(cost, people))]]} />
-          <Expenses report={report} expenses={expenses.filter((e) => e.shares[familyId])} shareOf={[familyId]} />
-        </>
-      ),
-    };
-  }
-  if (figure.kind === "paid") {
-    const { familyId, memberId } = figure;
-    const paid = expenses.filter(
-      (e) => e.paidByFamilyId === familyId && (memberId === undefined || e.paidByMemberId === memberId),
+  if (figure.kind === "family") {
+    return (
+      <Sheet title={families.find((f) => f.id === figure.familyId)!.name} onClose={onClose}>
+        <Balance report={report} familyId={figure.familyId} />
+      </Sheet>
     );
-    const who = memberId ? `${paid[0]?.paidByName ?? "Member"} (${name(familyId)})` : name(familyId);
-    return {
-      title: `${who}: paid`,
-      body: (
-        <>
-          <Sum lines={[["Everything paid, added up", formatAmount(paid.reduce((sum, e) => sum + e.amount, 0))]]} />
-          <Expenses report={report} expenses={paid} shareOf={[familyId]} />
-        </>
-      ),
-    };
   }
-  if (figure.kind === "balance") {
-    return { title: `${name(figure.familyId)}: balance`, body: <Balance report={report} familyId={figure.familyId} /> };
-  }
-  const { fromFamilyId, toFamilyId, amount } = figure.transfer;
-  return {
-    title: `${name(fromFamilyId)} pays ${name(toFamilyId)} ${formatAmount(amount)}`,
-    body: (
-      <>
-        <p>
-          The family that owes most pays the family owed most, again and again, until nobody owes anything. These are the
-          two balances behind this payment.
-        </p>
-        {[fromFamilyId, toFamilyId].map((id) => (
-          <section key={id}>
-            <h3>{name(id)}</h3>
-            <Balance report={report} familyId={id} />
-          </section>
-        ))}
-      </>
-    ),
-  };
+  const total = positions.reduce((sum, p) => sum + p.cost, 0);
+  return (
+    <Sheet title="Trip total" onClose={onClose}>
+      <Sum lines={[[`${expenses.length} ${expenses.length === 1 ? "expense" : "expenses"}`, formatAmount(total)]]} />
+      <Expenses report={report} expenses={expenses} shareOf={families.map((f) => f.id)} />
+    </Sheet>
+  );
 }
 
 function Balance({ report, familyId }: { report: Report; familyId: string }) {
