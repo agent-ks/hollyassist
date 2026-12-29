@@ -2,7 +2,8 @@
 import type { ReactNode } from "react";
 import { Sheet } from "@/components/sheet";
 import { shortDate } from "@/lib/dates";
-import { formatAmount, headcount, perPerson, type Transfer } from "@/lib/money";
+import { expenseSplitText } from "@/lib/describe";
+import { formatAmount, headcount, overpaid, perPerson, type Transfer } from "@/lib/money";
 import type { Expense, Report } from "@/lib/types";
 
 /** The figure that was tapped. */
@@ -93,13 +94,15 @@ function explain(report: Report, figure: Figure): { title: string; body: ReactNo
 }
 
 function Balance({ report, familyId }: { report: Report; familyId: string }) {
-  const { paid, cost, balance } = report.positions.find((p) => p.familyId === familyId)!;
+  const position = report.positions.find((p) => p.familyId === familyId)!;
+  const { paid, cost, balance } = position;
   const added = (side: "fromFamilyId" | "toFamilyId") =>
     report.settlements.filter((s) => s[side] === familyId).reduce((sum, s) => sum + s.amount, 0);
   const lines: [string, string][] = [["Expenses it paid", signed(paid)], ["Its share of expenses", signed(-cost)]];
   if (added("fromFamilyId")) lines.push(["Settled: money it sent", signed(added("fromFamilyId"))]);
   if (added("toFamilyId")) lines.push(["Settled: money it received", signed(-added("toFamilyId"))]);
-  lines.push([balance > 0 ? "Is owed" : balance < 0 ? "Owes" : "All settled", signed(balance)]);
+  const result = balance > 0 ? "Is owed" : balance < 0 ? "Owes" : "All settled";
+  lines.push([overpaid(position, report.settlements) ? "Paid too much, so it gets back" : result, signed(balance)]);
   return (
     <>
       <Sum lines={lines} total />
@@ -127,25 +130,21 @@ function Expenses({ report, expenses, shareOf }: { report: Report; expenses: Exp
   if (expenses.length === 0) return <p className="quiet">No expenses.</p>;
   return (
     <ul className="behind">
-      {expenses.map((e) => {
-        const sharing = report.families.filter((f) => f.id in e.shares);
-        const who = sharing.length === report.families.length ? "all families" : sharing.map((f) => f.name).join(", ");
-        return (
-          <li key={e.id}>
-            <div className="card-head"><strong>{e.description}</strong><strong className="figure">{formatAmount(e.amount)}</strong></div>
-            <p className="quiet">
-              {shortDate(e.date)} · Paid by {e.paidByName ? `${e.paidByName} (${name(e.paidByFamilyId)})` : name(e.paidByFamilyId)}
-              <br />
-              Split {e.split === "equal" ? "equally" : "per person"}: {who}
-            </p>
-            {shareOf.map((id) => (
-              <div className="card-head share-line" key={id}>
-                <span>{name(id)} share</span><span className="figure">{formatAmount(e.shares[id] ?? 0)}</span>
-              </div>
-            ))}
-          </li>
-        );
-      })}
+      {expenses.map((e) => (
+        <li key={e.id}>
+          <div className="card-head"><strong>{e.description}</strong><strong className="figure">{formatAmount(e.amount)}</strong></div>
+          <p className="quiet">
+            {shortDate(e.date)} · Paid by {e.paidByName ? `${e.paidByName} (${name(e.paidByFamilyId)})` : name(e.paidByFamilyId)}
+            <br />
+            {expenseSplitText(e, report.families)}
+          </p>
+          {shareOf.map((id) => (
+            <div className="card-head share-line" key={id}>
+              <span>{name(id)} share</span><span className="figure">{formatAmount(e.shares[id] ?? 0)}</span>
+            </div>
+          ))}
+        </li>
+      ))}
     </ul>
   );
 }

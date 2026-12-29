@@ -5,6 +5,7 @@ import { ExpenseForm } from "@/components/expense-form";
 import { Completed, Page, Stale, TripTabs, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
 import { shortDate } from "@/lib/dates";
+import { expenseSplitText } from "@/lib/describe";
 import { formatAmount } from "@/lib/money";
 import type { Money } from "@/lib/types";
 
@@ -51,6 +52,7 @@ export default function ExpensesPage() {
                 <div className="card-head">
                   <p className="quiet">
                     {shortDate(e.date)} · Paid by {e.paidByName ? `${e.paidByName} (${familyName(e.paidByFamilyId)})` : familyName(e.paidByFamilyId)}
+                    {(e.split === "direct" || e.split === "kids") && <><br />{expenseSplitText(e, money.families)}</>}
                     <br />
                     {familyName(me.familyId)} share: {formatAmount(e.shares[me.familyId] ?? 0)}
                   </p>

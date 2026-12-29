@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatAmount, MAX_AMOUNT, parseAmount, perPerson, positions, splitAmount, transfers, unsettledAmount, type Headcount } from "@/lib/money";
+import { formatAmount, MAX_AMOUNT, overpaid, parseAmount, perPerson, positions, splitAmount, transfers, unsettledAmount, type Headcount } from "@/lib/money";
 
 const A = { id: "A", adults: 2, children: 2 };
 const B = { id: "B", adults: 2, children: 0 };
@@ -83,4 +83,30 @@ test("amounts are shown with two decimals, and can be read back", () => {
   expect(formatAmount(1200_00)).toBe("1,200.00");
   expect(formatAmount(7)).toBe("0.07");
   expect(parseAmount(formatAmount(MAX_AMOUNT))).toBe(MAX_AMOUNT);
+});
+
+test("a kids only expense is shared by the number of children, and leaves out families without any", () => {
+  expect(splitAmount(100_00, "kids", all)).toEqual({ A: 50_00, C: 50_00 });
+  // The leftover cent never lands on a family without children, even when it was added first.
+  expect(splitAmount(100_01, "kids", [B, C, { ...A, children: 1 }])).toEqual({ C: 66_68, A: 33_33 });
+  expect(() => splitAmount(100_00, "kids", [B])).toThrow();
+});
+
+test("only a family that paid more than it owed is shown as overpaid", () => {
+  const ids = ["A", "B", "C"];
+  const after = (amount: number) => {
+    const paid = [{ fromFamilyId: "C", toFamilyId: "A", amount }];
+    return positions(ids, expenses, paid).map((p) => overpaid(p, paid));
+  };
+  expect(after(300_00)).toEqual([0, 0, 0]);
+  expect(after(250_00)).toEqual([0, 0, 0]);
+  expect(after(350_00)).toEqual([0, 0, 50_00]);
+  // B still owes 220: 170 to A, and the extra 50 to C.
+  const paid = [{ fromFamilyId: "C", toFamilyId: "A", amount: 350_00 }];
+  expect(transfers(positions(ids, expenses, paid))).toEqual([
+    { fromFamilyId: "B", toFamilyId: "A", amount: 170_00 },
+    { fromFamilyId: "B", toFamilyId: "C", amount: 50_00 },
+  ]);
+  const refunded = [...paid, { fromFamilyId: "A", toFamilyId: "C", amount: 50_00 }];
+  expect(positions(ids, expenses, refunded).map((p) => overpaid(p, refunded))).toEqual([0, 0, 0]);
 });

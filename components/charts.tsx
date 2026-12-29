@@ -1,7 +1,7 @@
 "use client";
 import type { CSSProperties } from "react";
-import { formatAmount, type Position } from "@/lib/money";
-import type { Report } from "@/lib/types";
+import { formatAmount, overpaid, type Position } from "@/lib/money";
+import type { Report, Settlement } from "@/lib/types";
 
 type Family = Report["families"][number];
 type ChartProps = { families: Family[]; positions: Position[]; mine?: string; onOpen: (familyId: string) => void };
@@ -52,13 +52,14 @@ export function CostChart({ families, positions, onOpen }: ChartProps) {
   );
 }
 
-export function positionText(balance: number) {
+export function positionText(balance: number, extra: number) {
   if (balance === 0) return "Settled";
+  if (extra) return `Owes −${formatAmount(extra)}`;
   return `${balance > 0 ? "Is owed" : "Owes"} ${formatAmount(Math.abs(balance))}`;
 }
 
 /** Bars from a centre line: money a family owes on the left, money owed to it on the right. */
-export function BalanceChart({ families, positions, mine, onOpen }: ChartProps) {
+export function BalanceChart({ families, positions, settlements, mine, onOpen }: ChartProps & { settlements: Settlement[] }) {
   const max = Math.max(...positions.map((p) => Math.abs(p.balance)));
   return families.map((f, i) => {
     const { balance } = positions[i];
@@ -66,7 +67,7 @@ export function BalanceChart({ families, positions, mine, onOpen }: ChartProps) 
       <button type="button" className="bar" key={f.id} onClick={() => onOpen(f.id)}>
         <span className="line-item">
           <span>{f.name}{f.id === mine && " (yours)"}</span>
-          <b>{positionText(balance)}</b>
+          <b>{positionText(balance, overpaid(positions[i], settlements))}</b>
         </span>
         <span className="centre">
           <span className={balance < 0 ? "left" : "right"}>

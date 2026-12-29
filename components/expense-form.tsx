@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
-import { Choice, Defaults, Form, TextField } from "@/components/ui";
+import { AmountField, Choice, Defaults, Form, TextField } from "@/components/ui";
 import { request, useSave } from "@/lib/client";
 import { shortDate, today } from "@/lib/dates";
-import { formatAmount, parseAmount, splitAmount, type Split } from "@/lib/money";
+import { splitText } from "@/lib/describe";
+import { canShare, formatAmount, parseAmount, splitAmount, type Split } from "@/lib/money";
 import type { Expense, Money, Payer } from "@/lib/types";
 
 /** Adds an expense, or edits one when it is given. */
@@ -24,7 +25,12 @@ export function ExpenseForm(props: {
   const [split, setSplit] = useState<Split>(expense?.split ?? "equal");
   // The families left out, so one added to the trip meanwhile is included.
   const [without, setWithout] = useState<string[]>(
-    !expense || expense.allFamilies ? [] : families.filter((f) => !(f.id in expense.shares)).map((f) => f.id),
+    !expense || expense.allFamilies || expense.split === "direct"
+      ? []
+      : canShare(expense.split, families).filter((f) => !(f.id in expense.shares)).map((f) => f.id),
+  );
+  const [paidFor, setPaidFor] = useState(
+    expense?.split === "direct" ? (expense.paidForMemberId ?? Object.keys(expense.shares)[0]) : "",
   );
   const { saving, error, save } = useSave();
 
@@ -36,22 +42,36 @@ export function ExpenseForm(props: {
   );
   const paidBy = payers.find((p) => p.id === payer);
   const amount = parseAmount(typed);
-  const sharing = families.filter((f) => !without.includes(f.id));
-  const allFamilies = sharing.length === families.length;
+  // Someone in another family, or the whole of it.
+  const receivers = families.filter((f) => f.id !== paidBy?.familyId).flatMap((f): (Payer & { id: string; label: string })[] => [
+    ...f.members.map((m) => ({ id: m.id, familyId: f.id, memberId: m.id, label: `${m.id === me.id ? "You" : m.name} (${f.name})` })),
+    { id: f.id, familyId: f.id, memberId: null, label: f.members.length ? `All of ${f.name}` : f.name },
+  ]);
+  const receiver = receivers.find((r) => r.id === paidFor);
+  const direct = split === "direct";
+  const available = canShare(split, families);
+  const sharing = direct ? families.filter((f) => f.id === receiver?.familyId) : available.filter((f) => !without.includes(f.id));
+  const allFamilies = sharing.length === available.length;
+  const options: [Split, string][] = [["equal", "Equally"], ["person", "Per person"]];
+  if (split === "kids" || canShare("kids", families).length) options.push(["kids", "Kids only"]);
+  if (direct || families.length > 1) options.push(["direct", "One person"]);
   const shares = amount && sharing.length ? splitAmount(amount, split, sharing) : null;
 
   const when = date === today() ? "today" : date && shortDate(date);
-  const who = allFamilies ? "all families" : sharing.map((f) => f.name).join(", ");
-  const summary = `Paid by ${paidBy?.label ?? "…"}, ${when}. Split ${split === "equal" ? "equally" : "per person"}: ${who}.`;
+  const receiverName = sharing[0]?.members.find((m) => m.id === receiver?.memberId)?.name;
+  const how = splitText(split, sharing, sharing.length === families.length, direct ? receiverName : null);
+  const summary = `Paid by ${paidBy?.label ?? "…"}, ${when}. ${how}.`;
 
   const submit = () =>
     save(async () => {
       if (!amount) throw new Error("Enter an amount above zero, such as 45 or 45.50.");
       if (!paidBy) throw new Error("Choose who paid.");
+      if (direct && !receiver) throw new Error("Choose who it was for.");
       const body = {
         id, amount, description, date, split,
         payer: { memberId: paidBy.memberId, familyId: paidBy.familyId },
-        familyIds: allFamilies ? null : sharing.map((f) => f.id),
+        paidFor: receiver && direct ? { memberId: receiver.memberId, familyId: receiver.familyId } : undefined,
+        familyIds: direct || allFamilies ? null : sharing.map((f) => f.id),
       };
       await (expense ? request(`${url}/${id}`, "PATCH", body) : request(url, "POST", body));
       await onDone();
@@ -69,25 +89,11 @@ export function ExpenseForm(props: {
       button={expense ? "Save expense" : "Add expense"}
       saving={saving}
       error={error}
-      disabled={sharing.length === 0}
+      disabled={!direct && sharing.length === 0}
       onSave={submit}
       onCancel={props.onCancel}
     >
-      <label className="field">
-        <span>Amount ({money.currency})</span>
-        <input
-          className="amount"
-          type="text"
-          inputMode="decimal"
-          placeholder="0.00"
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          autoFocus={!expense}
-          autoComplete="off"
-          maxLength={16}
-          required
-        />
-      </label>
+      <AmountField label={`Amount (${money.currency})`} value={typed} onChange={setTyped} autoFocus={!expense} />
       <TextField label="What was it for?" value={description} onChange={setDescription} />
       <Defaults summary={summary}>
         <div className="pair">
@@ -103,20 +109,32 @@ export function ExpenseForm(props: {
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
           </label>
         </div>
-        <Choice label="Split" options={[["equal", "Equally"], ["person", "Per person"]]} value={split} onChange={setSplit} />
-        <div className="toggles" role="group" aria-label="Shared by">
-          {families.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={!without.includes(f.id)}
-              onClick={() => setWithout((w) => (w.includes(f.id) ? w.filter((x) => x !== f.id) : [...w, f.id]))}
-            >
-              {f.name}
-            </button>
-          ))}
-        </div>
-        {sharing.length === 0 && <p className="error">Tap at least one family to share it.</p>}
+        <Choice label="Split" options={options} value={split} onChange={setSplit} />
+        {direct ? (
+          <label className="field">
+            <span>Who was it for?</span>
+            <select value={receiver ? paidFor : ""} onChange={(e) => setPaidFor(e.target.value)} required>
+              {!receiver && <option value="">Choose</option>}
+              {receivers.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+            </select>
+          </label>
+        ) : (
+          <div className="toggles" role="group" aria-label="Shared by">
+            {available.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={!without.includes(f.id)}
+                onClick={() => setWithout((w) => (w.includes(f.id) ? w.filter((x) => x !== f.id) : [...w, f.id]))}
+              >
+                {f.name}
+              </button>
+            ))}
+          </div>
+        )}
+        {!direct && sharing.length === 0 && (
+          <p className="error">{available.length ? "Tap at least one family to share it." : "No family on this trip has children."}</p>
+        )}
       </Defaults>
       {shares && (
         <table className="shares" aria-label="Each family’s share">

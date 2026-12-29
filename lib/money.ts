@@ -1,7 +1,8 @@
 // Every money calculation, with no screen, server or database code, so a mobile app can reuse this file.
 // Amounts are always whole cents (or pence). Families are always given in the order they were added.
 
-export type Split = "equal" | "person";
+/** "direct" is one person or family paying all of something for another. */
+export type Split = "equal" | "person" | "kids" | "direct";
 export type Headcount = { id: string; adults: number; children: number };
 export type Shares = Record<string, number>;
 
@@ -16,9 +17,16 @@ export const MAX_AMOUNT = 99_999_999_999;
 /** A child counts as one full person. */
 export const headcount = (family: Headcount) => family.adults + family.children;
 
+const weight = (split: Split, family: Headcount) =>
+  split === "person" ? headcount(family) : split === "kids" ? family.children : 1;
+
+/** The families that this kind of split can include. Without children, a family has no part in a kids only expense. */
+export const canShare = <F extends Headcount>(split: Split, families: F[]) => families.filter((f) => weight(split, f) > 0);
+
 /** Splits an amount between the given families. Leftover cents go one at a time, in the order given. */
-export function splitAmount(amount: number, split: Split, families: Headcount[]): Shares {
-  const weights = families.map((f) => (split === "person" ? headcount(f) : 1));
+export function splitAmount(amount: number, split: Split, among: Headcount[]): Shares {
+  const families = canShare(split, among);
+  const weights = families.map((f) => weight(split, f));
   const total = weights.reduce((a, b) => a + b, 0);
   if (total <= 0) throw new Error("An expense needs someone to share it.");
   const shares = weights.map((w) => Math.floor((amount * w) / total));
@@ -68,6 +76,18 @@ export function transfers(from: Position[]): Transfer[] {
     owed.balance -= amount;
     result.push({ fromFamilyId: owes.familyId, toFamilyId: owed.familyId, amount });
   }
+}
+
+/**
+ * How much more a family has paid in settlements than it owed. Zero for a family that is owed money because it paid for
+ * expenses. The screens show it as a negative amount owed.
+ */
+export function overpaid({ familyId, balance }: Position, settlements: SettlementAmounts[]): number {
+  const sent = settlements.reduce(
+    (sum, s) => sum + (s.fromFamilyId === familyId ? s.amount : 0) - (s.toFamilyId === familyId ? s.amount : 0),
+    0,
+  );
+  return balance > 0 && sent >= balance ? balance : 0;
 }
 
 /** Everything still owed on a trip. */

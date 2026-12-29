@@ -16,6 +16,9 @@ The original list left these open. The app uses the choice shown. To change one,
 | Does a child count as a full person in a per-person split? | Yes | Calculation rules |
 | Who settles up | Families, not individual members | R4, R5 |
 | Can families settle after the trip is complete? | No, so settle first, or the admin reopens the trip | T4 |
+| How is a kids only expense shared? | By each family’s number of children, and families without children pay nothing | E2 |
+| Is a direct expense part of the trip cost? | Yes, as the cost of the family it was for | E2 |
+| How is paying too much shown? | As a negative amount owed, and it is paid back like any other transfer | R5 |
 | Is a shared item ticked once, or once per family? | Once for everyone | C5 |
 | Who can join a completed trip | Nobody new, until the admin reopens it | T4 |
 | Is the starter checklist shared or private? | Private to the family that adds it, because each family needs its own passports and chargers | C7 |
@@ -57,6 +60,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Add a return item | Item name | Shared with all families, return only |
 | Add an expense | Amount, what it was for | Paid by them, today, split equally between all families |
 | Mark as settled | One tap on the transfer | Amount, date, who marked it |
+| Settle a different amount (optional) | The amount that was paid | Date, who marked it |
 | Trip notes (optional) | Whatever they want to write | Nothing |
 | Edit a shared item | Item name | Who is bringing it: not decided |
 
@@ -94,10 +98,12 @@ Hollyassist is a small web app for families going on holiday together. They shar
 ### Expenses (all members)
 
 - **E1. Add an expense.** The member enters only the amount and what it was for. The date, payer and split are filled in as described in F2, and can be changed with a tap.
-- **E2. Choose the split.** Each expense uses one of three splits:
+- **E2. Choose the split.** Each expense uses one of five splits:
   - **Equally between all families**
   - **Equally between selected families**
   - **Per person**, using each family’s headcount, for all families or selected ones
+  - **Kids only**, using each family’s number of children, for all families with children or selected ones
+  - **One person**, a direct expense paid in full for a person in another family, or for that whole family. Their family owes all of it
 - **E3. Preview.** Show each family’s share before saving.
 - **E4. Edit or delete.** The member who added an expense, or the trip admin, can change or delete it. Balances update at once.
 
@@ -107,7 +113,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **R2. Who paid what.** Show the total paid by each family, with a breakdown by member and the expenses behind it.
 - **R3. What you owe.** Show the member’s own family position at the top: “You owe”, “You are owed” or “All settled”.
 - **R4. Who pays whom.** Show all families the same short list of transfers that clears every balance, such as “Family B pays Family A 220.00”.
-- **R5. Mark as settled.** Either family in a transfer, or the trip admin, can mark it paid. This saves a payment with its date and who marked it, updates the balances, and can be undone.
+- **R5. Mark as settled.** Either family in a transfer, or the trip admin, can mark it paid. This saves a payment with its date and who marked it, updates the balances, and can be undone. If the amount paid was different, they can enter it instead. Paying less leaves the rest owed. Paying too much shows that family as owing a negative amount, such as “You owe −20.00”, and adds a transfer that pays it back.
 - **R6. Charts only on the summary.** The reports have one summary with two charts of different kinds, with names and amounts written on them. Everything else is plain text and figures.
   - **Cost for each family:** a column chart. When there are too many families, or names or amounts too long, to fit without squeezing, it becomes a bar chart
   - **Who owes and who is owed:** a bar per family from a centre line, with money owed to it on one side and money it owes on the other
@@ -128,8 +134,9 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **Cost per family** is its share of the expenses, not the amount it happened to pay. Settlements never change the trip cost.
 - **Cost per person** is a family’s cost divided by its headcount. Also show the whole trip’s cost divided by everyone.
 - **Headcount** is adults plus children, and a child counts as one full person.
-- **Rounding:** store money as whole pence or cents, never as decimals. Give leftover pence one at a time to families in the order they were added, so shares always add up to the expense. For example, 100.00 between three families is 33.34, 33.33 and 33.33.
+- **Rounding:** store money as whole pence or cents, never as decimals. Give leftover pence one at a time to families in the order they were added, so shares always add up to the expense. A family with no part in the expense never gets a leftover penny. For example, 100.00 between three families is 33.34, 33.33 and 33.33.
 - **Headcount changes:** save the calculated shares with each expense. A later headcount change affects new expenses only, unless an old expense is opened and saved again.
+- **Paid too much:** a family has overpaid when its balance is positive only because of what it sent in settlements. A family that is owed money because it paid for expenses is still shown as owed.
 - **Transfers:** repeatedly match the family that owes most with the family owed most, until every balance is zero.
 
 ### Worked example to use as a test
@@ -192,6 +199,7 @@ A1 to A4 are built, and are now requirements above. The rest are not built yet.
 | Asked for later | Accounts with a confirmed email address (J6 to J8) | Done |
 | Asked for later | Add to Home Screen and the app icon (J9) | Done |
 | Prompt 5 | Starter checklist, who is bringing it, sending who pays whom, and trip notes (A1 to A4) | Done |
+| Asked for later | Kids only and direct expenses (E2), and settling a different amount (R5) | Done |
 
 All the prompts are kept below as a record of what was asked at the time. The requirements above have changed since, so follow those where they differ.
 

@@ -163,6 +163,26 @@ export function FamilyPicker(props: {
 }
 
 /** A row of buttons where one is chosen. */
+export function AmountField(props: { label: string; value: string; onChange: (value: string) => void; autoFocus?: boolean }) {
+  return (
+    <label className="field">
+      <span>{props.label}</span>
+      <input
+        className="amount"
+        type="text"
+        inputMode="decimal"
+        placeholder="0.00"
+        value={props.value}
+        onChange={(e) => props.onChange(e.target.value)}
+        autoFocus={props.autoFocus}
+        autoComplete="off"
+        maxLength={16}
+        required
+      />
+    </label>
+  );
+}
+
 export function Choice<T extends string | boolean>(props: {
   label: string;
   options: [T, string][];

@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 import { BalanceChart, CostChart } from "@/components/charts";
 import { Working, type Figure } from "@/components/working";
-import { formatAmount, headcount, perPerson, type Transfer } from "@/lib/money";
+import { formatAmount, headcount, overpaid, perPerson, type Transfer } from "@/lib/money";
 import type { Report } from "@/lib/types";
 
 /**
@@ -56,6 +56,14 @@ export function Reports(props: {
             {settle?.(t)}
           </div>
         ))}
+        {positions.map((p) => {
+          const extra = overpaid(p, report.settlements);
+          return extra > 0 && (
+            <p className="quiet" key={p.familyId}>
+              {name(p.familyId)} paid {formatAmount(extra)} too much, so it owes −{formatAmount(extra)} and gets that back.
+            </p>
+          );
+        })}
       </Section>
       {props.children}
 
@@ -66,6 +74,7 @@ export function Reports(props: {
         <BalanceChart
           families={families}
           positions={positions}
+          settlements={report.settlements}
           mine={mine}
           onOpen={(familyId) => setFigure({ kind: "balance", familyId })}
         />

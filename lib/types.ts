@@ -108,6 +108,9 @@ export type Expense = {
   paidByFamilyId: string;
   paidByMemberId: string | null;
   paidByName: string | null;
+  /** For a direct expense. Null when it was for a whole family, which is then the only one in "shares". */
+  paidForMemberId: string | null;
+  paidForName: string | null;
   split: Split;
   allFamilies: boolean;
   shares: Shares;
