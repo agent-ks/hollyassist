@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { AppError, json, route } from "@/lib/http";
+import { loginOf } from "@/lib/login";
 import { createPerson, currentPerson, remember, requireId } from "@/lib/session";
 import { changeTrip } from "@/lib/trips";
 import type { Invite } from "@/lib/types";
@@ -21,7 +22,7 @@ async function findTrip(code: string) {
 export const GET = route(async (req: NextRequest, { params }: Context) => {
   const { id, ...trip } = await findTrip((await params).code);
   const person = await currentPerson(req);
-  const [families, memberships] = await Promise.all([
+  const [families, memberships, account] = await Promise.all([
     db.query<{ id: string; name: string }>(
       "select id, name from families where trip_id = $1 order by added_order",
       [id],
@@ -30,12 +31,14 @@ export const GET = route(async (req: NextRequest, { params }: Context) => {
       `select trip_id as "tripId", name from members where person_id = $1 order by created_at desc`,
       [person?.id ?? null],
     ),
+    loginOf(person),
   ]);
   const invite: Invite = {
     ...trip,
     families: families.rows,
     tripId: memberships.rows.some((m) => m.tripId === id) ? id : null,
-    lastName: memberships.rows[0]?.name ?? "",
+    lastName: memberships.rows[0]?.name ?? account?.name ?? "",
+    loggedIn: !!account,
   };
   return json(invite);
 });

@@ -43,6 +43,9 @@ language and give click-by-click steps for anything they must do themselves.
 - `lib/super-admin.ts`: `/super` is read only, and opens with `SUPER_ADMIN_PASSCODE` from the server settings. Never send
   it private checklist items, invite links or personal keys.
 - A person is remembered by a private key in an httpOnly cookie. The database stores only its hash.
+- `lib/login.ts`: optional accounts. The password locks a copy of the private key (`sealed_key`), and logging in unlocks it,
+  so there is no second kind of session. Changing the password replaces the key, which logs out every other device.
+  Never log or return passwords, and never send a login to other members or to `/super`.
 - Keep every form to F1 to F4: defaults go in the one-line `Defaults` control, not in extra fields.
 
 ## Commands

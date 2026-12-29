@@ -28,14 +28,27 @@ export async function createPerson(tx: Db): Promise<Person> {
   return { id: rows[0].id, key };
 }
 
+/** Gives a person a new private key, so every device and personal link using the old one stops working. */
+export async function replaceKey(tx: Db, person: Person): Promise<Person | null> {
+  const key = newSecret();
+  const { rowCount } = await tx.query("update people set key_hash = $3 where id = $1 and key_hash = $2", [
+    person.id, hash(person.key), hash(key),
+  ]);
+  return rowCount ? { id: person.id, key } : null;
+}
+
 /** Remembers the person on this device. Browsers cap this at 400 days, so it is renewed on each visit. */
-export function remember(res: NextResponse, person: Person) {
-  res.cookies.set(COOKIE, person.key, {
+export const remember = (res: NextResponse, person: Person) => setCookie(res, person.key, 400 * 24 * 60 * 60);
+
+export const forget = (res: NextResponse) => setCookie(res, "", 0);
+
+function setCookie(res: NextResponse, value: string, maxAge: number) {
+  res.cookies.set(COOKIE, value, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 400 * 24 * 60 * 60,
+    maxAge,
   });
   return res;
 }

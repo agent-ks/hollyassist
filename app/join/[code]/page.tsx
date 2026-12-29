@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FamilyPicker, Form, Page, Stale, TextField, Waiting } from "@/components/ui";
@@ -21,10 +22,21 @@ export default function Join() {
   }, [joined, router]);
   if (!invite || joined) return <Waiting error={loadError} retry={refresh} />;
 
+  // First, so that somebody who already joined gets back in without joining twice.
+  const account = !invite.loggedIn && (
+    <div className="account-offer">
+      <p>Joined before, or want your trips on any phone?</p>
+      <div className="row">
+        <Link className="button" href={`/login?next=/join/${code}`}>Log in</Link>
+        <Link className="button" href={`/signup?next=/join/${code}`}>Sign up</Link>
+      </div>
+    </div>
+  );
   if (invite.completed) {
     return (
       <Page title={invite.name}>
         <p>This trip is complete, so nobody new can join. Ask the trip admin to reopen it.</p>
+        {account}
       </Page>
     );
   }
@@ -41,6 +53,7 @@ export default function Join() {
     <Page title={invite.name}>
       <p>{dateRange(invite.startDate, invite.endDate)}</p>
       <Stale error={loadError} />
+      {account}
       <Form button="Join trip" saving={saving} error={error} disabled={!familyId} onSave={join}>
         <TextField label="Your name" value={name} onChange={setName} autoFocus autoComplete="given-name" />
         <FamilyPicker families={invite.families} value={familyId} onChange={setPicked} />

@@ -77,7 +77,9 @@ anything, because the database is connected to **Production** only. That protect
 2. Under **Invite people**, tap **Send** and send the link to a second phone.
 3. On the second phone, open the link, enter a name, tap the other family, then **Join trip**.
 4. Refresh both phones. Both should still show the trip.
-5. On each phone, open **My trips** and save **Your personal link** somewhere private.
+5. On each phone, open **My trips** and tap **Create an account**. Use a mobile number or email, and a password.
+6. Open the app in another browser, tap **Log in**, and check that the same trip appears.
+7. Save **Your personal link** somewhere private. It is the way back in if you forget your password.
 
 If a link opens inside another app, such as WhatsApp or Facebook, choose "Open in browser" before joining. Otherwise that
 app, not your normal browser, is what remembers you.

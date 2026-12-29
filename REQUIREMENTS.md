@@ -15,7 +15,7 @@ The original list left these open. The brief uses the choice shown, so change th
 | Who settles up | Families, not individual members | R4, R5 |
 | Can families settle after the trip is complete? | No, so settle first, or the admin reopens the trip | T4 |
 | Is a shared item ticked once, or once per family? | Once for everyone | C5 |
-| Sign-in | None. Anyone holding the invite link could join as any family, so share it only with people you trust | J1, J3 |
+| Sign-in | Optional, with a mobile number or email and a password. Anyone holding the invite link could join as any family, so share it only with people you trust | J1, J3, J6 |
 
 ## Product brief
 
@@ -43,6 +43,8 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Create a trip | Trip name, dates, their name, their family name | Currency AUD, 2 adults, 0 children |
 | Add a family | Family name | 2 adults, 0 children |
 | Join a trip | Their name, then tap their family | Nothing |
+| Create an account | Their name, mobile number or email, password | Name, if they have joined a trip on this device |
+| Log in | Mobile number or email, password | Nothing |
 | Add a checklist item | Item name | Shared with all families, not marked for return |
 | Add a return item | Item name | Shared with all families, return only |
 | Add an expense | Amount, what it was for | Paid by them, today, split equally between all families |
@@ -59,9 +61,12 @@ Hollyassist is a small web app for families going on holiday together. They shar
 
 - **J1. Accept an invite.** Opening the link shows the trip name, dates and families. The person enters their name and selects their family from the list set up by the trip admin. They cannot add or rename a family.
 - **J2. Several people per family.** Any number of members can join under one family. All of them share the same family checklist and balance.
-- **J3. No password.** The device remembers the member. Opening the invite again on that device goes straight to the trip.
+- **J3. No password needed to join.** The device remembers the member. Opening the invite again on that device goes straight to the trip.
 - **J4. Personal link.** Each member has a private link that opens all their trips on another phone or after clearing the browser.
 - **J5. My trips.** The home screen lists every trip the member belongs to, split into current, upcoming and completed. Data stays available after a trip ends.
+- **J6. Account.** Anyone can create an account from the home screen or an invite link, with a 10-digit mobile number or an email address, and a password. Trips already on the device become part of it.
+- **J7. Log in.** Logging in on any phone or browser opens the same trips, checklists and expenses, without joining again or re-entering a name. If the device has trips that are not in an account, ask whether to add them.
+- **J8. Forgotten password.** The personal link, or a device that is still logged in, can set a new password. This logs out the other devices and replaces the personal link. The app does not check that a number or email belongs to the person, because sending codes needs a paid service or an email provider.
 
 ### Checklists (all members)
 
@@ -139,7 +144,7 @@ The trip costs 1,200.00, or 133.33 per person. The transfers are C pays A 300.00
 - **Updates:** refresh when the app regains focus and every 15 seconds while open, so families see each other’s changes.
 - **Poor signal:** if saving fails, say so and keep what the person typed.
 - **Ready for a mobile app:** keep the split, balance and transfer calculations in a separate module with no screen code, so React Native can reuse it.
-- **Not in this phase:** passwords, payments inside the app, several currencies in one trip, notifications and full offline use.
+- **Not in this phase:** payments inside the app, several currencies in one trip, notifications and full offline use.
 
 ## Suggested additions
 
@@ -157,7 +162,7 @@ These are not part of the requirements above. The first four are small and usefu
 | A8 | Receipt photos | Helps when an amount is questioned | Later |
 | A9 | Uneven splits by exact amount or percentage | Covers unusual expenses | Later |
 | A10 | Several currencies, notifications, offline use | Useful abroad, but slow to build well | Later |
-| A11 | Proper sign-in and privacy controls | Needed before any commercial launch | Before going commercial |
+| A11 | Verified sign-in (codes by email or text message), account deletion and privacy controls | Needed before any commercial launch | Before going commercial |
 
 ## Build order
 

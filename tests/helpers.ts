@@ -12,6 +12,7 @@ import type { Money } from "@/lib/types";
 /** One phone: keeps its own cookie, like a browser. */
 export class Phone {
   cookie = "";
+  headers: Record<string, string> = {};
   async call(
     handler: (req: NextRequest, ctx: { params: Promise<any> }) => Promise<NextResponse>,
     params: Record<string, string> = {},
@@ -20,7 +21,7 @@ export class Phone {
     const req = new NextRequest("http://test.local/", {
       method: body ? "POST" : "GET",
       body: body ? JSON.stringify(body) : undefined,
-      headers: this.cookie ? { cookie: this.cookie } : {},
+      headers: { ...this.headers, ...(this.cookie && { cookie: this.cookie }) },
     });
     const res = await handler(req, { params: Promise.resolve(params) });
     const set = res.headers.get("set-cookie");

@@ -13,10 +13,17 @@ export type TripSummary = {
 export type Me = {
   /** Null until this device has created, joined or opened something. */
   personalKey: string | null;
+  /** The mobile number or email they log in with. Null without an account. */
+  login: string | null;
   lastName: string;
   lastFamilyName: string;
   trips: TripSummary[];
 };
+
+/** When it isn't opened, this device has trips outside any account, so the person is asked what to do with them. */
+export type LoginResult =
+  | { opened: true }
+  | { opened: false; trips: { name: string; memberName: string }[]; currentKey: string };
 
 export type Family = {
   id: string;
@@ -49,6 +56,7 @@ export type Invite = {
   /** Set when this device has already joined. */
   tripId: string | null;
   lastName: string;
+  loggedIn: boolean;
 };
 
 export type Leg = "going" | "return";
