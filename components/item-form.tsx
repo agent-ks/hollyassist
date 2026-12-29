@@ -9,6 +9,7 @@ export function ItemForm(props: {
   url: string;
   item: ChecklistItem;
   familyName: string;
+  families: { id: string; name: string }[];
   onDone: () => Promise<void>;
   onCancel: () => void;
 }) {
@@ -16,11 +17,14 @@ export function ItemForm(props: {
   const [name, setName] = useState(item.name);
   const [shared, setShared] = useState(item.shared);
   const [alsoReturn, setAlsoReturn] = useState(item.onReturn);
+  const [bringing, setBringing] = useState(item.bringingFamilyId);
   const { saving, error, save } = useSave();
 
   const submit = () =>
     save(async () => {
-      await request(url, "PATCH", { name, shared, alsoReturn });
+      // Sent only when changed, so that saving a new name can't undo what another family has just chosen.
+      const bringingFamilyId = bringing === item.bringingFamilyId ? undefined : bringing;
+      await request(url, "PATCH", { name, shared, alsoReturn, bringingFamilyId });
       await onDone();
     });
   const remove = () => {
@@ -37,6 +41,16 @@ export function ItemForm(props: {
       <TextField label="Item name" value={name} onChange={setName} />
       {/* A shared item can only be made private by whoever added it. The server checks this too. */}
       {(!item.shared || item.mine) && <SharedChoice shared={shared} familyName={props.familyName} onChange={setShared} />}
+      {item.onGoing && shared && (
+        <fieldset>
+          <legend>Who is bringing it?</legend>
+          <div className="toggles">
+            {[{ id: null, name: "Not decided" }, ...props.families].map((f) => (
+              <button key={f.id} type="button" aria-pressed={f.id === bringing} onClick={() => setBringing(f.id)}>{f.name}</button>
+            ))}
+          </div>
+        </fieldset>
+      )}
       {item.onGoing && <Switch label="Also check when returning" value={alsoReturn} onChange={setAlsoReturn} />}
       <button type="button" className="plain danger" disabled={saving} onClick={remove}>Delete item</button>
     </Form>

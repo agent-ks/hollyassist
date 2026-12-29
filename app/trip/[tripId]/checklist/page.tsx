@@ -2,9 +2,11 @@
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { AddItem } from "@/components/add-item";
+import { StarterList } from "@/components/starter-list";
 import { ItemForm } from "@/components/item-form";
 import { Choice, Completed, Page, Stale, TripTabs, Waiting } from "@/components/ui";
 import { request, useLive, type RequestError } from "@/lib/client";
+import { STARTER_ITEMS } from "@/lib/options";
 import { returnFirst, today } from "@/lib/dates";
 import type { Checklist, ChecklistItem, Leg } from "@/lib/types";
 
@@ -26,6 +28,10 @@ export default function ChecklistPage() {
     ["Shared with all families", items.filter((i) => i.shared)],
     [`Only ${list.familyName}`, items.filter((i) => !i.shared)],
   ];
+  const familyOf = (item: ChecklistItem) => list.families.find((f) => f.id === item.bringingFamilyId)?.name;
+  const starter = STARTER_ITEMS.map((i) => i.name.toLowerCase());
+  const offerStarter = leg === "going" && !list.completed && !list.items.some((i) => starter.includes(i.name.toLowerCase()));
+  const offerBringing = leg === "going" && !list.completed && list.families.length > 1 && !items.some((i) => i.bringingFamilyId);
   const isDone = (item: ChecklistItem) => saving[item.id + leg] ?? item[leg] !== null;
 
   async function tick(item: ChecklistItem) {
@@ -72,6 +78,7 @@ export default function ChecklistPage() {
             <h2>{heading}</h2>
             <p className="progress">{group.filter(isDone).length} of {group.length}</p>
           </div>
+          {offerBringing && group[0].shared && <p className="quiet">Tap Edit on an item to say which family is bringing it.</p>}
           <ul className="checklist">
             {group.map((item) => (
               <li key={item.id}>
@@ -80,6 +87,7 @@ export default function ChecklistPage() {
                     url={`${url}/${item.id}`}
                     item={item}
                     familyName={list.familyName}
+                    families={list.families}
                     onCancel={() => setEditing("")}
                     onDone={async () => {
                       await refresh();
@@ -87,18 +95,19 @@ export default function ChecklistPage() {
                     }}
                   />
                 ) : (
-                  <Row item={item} leg={leg} readOnly={list.completed} done={isDone(item)} onTick={() => tick(item)} onEdit={() => setEditing(item.id)} />
+                  <Row item={item} leg={leg} bringing={familyOf(item)} readOnly={list.completed} done={isDone(item)} onTick={() => tick(item)} onEdit={() => setEditing(item.id)} />
                 )}
               </li>
             ))}
           </ul>
         </section>
       ))}
+      {offerStarter && <StarterList url={url} familyName={list.familyName} onAdded={refresh} />}
     </Page>
   );
 }
 
-function Row(props: { item: ChecklistItem; leg: Leg; readOnly: boolean; done: boolean; onTick: () => void; onEdit: () => void }) {
+function Row(props: { item: ChecklistItem; leg: Leg; bringing?: string; readOnly: boolean; done: boolean; onTick: () => void; onEdit: () => void }) {
   const { item, leg, done } = props;
   const by = done && item[leg];
   return (
@@ -107,6 +116,7 @@ function Row(props: { item: ChecklistItem; leg: Leg; readOnly: boolean; done: bo
         <input type="checkbox" checked={done} disabled={props.readOnly} onChange={props.onTick} />
         <span>
           <span className={done ? "done" : undefined}>{item.name}</span>
+          {leg === "going" && props.bringing && <small className="bringing">{props.bringing} bringing it</small>}
           {by && <small>Ticked by {by.name}{item.shared && ` (${by.familyName})`}</small>}
           {leg === "going" && item.onReturn && <small>Also for the return</small>}
         </span>

@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { CURRENCIES, MAX_NAME, MAX_PEOPLE } from "./options";
+import { CURRENCIES, MAX_NAME, MAX_NOTES, MAX_PEOPLE } from "./options";
 import { AppError } from "./http";
 import { MAX_AMOUNT } from "./money";
 import type { Leg } from "./types";
@@ -18,6 +18,14 @@ export function text(value: unknown, label: string): string {
   const clean = typeof value === "string" ? value.replace(/[\s\0]+/g, " ").trim() : "";
   if (!clean) throw new AppError(400, `Enter ${label}.`);
   if (clean.length > MAX_NAME) throw new AppError(400, `Keep ${label} under ${MAX_NAME} characters.`);
+  return clean;
+}
+
+/** Can be empty, and keeps its line breaks. */
+export function notes(value: unknown): string {
+  if (typeof value !== "string") throw new AppError(400, "Something was missing. Please try again.");
+  const clean = value.replace(/\0/g, "").replace(/\r\n?/g, "\n").trim();
+  if (clean.length > MAX_NOTES) throw new AppError(400, `Keep the notes under ${MAX_NOTES} characters.`);
   return clean;
 }
 

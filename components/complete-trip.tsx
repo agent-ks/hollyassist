@@ -29,7 +29,7 @@ export function CompleteTrip({ trip, onDone }: { trip: Trip; onDone: () => Promi
         <div className="notice" role="alert">
           <p><strong>{trip.currency} {formatAmount(unsettled)} is still owed.</strong></p>
           <p>Families can’t mark payments as settled after the trip is complete, unless you reopen it.</p>
-          <p><Link href={`/trip/${trip.id}/reports`}>See who owes whom</Link></p>
+          <p><Link className="tap-link" href={`/trip/${trip.id}/reports`}>See who owes whom</Link></p>
           <div className="row">
             <button disabled={saving} onClick={() => setUnsettled(0)}>Not yet</button>
             <button disabled={saving} onClick={() => send(true, true)}>Complete anyway</button>

@@ -4,7 +4,7 @@ Dec 24, 2026 · @Kuldeep Singh
 
 This is the brief for Hollyassist, kept up to date with the app. Last updated Dec 29, 2026.
 
-**Built and online:** everything under Requirements. **Not built yet:** everything under Suggested additions.
+**Built and online:** everything under Requirements. **Not built yet:** A5 onwards under Suggested additions.
 
 ## Choices made
 
@@ -18,6 +18,8 @@ The original list left these open. The app uses the choice shown. To change one,
 | Can families settle after the trip is complete? | No, so settle first, or the admin reopens the trip | T4 |
 | Is a shared item ticked once, or once per family? | Once for everyone | C5 |
 | Who can join a completed trip | Nobody new, until the admin reopens it | T4 |
+| Is the starter checklist shared or private? | Private to the family that adds it, because each family needs its own passports and chargers | C7 |
+| Who can write the trip notes | Any member, so whoever made the booking can add it | T5 |
 | Charts | Only in the summary, because charts everywhere squeezed the labels | R6, R7 |
 | Sending codes | By email from a free Gmail account, because text messages need a paid service | J6, J8 |
 | Sign-in | Required, with a confirmed email address and a password. Anyone holding the invite link could join as any family, so share it only with people you trust | J1, J3, J6 to J8 |
@@ -55,6 +57,8 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Add a return item | Item name | Shared with all families, return only |
 | Add an expense | Amount, what it was for | Paid by them, today, split equally between all families |
 | Mark as settled | One tap on the transfer | Amount, date, who marked it |
+| Trip notes (optional) | Whatever they want to write | Nothing |
+| Edit a shared item | Item name | Who is bringing it: not decided |
 
 ### Trip setup (trip admin)
 
@@ -62,6 +66,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **T2. Add families.** Only the trip admin can add, edit or remove families. Each has a name, number of adults and number of children. A family that has members or expenses cannot be deleted.
 - **T3. Invite by link.** Each trip has one invite URL that is hard to guess. The admin can copy it or send it through the phone’s share menu.
 - **T4. Complete the trip.** The admin can mark the trip complete, which makes it read only for everyone. If any balance is unsettled, warn the admin first. Nobody new can join while it is complete. The admin can reopen the trip.
+- **T5. Trip notes.** One optional box on the trip screen for the address, check-in time, booking reference and anything else. Any member can read and change it. If two people edit at once, the second is told instead of overwriting the first. The notes are not shown on the invite or to the super admin.
 
 ### Joining and seeing trips (all members)
 
@@ -83,6 +88,8 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **C4. Return checklist.** A separate view shows the items marked for return. Any member can also add items directly here that apply only to the return, such as cleaning, putting the bins out or turning on the dishwasher. These can be shared or private to their family, and do not appear in the going checklist. The view is always available, and is shown first from the day before the trip’s end date.
 - **C5. Tick as done.** An item on both checklists has one tick for going and a separate tick for returning. Show who ticked it. Anyone who can see an item can untick it.
 - **C6. Progress.** Each list shows how many items are done, such as “12 of 18”.
+- **C7. Starter checklist.** One tap adds eight common items, such as passports, medicines and phone chargers, to the member’s own family checklist. Items the family can already see on the going list are not repeated, and the ones that are easy to leave behind are marked for return. The button is offered until the family can see any of these items on its checklist.
+- **C8. Who is bringing it.** When editing a shared item on the going list, any member can tap the family that is bringing it, and every family sees the name under the item. It is optional and never asked for when adding. If that family is removed from the trip, the item stays with nobody chosen.
 
 ### Expenses (all members)
 
@@ -107,12 +114,13 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **R7. No chart options.** There are no switches between chart and table. The same figures are also written as plain lists below the summary.
 - **R8. Show the working.** Tapping any figure or bar opens the expenses behind it, each with its amount, payer, split and that family’s share, so anyone can check how a total was reached.
 - **R9. Easy to read.** Each family keeps the same colour in every chart. Never rely on colour alone, and keep charts readable at phone width without sideways scrolling.
+- **R10. Send who pays whom.** One button on the reports screen opens the phone’s share menu with the transfers written as a message, for a text or a family chat. Where there is no share menu, the message is copied instead. It appears once there are expenses.
 
 ### Super admin (app owner)
 
 - **S1. Private access.** The super admin page opens with a secret passcode kept in the server settings, never in the browser code. It stays open for 12 hours, and locks for 15 minutes after 10 wrong tries.
 - **S2. All trips.** List every trip with its admin, dates, families, status, total cost and unsettled amount.
-- **S3. Trip reports.** Open any trip’s reports, read only. Private family checklists, invite links and email addresses are never sent to it.
+- **S3. Trip reports.** Open any trip’s reports, read only. Private family checklists, trip notes, invite links and email addresses are never sent to it.
 
 ## Calculation rules
 
@@ -155,17 +163,17 @@ The trip costs 1,200.00, or 133.33 per person. The transfers are C pays A 300.00
 
 ## Suggested additions
 
-None of these are built yet. The first four are small and useful on a first trip, so they come next, with Prompt 5.
+A1 to A4 are built, and are now requirements above. The rest are not built yet.
 
 | ID | Addition | Why it helps | When |
 | --- | --- | --- | --- |
-| A1 | Starter checklist: add common items such as passports, chargers and medicines in one tap | Saves typing before the first trip | Next: Prompt 5 |
-| A2 | “Who is bringing it”: assign a shared item to a family | Stops two families bringing the same thing | Next: Prompt 5 |
-| A3 | Share the settlement summary as a text message | Families can settle without opening the app | Next: Prompt 5 |
-| A4 | Trip notes: address, check-in time, booking reference | Everyone has the key details in one place | Next: Prompt 5 |
-| A5 | Expense categories, such as food, travel and stay | Shows where the money went | After that |
-| A6 | Copy a checklist from an earlier trip | Pays off from the second trip | After that |
-| A7 | Export expenses to a spreadsheet file | Gives you a backup outside the app | After that |
+| A1 | Starter checklist: add common items such as passports, chargers and medicines in one tap | Saves typing before the first trip | Built: C7 |
+| A2 | “Who is bringing it”: assign a shared item to a family | Stops two families bringing the same thing | Built: C8 |
+| A3 | Share the settlement summary as a text message | Families can settle without opening the app | Built: R10 |
+| A4 | Trip notes: address, check-in time, booking reference | Everyone has the key details in one place | Built: T5 |
+| A5 | Expense categories, such as food, travel and stay | Shows where the money went | Next |
+| A6 | Copy a checklist from an earlier trip | Pays off from the second trip | Next |
+| A7 | Export expenses to a spreadsheet file | Gives you a backup outside the app | Next |
 | A8 | Receipt photos | Helps when an amount is questioned | Later |
 | A9 | Uneven splits by exact amount or percentage | Covers unusual expenses | Later |
 | A10 | Several currencies, notifications, offline use | Useful abroad, but slow to build well | Later |
@@ -183,9 +191,9 @@ None of these are built yet. The first four are small and useful on a first trip
 | Prompt 4 | Reports, completing a trip and super admin | Done |
 | Asked for later | Accounts with a confirmed email address (J6 to J8) | Done |
 | Asked for later | Add to Home Screen and the app icon (J9) | Done |
-| Prompt 5 | A1 to A4 | Not started |
+| Prompt 5 | Starter checklist, who is bringing it, sending who pays whom, and trip notes (A1 to A4) | Done |
 
-Prompts 1 to 4 are kept below as a record of what was asked at the time. The requirements above have changed since, so follow those where they differ.
+All the prompts are kept below as a record of what was asked at the time. The requirements above have changed since, so follow those where they differ.
 
 ### Prompt 1: trips and invites
 

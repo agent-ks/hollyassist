@@ -13,7 +13,7 @@ export const GET = route(async (req: NextRequest, { params }: Context) => {
   const me = await requireMember(req, tripId);
   const [trip, families] = await Promise.all([
     db.query<Omit<Trip, "families" | "me"> & { inviteCode: string }>(
-      `select id, name, start_date as "startDate", end_date as "endDate", currency, invite_code as "inviteCode",
+      `select id, name, start_date as "startDate", end_date as "endDate", currency, notes, invite_code as "inviteCode",
               completed_at is not null as completed
        from trips where id = $1`,
       [tripId],

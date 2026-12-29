@@ -33,6 +33,9 @@ language and give click-by-click steps for anything they must do themselves.
   what was typed when saving fails. Keep form state apart from `useLive` data, so a refresh never overwrites typing.
 - Checklists: every query on `checklist_items` uses `VISIBLE` or `requireItem` from `lib/checklist.ts`, so another
   family's private items are never sent, and look the same as items that don't exist.
+- `lib/options.ts`: `STARTER_ITEMS`, the one-tap common items. They are always added as private to the member's family.
+- Trip notes are saved with the text that person started from (`was`), and refused if someone else has changed them since.
+- `lib/share.ts`: the message that sends who pays whom. It only words the amounts that `lib/money.ts` worked out.
 - `lib/money.ts`: every money calculation, in whole cents, with no screen, server or database code. Screens and server
   both use it; never repeat a calculation elsewhere.
 - `lib/trips.ts`: every change to a trip runs inside `changeTrip`, which refuses changes to a completed trip and lets
@@ -43,7 +46,7 @@ language and give click-by-click steps for anything they must do themselves.
   charts only in its summary, of different kinds, with no chart/table switches and no squeezed labels: use plain
   full-width lists (`line-item`) elsewhere. Every figure opens `Working`.
 - `lib/super-admin.ts`: `/super` is read only, and opens with `SUPER_ADMIN_PASSCODE` from the server settings. Never send
-  it private checklist items, invite links, email addresses or personal keys.
+  it private checklist items, trip notes, invite links, email addresses or personal keys.
 - A person is remembered by a private key in an httpOnly cookie. The database stores only its hash.
 - Everything about trips needs an account: `requireAccount` in `lib/session.ts`, which `requireMember` uses. A test tries
   every trip route without one. People without an account can only see an invite, and the names of trips that this device

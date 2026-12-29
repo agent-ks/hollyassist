@@ -57,7 +57,7 @@ form .plain { display: block; margin: 4px auto 0; }
 
 .field { display: block; margin: 0 0 14px; }
 .field > span, legend { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }
-input, select {
+input, select, textarea {
   font: inherit;
   width: 100%;
   min-width: 0;
@@ -73,6 +73,8 @@ input, select {
 section > a.button, .button.wide, button.wide { display: block; width: 100%; margin-top: 10px; text-align: center; text-decoration: none; }
 .unseen { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .tap-link { display: inline-block; padding: 10px 0; font-weight: 600; }
+textarea { display: block; line-height: 1.45; resize: vertical; }
+.notes { white-space: pre-wrap; margin: 0; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pair input { padding-inline: 8px; }
 .pair input[type="date"] { padding-inline: 6px; -webkit-appearance: none; appearance: none; }
@@ -95,12 +97,13 @@ fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
 .card strong { font-size: 1.08rem; }
 .card p { margin: 2px 0 0; }
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.card-head:has(> h2) { align-items: baseline; }
 .row { display: flex; gap: 8px; margin-top: 8px; }
 .row > * { flex: 1; }
 .share input { color: var(--quiet); font-size: 1rem; text-overflow: ellipsis; }
 
 .tabs { display: flex; gap: clamp(8px, 3.5vw, 22px); border-bottom: 1px solid var(--line); margin-bottom: 14px; }
-.tabs a { padding: 12px 1px; font-size: 1rem; font-weight: 600; white-space: nowrap; text-decoration: none; color: var(--quiet); border-bottom: 3px solid transparent; }
+.tabs a { min-width: 40px; text-align: center; padding: 12px 1px; font-size: 1rem; font-weight: 600; white-space: nowrap; text-decoration: none; color: var(--quiet); border-bottom: 3px solid transparent; }
 .tabs a[aria-current] { color: var(--green); border-color: var(--green); }
 
 .choice { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -121,6 +124,7 @@ input[type="checkbox"] { flex: none; width: 26px; height: 26px; min-height: 0; m
 .item { display: flex; align-items: center; }
 .item label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 0 8px 16px; cursor: pointer; }
 .item small { display: block; color: var(--quiet); font-size: 0.85rem; }
+.item small.bringing { color: var(--green); font-weight: 600; }
 .item button { padding-inline: 14px; }
 .done { color: var(--quiet); text-decoration: line-through; }
 

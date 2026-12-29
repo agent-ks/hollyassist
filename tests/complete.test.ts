@@ -4,6 +4,8 @@ import { expect, test } from "vitest";
 import * as invites from "@/app/api/invites/[code]/route";
 import * as checklist from "@/app/api/trips/[tripId]/checklist/route";
 import * as item from "@/app/api/trips/[tripId]/checklist/[itemId]/route";
+import * as starter from "@/app/api/trips/[tripId]/checklist/starter/route";
+import * as notes from "@/app/api/trips/[tripId]/notes/route";
 import * as tick from "@/app/api/trips/[tripId]/checklist/[itemId]/tick/route";
 import * as complete from "@/app/api/trips/[tripId]/complete/route";
 import * as expenses from "@/app/api/trips/[tripId]/expenses/route";
@@ -52,6 +54,8 @@ test("the server refuses every change to a completed trip until it is reopened",
     [family.DELETE],
     [details.PATCH, { name: "Changed", familyId: A }],
     [checklist.POST, { id: randomUUID(), name: "New", leg: "going" }],
+    [starter.POST, {}],
+    [notes.PUT, { notes: "New", was: "" }],
     [item.PATCH, { name: "Changed" }],
     [item.DELETE],
     [tick.PUT, { leg: "going", done: true }],
