@@ -16,11 +16,14 @@ The original list left these open. The app uses the choice shown. To change one,
 | Does a child count as a full person in a per-person split? | Yes | Calculation rules |
 | Who settles up | Families, not individual members | R4, R5 |
 | Can families settle after the trip is complete? | No, so settle first, or the admin reopens the trip | T4 |
+| How is a kids only expense shared? | By each family’s number of children, and families without children pay nothing | E2 |
+| Is a direct expense part of the trip cost? | Yes, as the cost of the family it was for | E2 |
+| How is paying too much shown? | As a negative amount owed, and it is paid back like any other transfer | R5 |
 | Is a shared item ticked once, or once per family? | Once for everyone | C5 |
 | Who can join a completed trip | Nobody new, until the admin reopens it | T4 |
 | Is the starter checklist shared or private? | Private to the family that adds it, because each family needs its own passports and chargers | C7 |
 | Who can write the trip notes | Any member, so whoever made the booking can add it | T5 |
-| Charts | Only in the summary, because charts everywhere squeezed the labels | R6, R7 |
+| Charts | None. One plain summary is easier to read, and to share as a screenshot | R6, R7 |
 | Sending codes | By email from a free Gmail account, because text messages need a paid service | J6, J8 |
 | Sign-in | Required, with a confirmed email address and a password. Anyone holding the invite link could join as any family, so share it only with people you trust | J1, J3, J6 to J8 |
 
@@ -57,6 +60,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Add a return item | Item name | Shared with all families, return only |
 | Add an expense | Amount, what it was for | Paid by them, today, split equally between all families |
 | Mark as settled | One tap on the transfer | Amount, date, who marked it |
+| Settle a different amount (optional) | The amount that was paid | Date, who marked it |
 | Trip notes (optional) | Whatever they want to write | Nothing |
 | Edit a shared item | Item name | Who is bringing it: not decided |
 
@@ -94,26 +98,26 @@ Hollyassist is a small web app for families going on holiday together. They shar
 ### Expenses (all members)
 
 - **E1. Add an expense.** The member enters only the amount and what it was for. The date, payer and split are filled in as described in F2, and can be changed with a tap.
-- **E2. Choose the split.** Each expense uses one of three splits:
+- **E2. Choose the split.** Each expense uses one of five splits:
   - **Equally between all families**
   - **Equally between selected families**
   - **Per person**, using each family’s headcount, for all families or selected ones
+  - **Kids only**, using each family’s number of children, for all families with children or selected ones
+  - **One person**, a direct expense paid in full for a person in another family, or for that whole family. Their family owes all of it
 - **E3. Preview.** Show each family’s share before saving.
 - **E4. Edit or delete.** The member who added an expense, or the trip admin, can change or delete it. Balances update at once.
 
 ### Reports and settling up (all members)
 
-- **R1. Trip cost.** Show the total cost of the trip, the cost per family and the cost per person.
-- **R2. Who paid what.** Show the total paid by each family, with a breakdown by member and the expenses behind it.
-- **R3. What you owe.** Show the member’s own family position at the top: “You owe”, “You are owed” or “All settled”.
+- **R1. Trip cost.** Show the total cost of the trip and the cost for each family. There are no figures per person.
+- **R2. Who paid what.** Show the total paid by each family. The expenses behind it show who in the family paid.
+- **R3. What you owe.** The “Settle up” part says “You owe” or “You are owed” for the member’s own family, above the payments they can mark.
 - **R4. Who pays whom.** Show all families the same short list of transfers that clears every balance, such as “Family B pays Family A 220.00”.
-- **R5. Mark as settled.** Either family in a transfer, or the trip admin, can mark it paid. This saves a payment with its date and who marked it, updates the balances, and can be undone.
-- **R6. Charts only on the summary.** The reports have one summary with two charts of different kinds, with names and amounts written on them. Everything else is plain text and figures.
-  - **Cost for each family:** a column chart. When there are too many families, or names or amounts too long, to fit without squeezing, it becomes a bar chart
-  - **Who owes and who is owed:** a bar per family from a centre line, with money owed to it on one side and money it owes on the other
-- **R7. No chart options.** There are no switches between chart and table. The same figures are also written as plain lists below the summary.
-- **R8. Show the working.** Tapping any figure or bar opens the expenses behind it, each with its amount, payer, split and that family’s share, so anyone can check how a total was reached.
-- **R9. Easy to read.** Each family keeps the same colour in every chart. Never rely on colour alone, and keep charts readable at phone width without sideways scrolling.
+- **R5. Mark as settled.** Either family in a transfer, or the trip admin, can mark it paid. This saves a payment with its date and who marked it, updates the balances, and can be undone. If the amount paid was different, they can enter it instead. Paying less leaves the rest owed. Paying too much shows that family as owing a negative amount, such as “You owe −20.00”, and adds a transfer that pays it back.
+- **R6. One summary to screenshot.** The whole report is one card with the trip total, who pays whom, and one row for each family with its cost, what it paid and what it owes or is owed. It also has the trip name, date and currency, so that it makes sense to someone without the app. It fits on one phone screen for a few families.
+- **R7. No charts, and no buttons on the card.** Everything on it is plain text and figures. Sending, settling and undoing are below it. It says nothing that depends on who is looking, such as “yours”.
+- **R8. Show the working.** Tapping the trip total or a family opens the expenses behind it, each with its amount, payer, split and shares, so anyone can check how a total was reached.
+- **R9. Easy to read.** Names and amounts are never squeezed or cut off, and nothing scrolls sideways at phone width.
 - **R10. Send who pays whom.** One button on the reports screen opens the phone’s share menu with the transfers written as a message, for a text or a family chat. Where there is no share menu, the message is copied instead. It appears once there are expenses.
 
 ### Super admin (app owner)
@@ -126,10 +130,10 @@ Hollyassist is a small web app for families going on holiday together. They shar
 
 - **Family balance** = expenses paid − share of expenses + settlements sent − settlements received. A positive balance is owed to the family, and a negative one is what it owes. All balances on a trip add up to zero.
 - **Cost per family** is its share of the expenses, not the amount it happened to pay. Settlements never change the trip cost.
-- **Cost per person** is a family’s cost divided by its headcount. Also show the whole trip’s cost divided by everyone.
 - **Headcount** is adults plus children, and a child counts as one full person.
-- **Rounding:** store money as whole pence or cents, never as decimals. Give leftover pence one at a time to families in the order they were added, so shares always add up to the expense. For example, 100.00 between three families is 33.34, 33.33 and 33.33.
+- **Rounding:** store money as whole pence or cents, never as decimals. Give leftover pence one at a time to families in the order they were added, so shares always add up to the expense. A family with no part in the expense never gets a leftover penny. For example, 100.00 between three families is 33.34, 33.33 and 33.33.
 - **Headcount changes:** save the calculated shares with each expense. A later headcount change affects new expenses only, unless an old expense is opened and saved again.
+- **Paid too much:** a family has overpaid when its balance is positive only because of what it sent in settlements. A family that is owed money because it paid for expenses is still shown as owed.
 - **Transfers:** repeatedly match the family that owes most with the family owed most, until every balance is zero.
 
 ### Worked example to use as a test
@@ -142,13 +146,13 @@ Family A has 4 people, Family B has 2 and Family C has 3.
 | Groceries | 180.00 | B | Per person, all families | 80.00 | 40.00 | 60.00 |
 | Boat trip | 120.00 | C | Equally, B and C only | 0.00 | 60.00 | 60.00 |
 
-| Family | Paid | Cost | Balance | Cost per person |
-| --- | --- | --- | --- | --- |
-| A | 900.00 | 380.00 | +520.00 | 95.00 |
-| B | 180.00 | 400.00 | −220.00 | 200.00 |
-| C | 120.00 | 420.00 | −300.00 | 140.00 |
+| Family | Paid | Cost | Balance |
+| --- | --- | --- | --- |
+| A | 900.00 | 380.00 | +520.00 |
+| B | 180.00 | 400.00 | −220.00 |
+| C | 120.00 | 420.00 | −300.00 |
 
-The trip costs 1,200.00, or 133.33 per person. The transfers are C pays A 300.00, then B pays A 220.00. After C’s transfer is marked settled, only B’s 220.00 remains.
+The trip costs 1,200.00. The transfers are C pays A 300.00, then B pays A 220.00. After C’s transfer is marked settled, only B’s 220.00 remains.
 
 ## Technical requirements
 
@@ -192,6 +196,7 @@ A1 to A4 are built, and are now requirements above. The rest are not built yet.
 | Asked for later | Accounts with a confirmed email address (J6 to J8) | Done |
 | Asked for later | Add to Home Screen and the app icon (J9) | Done |
 | Prompt 5 | Starter checklist, who is bringing it, sending who pays whom, and trip notes (A1 to A4) | Done |
+| Asked for later | Kids only and direct expenses (E2), settling a different amount (R5), and one simple summary in place of the charts (R6, R7) | Done |
 
 All the prompts are kept below as a record of what was asked at the time. The requirements above have changed since, so follow those where they differ.
 

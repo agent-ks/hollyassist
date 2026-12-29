@@ -4,8 +4,8 @@ A small web app for families going on holiday together. It works mainly on phone
 
 - **Trips:** create one, add the families, and invite people with a link. Keep the address and booking details in the trip notes.
 - **Checklists:** shared with everyone or private to one family, for going and for returning, with a one-tap starter list and who is bringing what.
-- **Expenses:** split equally or per person, with who owes whom worked out for you.
-- **Reports:** trip cost, who paid what, and the expenses behind every figure. Send who pays whom as a message.
+- **Expenses:** split equally, per person, between the kids only, or paid in full for one person, with who owes whom worked out for you.
+- **Reports:** one simple summary to screenshot or send as a message, and the expenses behind every total.
 - **Accounts:** log in with an email address and password on any device to see all your trips.
 
 ## Documents

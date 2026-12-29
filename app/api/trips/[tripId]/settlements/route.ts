@@ -5,7 +5,7 @@ import { requireId, requireMember } from "@/lib/session";
 import { changeTrip } from "@/lib/trips";
 import { amount, date, readBody } from "@/lib/validate";
 
-/** Marks one of the current transfers as paid (R5). */
+/** Marks one of the current transfers as paid (R5). "paid" is only sent when it was more or less than the amount owed. */
 export const POST = route(
   async (req: NextRequest, { params }: { params: Promise<{ tripId: string }> }) => {
     const { tripId } = await params;
@@ -13,7 +13,8 @@ export const POST = route(
     const body = await readBody(req);
     const from = requireId(body.fromFamilyId, "Choose a payment.");
     const to = requireId(body.toFamilyId, "Choose a payment.");
-    const paid = amount(body.amount);
+    const owed = amount(body.amount);
+    const paid = body.paid === undefined ? owed : amount(body.paid);
     const on = date(body.date, "payment");
     if (!me.isAdmin && me.familyId !== from && me.familyId !== to) {
       throw new AppError(403, "Only the two families in a payment, or the trip admin, can mark it.");
@@ -21,7 +22,7 @@ export const POST = route(
     await changeTrip(tripId, async (tx) => {
       // Both families may tap at once, or an expense may have just changed. Only a transfer still owed can be paid.
       const { transfers } = await loadMoney(tx, tripId);
-      if (!transfers.some((t) => t.fromFamilyId === from && t.toFamilyId === to && t.amount === paid)) {
+      if (!transfers.some((t) => t.fromFamilyId === from && t.toFamilyId === to && t.amount === owed)) {
         throw new AppError(409, "The amounts have just changed. Check the latest list below.");
       }
       await tx.query(

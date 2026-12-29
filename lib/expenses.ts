@@ -1,6 +1,6 @@
 import type { Db } from "./db";
 import { AppError } from "./http";
-import { positions, splitAmount, transfers, type Split } from "./money";
+import { canShare, positions, splitAmount, transfers, type Split } from "./money";
 import { requireId, type Member } from "./session";
 import type { Expense, Money, Report, Settlement } from "./types";
 import { amount, date, type Body, text } from "./validate";
@@ -22,10 +22,12 @@ export async function loadMoney(db: Db, tripId: string) {
   // Families are read last, so every family named in an expense is among them.
   const expenses = await db.query<Expense>(
     `select e.id, e.description, e.amount, e.spent_on as "date", e.paid_by_family as "paidByFamilyId",
-            e.paid_by_member as "paidByMemberId", m.name as "paidByName", e.split, e.all_families as "allFamilies",
+            e.paid_by_member as "paidByMemberId", m.name as "paidByName",
+            e.paid_for_member as "paidForMemberId", pf.name as "paidForName", e.split, e.all_families as "allFamilies",
             e.added_by as "addedById",
             (select json_object_agg(s.family_id, s.amount) from expense_shares s where s.expense_id = e.id) as shares
      from expenses e left join members m on m.id = e.paid_by_member
+     left join members pf on pf.id = e.paid_for_member
      where e.trip_id = $1 order by e.spent_on desc, e.added_order desc`,
     [tripId],
   );
@@ -56,20 +58,33 @@ export async function loadReport(db: Db, tripId: string): Promise<Report> {
   return { ...rows[0], ...(await loadMoney(db, tripId)) };
 }
 
+const SPLITS: unknown[] = ["equal", "person", "kids", "direct"] satisfies Split[];
+
+/** A member, or a family when nobody in it is named. */
+function party(value: unknown, message: string) {
+  const { memberId, familyId } = (value ?? {}) as { memberId?: unknown; familyId?: unknown };
+  return {
+    memberId: memberId == null ? null : requireId(memberId, message),
+    familyId: memberId == null ? requireId(familyId, message) : null,
+  };
+}
+
 export function expenseFields(body: Body) {
-  const { split, payer, familyIds } = body;
-  if (split !== "equal" && split !== "person") throw new AppError(400, "Choose how to split it.");
-  const { memberId, familyId } = (payer ?? {}) as { memberId?: unknown; familyId?: unknown };
+  const { split, familyIds } = body;
+  if (!SPLITS.includes(split)) throw new AppError(400, "Choose how to split it.");
+  const common = { ...commonFields(body), split: split as Split };
+  if (split === "direct") return { ...common, paidFor: party(body.paidFor, "Choose who it was for."), familyIds: null };
   // Null means all families.
   if (familyIds !== null && !Array.isArray(familyIds)) throw new AppError(400, "Choose who shares it.");
+  return { ...common, paidFor: null, familyIds: familyIds as unknown[] | null };
+}
+
+function commonFields(body: Body) {
   return {
     amount: amount(body.amount),
     description: text(body.description, "what it was for"),
     date: date(body.date, "expense"),
-    split: split as Split,
-    memberId: memberId == null ? null : requireId(memberId, "Choose who paid."),
-    familyId: memberId == null ? requireId(familyId, "Choose who paid.") : null,
-    familyIds: familyIds as unknown[] | null,
+    payer: party(body.payer, "Choose who paid."),
   };
 }
 
@@ -82,31 +97,37 @@ export async function saveExpense(
   isNew: boolean,
 ) {
   const families = await loadFamilies(tx, me.tripId);
-  const { memberId, familyIds } = fields;
-  const payer = families.find((f) =>
-    memberId ? f.members.some((m) => m.id === memberId) : f.id === fields.familyId,
-  );
+  const { split, paidFor, familyIds } = fields;
+  const find = ({ memberId, familyId }: { memberId: string | null; familyId: string | null }) =>
+    families.find((f) => (memberId ? f.members.some((m) => m.id === memberId) : f.id === familyId));
+  const payer = find(fields.payer);
   if (!payer) throw new AppError(409, "Whoever paid is no longer on the trip. Choose again.");
-  const sharing = familyIds ? families.filter((f) => familyIds.includes(f.id)) : families;
+  const receiver = paidFor && find(paidFor);
+  if (paidFor && !receiver) throw new AppError(409, "Whoever it was for is no longer on the trip. Choose again.");
+  if (receiver?.id === payer.id) throw new AppError(400, "Choose someone from a different family to the one that paid.");
+  const sharing = receiver ? [receiver] : familyIds ? families.filter((f) => familyIds.includes(f.id)) : families;
   if (sharing.length === 0) throw new AppError(400, "Choose at least one family to share it.");
   if (familyIds && sharing.length !== new Set(familyIds).size) {
     throw new AppError(409, "One of those families is no longer on the trip. Choose again.");
   }
-  const shares = splitAmount(fields.amount, fields.split, sharing);
+  if (canShare(split, sharing).length === 0) throw new AppError(400, "None of those families has any children.");
+  const shares = splitAmount(fields.amount, split, sharing);
 
   const values = [
-    id, me.tripId, fields.description, fields.amount, fields.date, payer.id, memberId, fields.split, familyIds === null,
+    id, me.tripId, fields.description, fields.amount, fields.date, payer.id, fields.payer.memberId, split,
+    split !== "direct" && familyIds === null, paidFor?.memberId ?? null,
   ];
   if (isNew) {
     await tx.query(
       `insert into expenses (id, trip_id, description, amount, spent_on, paid_by_family, paid_by_member, split,
-                             all_families, added_by) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+                             all_families, paid_for_member, added_by)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
       [...values, me.id],
     );
   } else {
     await tx.query(
       `update expenses set description = $3, amount = $4, spent_on = $5, paid_by_family = $6, paid_by_member = $7,
-              split = $8, all_families = $9 where id = $1 and trip_id = $2`,
+              split = $8, all_families = $9, paid_for_member = $10 where id = $1 and trip_id = $2`,
       values,
     );
     await tx.query("delete from expense_shares where expense_id = $1", [id]);

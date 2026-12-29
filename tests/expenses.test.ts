@@ -8,6 +8,7 @@ import * as family from "@/app/api/trips/[tripId]/families/[familyId]/route";
 import * as details from "@/app/api/trips/[tripId]/me/route";
 import * as settlements from "@/app/api/trips/[tripId]/settlements/route";
 import * as settlement from "@/app/api/trips/[tripId]/settlements/[settlementId]/route";
+import { overpaid } from "@/lib/money";
 import { body, newMember, read, tripWithTwoFamilies, tripWithTwoPhones, workedExample } from "./helpers";
 
 test("the worked example gives the same transfers to every phone, and settling can be undone", async () => {
@@ -132,4 +133,56 @@ test.each([
   const { admin, tripId, lopez } = await tripWithTwoFamilies();
   expect((await admin.call(expenses.POST, { tripId }, body(lopez, change))).status).toBe(400);
   expect((await read(admin, tripId)).expenses).toEqual([]);
+});
+
+test("a kids only expense is saved, and follows the number of children when it is saved again", async () => {
+  const { admin, tripId, lopez, chen } = await tripWithTwoFamilies(); // Lopez has no children, Chen has 2.
+  const park = body(lopez, { split: "kids" });
+  expect((await admin.call(expenses.POST, { tripId }, park)).status).toBe(201);
+  expect((await read(admin, tripId)).expenses[0]).toMatchObject({ split: "kids", allFamilies: true, shares: { [chen]: 100_00 } });
+  expect((await admin.call(expenses.POST, { tripId }, body(chen, { split: "kids", familyIds: [lopez] }))).status).toBe(400);
+
+  await admin.call(family.PATCH, { tripId, familyId: lopez }, { name: "Lopez", adults: 2, children: 2 });
+  await admin.call(expense.PATCH, { tripId, expenseId: park.id }, park);
+  expect((await read(admin, tripId)).expenses[0].shares).toEqual({ [lopez]: 50_00, [chen]: 50_00 });
+});
+
+test("a direct expense is owed in full by the family of the person it was for", async () => {
+  const { admin, bo, tripId, lopez, chen } = await tripWithTwoPhones();
+  const boId = (await read(bo, tripId)).me.id;
+  const ticket = body(lopez, { split: "direct", paidFor: { memberId: boId } });
+  expect((await admin.call(expenses.POST, { tripId }, ticket)).status).toBe(201);
+  const money = await read(bo, tripId);
+  expect(money.expenses[0]).toMatchObject({ split: "direct", paidForMemberId: boId, paidForName: "Bo", allFamilies: false, shares: { [chen]: 100_00 } });
+  expect(money.transfers).toEqual([{ fromFamilyId: chen, toFamilyId: lopez, amount: 100_00 }]);
+
+  const where = { tripId, expenseId: ticket.id };
+  const change = async (to: object) => (await admin.call(expense.PATCH, where, { ...ticket, ...to })).status;
+  expect(await change({ paidFor: { familyId: chen } })).toBe(200);
+  expect((await read(bo, tripId)).expenses[0]).toMatchObject({ paidForMemberId: null, paidForName: null, shares: { [chen]: 100_00 } });
+  const other = await tripWithTwoFamilies();
+  expect(await change({ paidFor: undefined })).toBe(400);
+  expect(await change({ paidFor: { familyId: lopez } })).toBe(400);
+  expect(await change({ paidFor: { familyId: other.chen } })).toBe(409);
+  // Changing it to an ordinary split forgets who it was for.
+  expect(await change({ split: "equal" })).toBe(200);
+  expect((await read(bo, tripId)).expenses[0]).toMatchObject({ paidForMemberId: null, shares: { [lopez]: 50_00, [chen]: 50_00 } });
+});
+
+test("a payment can be more or less than the amount owed", async () => {
+  const { admin, bo, tripId, B, A } = await workedExample();
+  const date = "2027-01-11";
+  const owed = (await read(bo, tripId)).transfers[1]; // B pays A 220.00
+  expect((await bo.call(settlements.POST, { tripId }, { ...owed, paid: 0, date })).status).toBe(400);
+  expect((await bo.call(settlements.POST, { tripId }, { ...owed, paid: 20_00, date })).status).toBe(201);
+  // A second tap, or a retry, still says 220.00 was owed, so it is not recorded twice.
+  expect((await bo.call(settlements.POST, { tripId }, { ...owed, paid: 20_00, date })).status).toBe(409);
+  const rest = (await read(bo, tripId)).transfers[1];
+  expect(rest).toEqual({ fromFamilyId: B, toFamilyId: A, amount: 200_00 });
+
+  expect((await bo.call(settlements.POST, { tripId }, { ...rest, paid: 230_00, date })).status).toBe(201);
+  const after = await read(bo, tripId);
+  expect(after.positions.map((p) => overpaid(p, after.settlements))).toEqual([0, 30_00, 0]);
+  await bo.call(settlement.DELETE, { tripId, settlementId: after.settlements[0].id });
+  expect((await read(bo, tripId)).transfers[1]).toEqual(rest);
 });

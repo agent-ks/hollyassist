@@ -40,11 +40,14 @@ language and give click-by-click steps for anything they must do themselves.
   both use it; never repeat a calculation elsewhere.
 - `lib/trips.ts`: every change to a trip runs inside `changeTrip`, which refuses changes to a completed trip and lets
   one change happen at a time. A test checks that every route that changes a trip uses it.
+- `lib/describe.ts`: the words for how an expense was split, used wherever a split is shown.
+- `components/settle.tsx`: sends the amount owed and the amount really paid. The server checks the first against the current
+  transfer, so a second tap is refused. `overpaid` in `lib/money.ts` decides who is shown as owing a negative amount.
 - `lib/expenses.ts`: reads and saves money.
   Shares and the paying family are saved with the expense, and change only when that expense is saved again.
-- `components/reports.tsx`: all the reports, used by members and by `/super`. The owner wants
-  charts only in its summary, of different kinds, with no chart/table switches and no squeezed labels: use plain
-  full-width lists (`line-item`) elsewhere. Every figure opens `Working`.
+- `components/reports.tsx`: the whole report on one card, used by members and by `/super`. The owner wants it simple enough
+  to screenshot for people without the app: no charts, no per-person figures, no buttons on the card, and nothing that
+  depends on who is looking. Sending and settling go below it. The total and each family open `Working`.
 - `lib/super-admin.ts`: `/super` is read only, and opens with `SUPER_ADMIN_PASSCODE` from the server settings. Never send
   it private checklist items, trip notes, invite links, email addresses or personal keys.
 - A person is remembered by a private key in an httpOnly cookie. The database stores only its hash.
