@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Sheet } from "@/components/sheet";
 import { shortDate } from "@/lib/dates";
 import { formatAmount, headcount, perPerson, type Transfer } from "@/lib/money";
 import type { Expense, Report } from "@/lib/types";
@@ -16,20 +17,8 @@ const signed = (amount: number) => (amount > 0 ? "+" : amount < 0 ? "−" : "") 
 
 /** Shows the expenses behind a figure, so anyone can check how it was reached (R8). */
 export function Working({ report, figure, onClose }: { report: Report; figure: Figure; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => dialog.current?.showModal(), []);
   const { title, body } = explain(report, figure);
-  return (
-    <dialog ref={dialog} aria-label={title} onClose={onClose} onClick={(e) => e.target === dialog.current && dialog.current.close()}>
-      <div className="sheet">
-        <div className="card-head">
-          <h2>{title}</h2>
-          <button type="button" className="plain" onClick={() => dialog.current?.close()}>Close</button>
-        </div>
-        {body}
-      </div>
-    </dialog>
-  );
+  return <Sheet title={title} onClose={onClose}>{body}</Sheet>;
 }
 
 function explain(report: Report, figure: Figure): { title: string; body: ReactNode } {

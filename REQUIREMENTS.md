@@ -67,6 +67,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **J6. Create an account.** From the main screen or an invite link, with an email address. The app emails a 6-digit code, and the account is created only once the code is entered and a password is set. Trips joined on that device before accounts existed become part of it.
 - **J7. Stay logged in.** Logging in on any phone or browser shows every trip the person has joined, without the invite link. The device stays logged in until they log out, change their password, or do not visit for 400 days. It keeps a private key and never the password.
 - **J8. Forgotten password.** A “Forgot password?” link on the log-in screen emails a code, which sets a new password and logs out every other device.
+- **J9. Add to Home Screen.** A button on the main screen puts the app on a phone’s home screen, with its own icon and no browser bars. Android opens its own install window. iPhones do not allow that, so the button shows the steps instead. It is hidden once the app is open from the home screen.
 
 ### Checklists (all members)
 

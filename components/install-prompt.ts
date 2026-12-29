@@ -1,0 +1,2 @@
+/** Android offers its install window once, possibly before the screen is ready, so the layout keeps hold of it. */
+export const KEEP_INSTALL_PROMPT = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.installPrompt=e;dispatchEvent(new Event("installchange"))});addEventListener("appinstalled",function(){window.installPrompt=null;window.installed=true;dispatchEvent(new Event("installchange"))})`;

@@ -52,6 +52,8 @@ language and give click-by-click steps for anything they must do themselves.
   codes or email addresses, and never send an email address to other members or to `/super`.
 - `scripts/check-settings.mjs` stops the production build when the email settings are missing or refused, because
   otherwise nobody could sign up.
+- `components/install.tsx`: the Add to Home Screen button. The icon is drawn in `app/icon.svg`; `app/apple-icon.png` and
+  `public/icon-*.png` are the same drawing with square corners, because phones round the corners themselves.
 - Keep every form to F1 to F4: defaults go in the one-line `Defaults` control, not in extra fields.
 
 ## Commands

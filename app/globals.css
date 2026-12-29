@@ -185,3 +185,11 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 .behind li { padding: 10px 0; border-top: 1px solid var(--line); }
 .behind p { margin: 2px 0; }
 .share-line { font-size: 0.94rem; }
+
+/* How to add the app to a phone's home screen. */
+.app-preview { display: flex; align-items: center; gap: 14px; margin: 10px 0 16px; }
+.app-preview img { flex: none; border-radius: 15px; }
+.steps { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: step; }
+.steps li { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); counter-increment: step; }
+.steps li::before { content: counter(step); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--tint); color: var(--green); font-weight: 700; line-height: 26px; text-align: center; }
+.share-icon { width: 24px; height: 24px; margin: -5px 0; vertical-align: middle; color: #0a66d6; }
