@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DateFields, Defaults, Form, headcountText, Page, Steppers, TextField, Waiting } from "@/components/ui";
+import { LogIn } from "@/components/account";
 import { CurrencyField } from "@/components/currency";
 import { request, useLive, useSave } from "@/lib/client";
 import type { Me } from "@/lib/types";
@@ -9,6 +10,7 @@ import type { Me } from "@/lib/types";
 export default function NewTrip() {
   const { data: me, error, refresh } = useLive<Me>("/api/me");
   if (!me) return <Waiting error={error} retry={refresh} />;
+  if (!me.email) return <LogIn next="/new" />;
   return <NewTripForm me={me} />;
 }
 

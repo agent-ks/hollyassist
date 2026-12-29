@@ -1,19 +1,17 @@
 import { expect, test } from "vitest";
 import * as invites from "@/app/api/invites/[code]/route";
 import * as me from "@/app/api/me/route";
-import * as personalLink from "@/app/api/personal-link/route";
 import * as trips from "@/app/api/trips/route";
 import * as families from "@/app/api/trips/[tripId]/families/route";
 import * as family from "@/app/api/trips/[tripId]/families/[familyId]/route";
 import * as details from "@/app/api/trips/[tripId]/me/route";
 import * as trip from "@/app/api/trips/[tripId]/route";
-import { NEW_TRIP, Phone, tripWithTwoFamilies } from "./helpers";
+import { NEW_TRIP, newMember, tripWithTwoFamilies } from "./helpers";
 
 test("creating a trip fills in the defaults and makes its creator the admin", async () => {
-  const admin = new Phone();
+  const admin = await newMember();
   const created = await admin.call(trips.POST, {}, NEW_TRIP);
   expect(created.status).toBe(201);
-  expect(created.setCookie).toMatch(/HttpOnly/i);
   const { data } = await admin.call(trip.GET, { tripId: created.data.tripId });
   expect(data).toMatchObject({
     name: "Lake house", startDate: "2027-01-03", endDate: "2027-01-10", currency: "AUD",
@@ -24,7 +22,7 @@ test("creating a trip fills in the defaults and makes its creator the admin", as
 
 test("a second phone joins, and both keep the trip", async () => {
   const { admin, tripId, chen, code } = await tripWithTwoFamilies();
-  const phone = new Phone();
+  const phone = await newMember();
   const invite = await phone.call(invites.GET, { code });
   expect(invite.data).toMatchObject({ name: "Lake house", tripId: null, families: [{ name: "Lopez" }, { name: "Chen" }] });
 
@@ -33,7 +31,7 @@ test("a second phone joins, and both keep the trip", async () => {
   await phone.call(invites.POST, { code }, { name: "Bo again", familyId: chen });
   expect((await phone.call(invites.GET, { code })).data.tripId).toBe(tripId);
 
-  const second = new Phone();
+  const second = await newMember();
   await second.call(invites.POST, { code }, { name: "Cy", familyId: chen });
   for (const p of [admin, phone]) {
     expect((await p.call(me.GET)).data.trips).toMatchObject([{ id: tripId }]);
@@ -44,7 +42,7 @@ test("a second phone joins, and both keep the trip", async () => {
 
 test("members can't do what only the admin can", async () => {
   const { tripId, chen, code } = await tripWithTwoFamilies();
-  const phone = new Phone();
+  const phone = await newMember();
   await phone.call(invites.POST, { code }, { name: "Bo", familyId: chen });
   expect((await phone.call(trip.GET, { tripId })).data.inviteCode).toBeNull();
   expect((await phone.call(trip.PATCH, { tripId }, NEW_TRIP)).status).toBe(403);
@@ -56,7 +54,7 @@ test("members can't do what only the admin can", async () => {
 test("outsiders can't see or change a trip", async () => {
   const { tripId, chen } = await tripWithTwoFamilies();
   const other = await tripWithTwoFamilies(); // Admin of a different trip.
-  for (const p of [new Phone(), other.admin]) {
+  for (const p of [await newMember(), other.admin]) {
     expect((await p.call(trip.GET, { tripId })).status).toBe(404);
     expect((await p.call(trip.PATCH, { tripId }, NEW_TRIP)).status).toBe(404);
     expect((await p.call(families.POST, { tripId }, { name: "X" })).status).toBe(404);
@@ -67,7 +65,7 @@ test("outsiders can't see or change a trip", async () => {
   await other.admin.call(family.DELETE, mixed);
   expect((await other.admin.call(details.PATCH, { tripId: other.tripId }, { name: "A", familyId: chen })).status).toBe(409);
   expect((await other.admin.call(invites.POST, { code: other.code }, { name: "A", familyId: chen })).status).toBe(409);
-  expect((await new Phone().call(invites.GET, { code: "guess" })).status).toBe(404);
+  expect((await (await newMember()).call(invites.GET, { code: "guess" })).status).toBe(404);
 });
 
 test("families can be edited, and removed only while empty", async () => {
@@ -82,28 +80,10 @@ test("families can be edited, and removed only while empty", async () => {
 
 test("a member can correct their name and family", async () => {
   const { tripId, chen, lopez, code } = await tripWithTwoFamilies();
-  const phone = new Phone();
+  const phone = await newMember();
   await phone.call(invites.POST, { code }, { name: "Boo", familyId: lopez });
   await phone.call(details.PATCH, { tripId }, { name: "Bo", familyId: chen });
   expect((await phone.call(trip.GET, { tripId })).data.me).toMatchObject({ name: "Bo", familyId: chen, isAdmin: false });
-});
-
-test("a personal link opens every trip elsewhere, and asks before replacing someone", async () => {
-  const { admin, tripId } = await tripWithTwoFamilies();
-  const second = (await admin.call(trips.POST, {}, { ...NEW_TRIP, name: "Snow" })).data.tripId;
-  const key = (await admin.call(me.GET)).data.personalKey;
-
-  const fresh = new Phone();
-  expect((await fresh.call(personalLink.POST, {}, { key })).data).toEqual({ opened: true });
-  expect((await fresh.call(me.GET)).data.trips.map((t: { id: string }) => t.id).sort()).toEqual([tripId, second].sort());
-
-  const taken = (await tripWithTwoFamilies()).admin;
-  const before = taken.cookie;
-  expect((await taken.call(personalLink.POST, {}, { key })).data).toMatchObject({ opened: false, name: "Ana" });
-  expect(taken.cookie).toBe(before);
-  await taken.call(personalLink.POST, {}, { key, replace: true });
-  expect(taken.cookie).toBe(admin.cookie);
-  expect((await new Phone().call(personalLink.POST, {}, { key: "x".repeat(32) })).status).toBe(404);
 });
 
 test.each([
@@ -114,7 +94,7 @@ test.each([
   ["no adults", { adults: 0 }],
   ["part of a child", { children: 1.5 }],
 ])("refuses a trip with %s", async (_, change) => {
-  const res = await new Phone().call(trips.POST, {}, { ...NEW_TRIP, ...change });
+  const res = await (await newMember()).call(trips.POST, {}, { ...NEW_TRIP, ...change });
   expect(res.status).toBe(400);
   expect(res.data.error).toBeTruthy();
 });

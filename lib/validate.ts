@@ -7,6 +7,8 @@ import type { Leg } from "./types";
 export type Body = Record<string, unknown>;
 
 export async function readBody(req: NextRequest): Promise<Body> {
+  // Another website must not be able to act through a visitor's browser, such as by logging them in as someone else.
+  if (req.headers.get("sec-fetch-site") === "cross-site") throw new AppError(403, "Open Hollyassist to do this.");
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new AppError(400, "Nothing was sent.");
   return body as Body;

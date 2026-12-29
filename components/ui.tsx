@@ -194,6 +194,8 @@ export function Form(props: {
   saving: boolean;
   error: string;
   disabled?: boolean;
+  /** Shown on the button meanwhile. */
+  busy?: string;
   onSave: () => void;
   onCancel?: () => void;
   children: ReactNode;
@@ -207,7 +209,7 @@ export function Form(props: {
     >
       {props.children}
       {props.error && <p className="error" role="alert">{props.error}</p>}
-      <button className="main" disabled={props.saving || props.disabled}>{props.saving ? "Saving…" : props.button}</button>
+      <button className="main" disabled={props.saving || props.disabled}>{props.saving ? (props.busy ?? "Saving…") : props.button}</button>
       {props.onCancel && <button type="button" className="plain" onClick={props.onCancel}>Cancel</button>}
     </form>
   );

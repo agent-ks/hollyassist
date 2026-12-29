@@ -15,7 +15,7 @@ The original list left these open. The brief uses the choice shown, so change th
 | Who settles up | Families, not individual members | R4, R5 |
 | Can families settle after the trip is complete? | No, so settle first, or the admin reopens the trip | T4 |
 | Is a shared item ticked once, or once per family? | Once for everyone | C5 |
-| Sign-in | None. Anyone holding the invite link could join as any family, so share it only with people you trust | J1, J3 |
+| Sign-in | Required, with a confirmed email address and a password. Anyone holding the invite link could join as any family, so share it only with people you trust | J1, J3, J6 to J8 |
 
 ## Product brief
 
@@ -42,7 +42,9 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | --- | --- | --- |
 | Create a trip | Trip name, dates, their name, their family name | Currency AUD, 2 adults, 0 children |
 | Add a family | Family name | 2 adults, 0 children |
-| Join a trip | Their name, then tap their family | Nothing |
+| Join a trip | Tap their family | Their name, from their account |
+| Create an account | Their email address; then the emailed code, their name and a password | Name, if they joined a trip before accounts existed |
+| Log in | Email address, password | Nothing |
 | Add a checklist item | Item name | Shared with all families, not marked for return |
 | Add a return item | Item name | Shared with all families, return only |
 | Add an expense | Amount, what it was for | Paid by them, today, split equally between all families |
@@ -57,11 +59,14 @@ Hollyassist is a small web app for families going on holiday together. They shar
 
 ### Joining and seeing trips (all members)
 
-- **J1. Accept an invite.** Opening the link shows the trip name, dates and families. The person enters their name and selects their family from the list set up by the trip admin. They cannot add or rename a family.
+- **J1. Accept an invite.** Opening the link shows the trip name and dates. After logging in or creating an account, the person checks their name and selects their family from the list set up by the trip admin. They cannot add or rename a family.
 - **J2. Several people per family.** Any number of members can join under one family. All of them share the same family checklist and balance.
-- **J3. No password.** The device remembers the member. Opening the invite again on that device goes straight to the trip.
-- **J4. Personal link.** Each member has a private link that opens all their trips on another phone or after clearing the browser.
+- **J3. Login required.** Every screen and every change needs an account, checked by the server. Opening an invite that was already accepted goes straight to the trip.
+- **J4. Older personal links.** These were the way back to trips before accounts existed. They now only bring trips that are not in an account yet into one, and stop working after that.
 - **J5. My trips.** The home screen lists every trip the member belongs to, split into current, upcoming and completed. Data stays available after a trip ends.
+- **J6. Create an account.** From the main screen or an invite link, with an email address. The app emails a 6-digit code, and the account is created only once the code is entered and a password is set. Trips joined on that device before accounts existed become part of it.
+- **J7. Stay logged in.** Logging in on any phone or browser shows every trip the person has joined, without the invite link. The device stays logged in until they log out, change their password, or do not visit for 400 days. It keeps a private key and never the password.
+- **J8. Forgotten password.** A “Forgot password?” link on the log-in screen emails a code, which sets a new password and logs out every other device.
 
 ### Checklists (all members)
 
@@ -139,7 +144,7 @@ The trip costs 1,200.00, or 133.33 per person. The transfers are C pays A 300.00
 - **Updates:** refresh when the app regains focus and every 15 seconds while open, so families see each other’s changes.
 - **Poor signal:** if saving fails, say so and keep what the person typed.
 - **Ready for a mobile app:** keep the split, balance and transfer calculations in a separate module with no screen code, so React Native can reuse it.
-- **Not in this phase:** passwords, payments inside the app, several currencies in one trip, notifications and full offline use.
+- **Not in this phase:** mobile numbers and text messages, signing in with Google or Facebook, payments inside the app, several currencies in one trip, notifications and full offline use.
 
 ## Suggested additions
 
@@ -157,7 +162,8 @@ These are not part of the requirements above. The first four are small and usefu
 | A8 | Receipt photos | Helps when an amount is questioned | Later |
 | A9 | Uneven splits by exact amount or percentage | Covers unusual expenses | Later |
 | A10 | Several currencies, notifications, offline use | Useful abroad, but slow to build well | Later |
-| A11 | Proper sign-in and privacy controls | Needed before any commercial launch | Before going commercial |
+| A11 | Account deletion and privacy controls | Needed before any commercial launch, and by the app stores | Before going commercial |
+| A12 | Sign in with Google or Facebook | One tap, with no password to remember | Later |
 
 ## Build order
 

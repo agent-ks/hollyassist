@@ -6,7 +6,7 @@ import * as tick from "@/app/api/trips/[tripId]/checklist/[itemId]/tick/route";
 import * as family from "@/app/api/trips/[tripId]/families/[familyId]/route";
 import * as details from "@/app/api/trips/[tripId]/me/route";
 import type { ChecklistItem } from "@/lib/types";
-import { Phone, tripWithTwoFamilies, tripWithTwoPhones } from "./helpers";
+import { newMember, type Phone, tripWithTwoFamilies, tripWithTwoPhones } from "./helpers";
 
 async function add(phone: Phone, tripId: string, body: object) {
   const id = randomUUID();
@@ -49,7 +49,7 @@ test("people outside the trip can't use its checklist", async () => {
   const { admin, tripId } = await tripWithTwoPhones();
   const itemId = await add(admin, tripId, { name: "Tent" });
   const other = await tripWithTwoFamilies();
-  for (const p of [new Phone(), other.admin]) {
+  for (const p of [await newMember(), other.admin]) {
     expect((await p.call(checklist.GET, { tripId })).status).toBe(404);
     expect((await p.call(checklist.POST, { tripId }, { id: randomUUID(), name: "X", leg: "going" })).status).toBe(404);
     expect((await p.call(tick.PUT, { tripId, itemId }, { leg: "going", done: true })).status).toBe(404);

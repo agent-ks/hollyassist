@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FamilyPicker, Form, Page, Stale, TextField, Waiting } from "@/components/ui";
@@ -21,10 +22,19 @@ export default function Join() {
   }, [joined, router]);
   if (!invite || joined) return <Waiting error={loadError} retry={refresh} />;
 
-  if (invite.completed) {
+  if (!invite.loggedIn || invite.completed) {
+    const next = `?next=/join/${code}`;
     return (
       <Page title={invite.name}>
-        <p>This trip is complete, so nobody new can join. Ask the trip admin to reopen it.</p>
+        <p>{dateRange(invite.startDate, invite.endDate)}</p>
+        {invite.completed && <p>This trip is complete, so nobody new can join. Ask the trip admin to reopen it.</p>}
+        {!invite.loggedIn && (
+          <>
+            <p>{invite.completed ? "Joined before? Log in to see it." : "You’re invited. Create an account to join, or log in if you have one."}</p>
+            {!invite.completed && <Link className="button main" href={`/signup${next}`}>Create an account</Link>}
+            <Link className="button wide" href={`/login${next}`}>Log in</Link>
+          </>
+        )}
       </Page>
     );
   }

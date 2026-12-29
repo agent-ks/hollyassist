@@ -8,7 +8,7 @@ import * as family from "@/app/api/trips/[tripId]/families/[familyId]/route";
 import * as details from "@/app/api/trips/[tripId]/me/route";
 import * as settlements from "@/app/api/trips/[tripId]/settlements/route";
 import * as settlement from "@/app/api/trips/[tripId]/settlements/[settlementId]/route";
-import { body, Phone, read, tripWithTwoFamilies, tripWithTwoPhones, workedExample } from "./helpers";
+import { body, newMember, read, tripWithTwoFamilies, tripWithTwoPhones, workedExample } from "./helpers";
 
 test("the worked example gives the same transfers to every phone, and settling can be undone", async () => {
   const { admin, bo, tripId, A, B, C } = await workedExample();
@@ -46,7 +46,7 @@ test("two people marking the same payment at once pay it only once", async () =>
 
 test("an expense can be changed only by whoever added it, or the admin", async () => {
   const { admin, bo, tripId, chen, lopez, code } = await tripWithTwoPhones();
-  const cy = new Phone();
+  const cy = await newMember();
   await cy.call(invites.POST, { code }, { name: "Cy", familyId: chen });
   const memberId = (await read(bo, tripId)).me.id;
   const lunch = body(chen, { payer: { memberId } });
@@ -71,7 +71,7 @@ test("people outside the trip can't see or change its money", async () => {
   const { tripId, admin, A, B } = await workedExample();
   const target = (await read(admin, tripId)).expenses[0].id;
   const other = await tripWithTwoFamilies();
-  for (const p of [new Phone(), other.admin]) {
+  for (const p of [await newMember(), other.admin]) {
     expect((await p.call(expenses.GET, { tripId })).status).toBe(404);
     expect((await p.call(expenses.POST, { tripId }, body(A))).status).toBe(404);
     expect((await p.call(expense.DELETE, { tripId, expenseId: target })).status).toBe(404);

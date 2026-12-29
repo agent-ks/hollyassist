@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { Page, ShareLink, Stale, Waiting } from "@/components/ui";
+import { AccountSection, Welcome } from "@/components/account";
+import { Page, Stale, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
 import { dateRange, today, tripPhase, tripStatus, type TripPhase } from "@/lib/dates";
 import type { Me } from "@/lib/types";
@@ -15,13 +16,17 @@ export default function Home() {
   const { data: me, error, refresh } = useLive<Me>("/api/me");
   if (!me) return <Waiting error={error} retry={refresh} />;
 
+  if (!me.email) return <Welcome me={me} />;
+
+  const account = <AccountSection me={me} refresh={refresh} />;
   if (me.trips.length === 0) {
     return (
-      <Page title="Hollyassist">
+      <Page title="My trips">
         <Stale error={error} />
-        <p>Plan a holiday with other families.</p>
+        <p>You have no trips yet.</p>
         <Link className="button main" href="/new">Create a trip</Link>
         <p className="quiet">Been invited? Open the invite link you were sent.</p>
+        {account}
       </Page>
     );
   }
@@ -55,12 +60,7 @@ export default function Home() {
       })}
       <Link className="button main" href="/new">Create a trip</Link>
 
-      <h2>Your personal link</h2>
-      <p className="quiet">
-        Opens all your trips on another phone, or here if your browser is cleared. Save it somewhere safe and keep it
-        private: anyone who has it can use the app as you.
-      </p>
-      <ShareLink label="Your personal link" path={`/me/${me.personalKey}`} message="My private Hollyassist link" />
+      {account}
     </Page>
   );
 }

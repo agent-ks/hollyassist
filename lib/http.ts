@@ -25,6 +25,9 @@ export function route<A extends unknown[]>(work: (...args: A) => Promise<NextRes
       if (code === "23505" && constraint === "families_name_per_trip") {
         return json({ error: "There is already a family with that name." }, 409);
       }
+      if (code === "23505" && constraint === "logins_email_key") {
+        return json({ error: "That email address already has an account. Log in, or choose “Forgot password?” there." }, 409);
+      }
       console.error(error);
       return json({ error: "Something went wrong. Please try again." }, 500);
     }
