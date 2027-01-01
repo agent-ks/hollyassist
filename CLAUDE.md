@@ -95,6 +95,9 @@ language and give click-by-click steps for anything they must do themselves.
   the same on the screen. Without `own`, `loadSummary` reads no personal expenses; with it, only the member's own family's.
   It never reads the wifi, safes, notes or checklist. The owner chose not to email it. A new route that makes the
   PDF must be added to `outputFileTracingIncludes` in `next.config.ts`, or the fonts in `assets/fonts` are missing online.
+- Templates: `lib/templates.ts` saves and uses them. One row holds the whole copy, with IDs of its own, so nothing in it points
+  at a trip. Every query is limited to `person_id`. When a trip gets a new setting or kind of item, decide whether a template
+  should copy it. Saving one doesn't use `changeTrip`, because it only reads the trip and must work on a completed one.
 - `components/family-cost.tsx`: "My family's trip cost", kept off the summary card because that is shared as a screenshot.
 - `lib/trips.ts`: every change to a trip runs inside `changeTrip`, which refuses changes to a completed trip and lets
   one change happen at a time. A test checks that every route that changes a trip uses it.
@@ -137,6 +140,7 @@ language and give click-by-click steps for anything they must do themselves.
 | `personal_expenses` | What a family spent only on itself |
 | `receipts` | Which photos belong to which expense. The photos are in Vercel Blob. Rows are kept after a photo is deleted, to count uploads |
 | `stays`, `stay_lookups`, `provider_calls` | Stays with their details, the saved weather and places, and a record of calls |
+| `templates` | Each person's private copies of a trip's families and checklists |
 | `super_admin_attempts` | Tries at the `/super` passcode |
 
 ## Commands

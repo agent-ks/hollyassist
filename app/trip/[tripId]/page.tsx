@@ -6,6 +6,7 @@ import { Families } from "@/components/families";
 import { NearbyPlaces, nearbySummary } from "@/components/nearby";
 import { Sheet } from "@/components/sheet";
 import { UpdateButton, YourStay } from "@/components/stays";
+import { SaveTemplate } from "@/components/templates";
 import { DetailsForm, TripForm } from "@/components/trip-forms";
 import { TripNotes } from "@/components/trip-notes";
 import { Completed, Page, ShareLink, Stale, TripTabs, Waiting } from "@/components/ui";
@@ -59,7 +60,10 @@ export default function TripPage() {
       canEdit && !!trip.inviteCode && { id: "invite", label: "Invite people", value: "Send the link to everyone" },
       canEdit && { id: "me", label: "Your details", value: `${trip.me.name}, ${trip.families.find((f) => f.id === trip.me.familyId)?.name}` },
     ],
-    [trip.me.isAdmin && { id: "finish", label: trip.completed ? "Reopen the trip" : "Finish the trip" }],
+    [
+      trip.me.isAdmin && { id: "template", label: "Save as template", value: "Use its families and checklists again" },
+      trip.me.isAdmin && { id: "finish", label: trip.completed ? "Reopen the trip" : "Finish the trip" },
+    ],
   ];
 
   const panels: Record<string, Panel> = {
@@ -81,6 +85,7 @@ export default function TripPage() {
     },
     me: { title: "Your details", content: <DetailsForm trip={trip} onDone={done} onCancel={close} /> },
     trip: { title: "Edit trip", content: <TripForm trip={trip} onDone={done} onCancel={close} /> },
+    template: { title: "Save as template", content: <SaveTemplate trip={trip} onClose={close} /> },
     finish: { title: trip.completed ? "Reopen the trip" : "Finish the trip", content: <CompleteTrip trip={trip} onDone={done} /> },
   };
 

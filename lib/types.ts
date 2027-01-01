@@ -215,3 +215,16 @@ export type SuperTrip = {
   cost: number;
   unsettled: number;
 };
+
+/** A reusable copy of a trip's families and checklists. Only sent to the person who saved it. */
+export type Template = {
+  id: string;
+  name: string;
+  currency: string;
+  /** The family of the person who saved it. */
+  own: { name: string; adults: number; children: number };
+  others: { id: string; name: string }[];
+  /** How many items are on each checklist. */
+  sharedItems: number;
+  ownItems: number;
+};
