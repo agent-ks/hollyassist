@@ -204,14 +204,13 @@ input[type="checkbox"] { flex: none; width: 26px; height: 26px; min-height: 0; m
 .bars p { flex-wrap: nowrap; align-items: flex-end; margin: 0 0 4px; }
 .bar { border-left: 1px solid var(--line); }
 .bar i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--green); }
-.year-trips { width: 100%; margin-top: 8px; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
-.year-trips td, .year-trips thead th { padding: 0 0 12px; text-align: right; font-size: 0.94rem; }
-.year-trips td:first-child, .year-trips thead th:first-child { text-align: left; }
-.year-trips thead th { padding-bottom: 6px; color: var(--quiet); font-weight: 600; }
+.year-trips { width: 100%; margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .year-trips tbody { border-top: 1px solid var(--line); cursor: pointer; }
-.year-trips tbody th { padding: 4px 0 6px; text-align: left; }
-.year-trips tbody a { display: flex; align-items: center; min-height: 44px; }
-.year-trips small { display: block; color: var(--quiet); font-weight: 400; }
+.year-trips th { padding: 3px 0; text-align: left; font-weight: 400; }
+.year-trips td { padding: 3px 0; text-align: right; white-space: nowrap; }
+.year-trips .own-total > * { padding-bottom: 14px; font-weight: 700; }
+.year-trips a { display: flex; align-items: center; min-height: 44px; font-weight: 700; }
+.year-trips small { display: block; color: var(--quiet); }
 
 /* A template to start from. */
 .pick { display: block; flex: 1; min-width: 0; color: var(--green); }

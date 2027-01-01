@@ -9,7 +9,7 @@ import * as families from "@/app/api/trips/[tripId]/families/route";
 import * as settlements from "@/app/api/trips/[tripId]/settlements/route";
 import * as trip from "@/app/api/trips/[tripId]/route";
 import * as year from "@/app/api/year/route";
-import { familyCost } from "@/lib/money";
+import { familyCost, partOf } from "@/lib/money";
 import type { YearTrip } from "@/lib/types";
 import { yearReport, yearsWith } from "@/lib/year";
 import { body, newMember, NEW_TRIP, Phone, read, tripWithTwoPhones, workedExample } from "./helpers";
@@ -44,8 +44,11 @@ test("the year's totals match each trip's report, for the person's own family, w
   for (const [id, familyId] of [[tripId, B], [second.tripId, second.familyId]]) {
     const money = await read(bo, id);
     expect(before.find((t) => t.id === id)).toMatchObject(familyCost(familyId, money.expenses, money.personal));
+    expect(before.find((t) => t.id === id)!.tripTotal).toBe(money.expenses.reduce((sum, e) => sum + e.amount, 0));
+    expect(before.find((t) => t.id === id)!.tripTotal).toBe(money.positions.reduce((sum, p) => sum + p.cost, 0));
     expect(before.find((t) => t.id === id)!.shared).toBe(money.positions.find((p) => p.familyId === familyId)!.cost);
   }
+  expect([partOf(400_00, 1200_00), partOf(0, 5), partOf(0, 0)]).toEqual(["33%", "0%", ""]);
   expect(yearReport(before, 2027).totals).toMatchObject([{ currency: "AUD", shared: 499_99, personal: 42_00, total: 541_99 }]);
   // Ana sees her own family's figures, and not the trip she isn't on.
   const { positions } = await read(admin, tripId);

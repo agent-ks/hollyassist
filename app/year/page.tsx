@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Page, Role, Stale, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
 import { dateRange, today, tripStatus } from "@/lib/dates";
-import { formatAmount } from "@/lib/money";
+import { formatAmount, partOf } from "@/lib/money";
 import type { YearTrip } from "@/lib/types";
 import { yearReport, yearsWith, type YearTotal } from "@/lib/year";
 
@@ -66,7 +66,7 @@ function Chart({ currency, trips }: YearTotal) {
   );
 }
 
-/** The figures behind the chart. Each trip has its name on one line and its amounts below, so they fit on a phone. */
+/** The figures behind the chart. Each amount has a line of its own, so that they fit on a phone. */
 function Trips({ trips, mixed }: { trips: YearTrip[]; mixed: boolean }) {
   const router = useRouter();
   return (
@@ -74,21 +74,22 @@ function Trips({ trips, mixed }: { trips: YearTrip[]; mixed: boolean }) {
       <h2>Trips</h2>
       <p className="quiet">Tap a trip to open its report.</p>
       <table className="year-trips">
-        <thead>
-          <tr><th scope="col">Our share</th><th scope="col">Personal</th><th scope="col">Our total</th></tr>
-        </thead>
         {trips.map((t) => {
           const report = `/trip/${t.id}/reports`;
+          const percent = partOf(t.shared, t.tripTotal);
           return (
             <tbody key={t.id} onClick={() => router.push(report)}>
               <tr>
-                <th colSpan={3} scope="rowgroup">
+                <th colSpan={2} scope="rowgroup">
                   <Link href={report} onClick={(e) => e.stopPropagation()}>{t.name}</Link>
                   <small>{dateRange(t.startDate, t.endDate)}</small>
                   <small>{t.familyName} · {tripStatus(t, today())}{mixed && ` · ${t.currency}`} <Role organiser={t.organiser} /></small>
                 </th>
               </tr>
-              <tr><td>{formatAmount(t.shared)}</td><td>{formatAmount(t.personal)}</td><td><b>{formatAmount(t.total)}</b></td></tr>
+              <tr><th scope="row">Trip total</th><td>{formatAmount(t.tripTotal)}</td></tr>
+              <tr><th scope="row">Our share{percent && ` (${percent})`}</th><td>{formatAmount(t.shared)}</td></tr>
+              <tr><th scope="row">Our personal</th><td>{formatAmount(t.personal)}</td></tr>
+              <tr className="own-total"><th scope="row">Our total</th><td>{formatAmount(t.total)}</td></tr>
             </tbody>
           );
         })}

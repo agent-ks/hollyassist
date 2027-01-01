@@ -54,6 +54,7 @@ The original list left these open. The app uses the choice shown. To change one,
 | Emailing the trip summary | Not done. The owner prefers to send the PDF through any app on the phone | P3-R4 |
 | Which copy of the trip summary is shown first | The one for everyone, so a family’s private costs are not sent to a group by accident | P3-R4 |
 | Words for the trip admin | “Organiser” on every screen and message, to match the labels on My trips. `/super` still says “Admin” | P3-R6 |
+| “Contribution” to a trip, on “My year” | Our share of the trip’s total, not what we paid up front, so that settling up changes nothing. The trip’s report shows who paid what | P3-R6 |
 | Chart on “My year” | One bar for each trip’s total, and one chart for each currency. Left out when a currency has one trip, because there is nothing to compare | P3-R6 |
 | Checklist items that came from a suggestion | Not copied to a template, because they were for that trip’s weather and places. The new trip makes its own suggestions | P3-R5 |
 | “Who is bringing it” in a template | Copied, and left empty if that family is unticked | P3-R5 |
@@ -478,8 +479,9 @@ First asked for as a PDF and by email. The owner then chose no emailing: the sum
 - One screen, opened from the trips home screen, with a year picker. A year is January to December.
 - Include every trip the signed-in person joined or organised, using the figures of their own family on each trip.
 - At the top: the number of trips, total shared cost, total personal cost and the combined total.
-- Below, each trip in date order: name, dates, family name, status, our share of shared expenses, our personal expenses and our total. Tapping a trip opens its report.
+- Below, each trip in date order: name, dates, family name, status, the trip’s total for all families, our share of it with its percentage, our personal expenses and our total. Tapping a trip opens its report.
 - Count a trip in the year it starts, so a trip over New Year is counted once. Say so in a small note.
+- The trip’s total is its shared expenses, the same as in its report. It never includes or hints at another family’s personal expenses.
 - Use our share as the cost, not what we paid up front. Settlements never count as a cost.
 - If trips use different currencies, show a separate total for each and never add them together.
 - Show a simple chart of cost per trip, when there are at least two to compare, with a matching table. This is the one chart the owner asked for: R7 still applies to the trip report.
