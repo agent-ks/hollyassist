@@ -99,7 +99,7 @@ export async function requireMember(req: NextRequest, tripId: string): Promise<M
 
 export async function requireAdmin(req: NextRequest, tripId: string): Promise<Member> {
   const member = await requireMember(req, tripId);
-  if (!member.isAdmin) throw new AppError(403, "Only the trip admin can do that.");
+  if (!member.isAdmin) throw new AppError(403, "Only the organiser can do that.");
   return member;
 }
 

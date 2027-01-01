@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import { transaction } from "@/lib/db";
-import { json, route } from "@/lib/http";
+import { AppError, json, route } from "@/lib/http";
 import { lookUpLater } from "@/lib/lookups";
+import { canCreateTrip } from "@/lib/plan";
 import { saveStays, stayFields } from "@/lib/save-stays";
 import { newSecret, requireAccount } from "@/lib/session";
 import { templateChoice, applyTemplate } from "@/lib/templates";
@@ -11,6 +12,7 @@ export const maxDuration = 60;
 
 export const POST = route(async (req: NextRequest) => {
   const person = await requireAccount(req);
+  if (!(await canCreateTrip(person))) throw new AppError(403, "Your account can’t create a trip at the moment.");
   const body = await readBody(req);
   const trip = tripFields(body);
   const memberName = text(body.memberName, "your name");

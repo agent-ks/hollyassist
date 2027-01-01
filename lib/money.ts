@@ -118,6 +118,9 @@ export function familyCost(familyId: string, expenses: { shares: Shares }[], per
   return { shared, personal: own, total: shared + own };
 }
 
+/** A part of a total as a whole percentage, for reading only. Empty when there is no total. */
+export const partOf = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}%` : "");
+
 /** Everything still owed on a trip. */
 export const unsettledAmount = (all: Position[]) => all.reduce((sum, p) => sum + Math.max(p.balance, 0), 0);
 

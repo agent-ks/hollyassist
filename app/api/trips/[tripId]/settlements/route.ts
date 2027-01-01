@@ -17,7 +17,7 @@ export const POST = route(
     const paid = body.paid === undefined ? owed : amount(body.paid);
     const on = date(body.date, "payment");
     if (!me.isAdmin && me.familyId !== from && me.familyId !== to) {
-      throw new AppError(403, "Only the two families in a payment, or the trip admin, can mark it.");
+      throw new AppError(403, "Only the two families in a payment, or the organiser, can mark it.");
     }
     await changeTrip(tripId, async (tx) => {
       // Both families may tap at once, or an expense may have just changed. Only a transfer still owed can be paid.

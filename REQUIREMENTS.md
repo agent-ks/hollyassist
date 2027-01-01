@@ -8,7 +8,7 @@ This is the brief for Hollyassist, kept up to date with the app. Last updated Ja
 
 **Phase 2, built and merged:** stays, saved lookups, weather (P2-R1), places nearby (P2-R2), checklist suggestions (P2-R3) and stay details (P2-R4).
 
-**Phase 3, under way:** six requirements, built one at a time. The custom expense split (P3-R1), personal expenses (P3-R2), receipt photos (P3-R3), the trip summary (P3-R4) and trip templates (P3-R5) are built. P3-R6 is written down below and not built yet.
+**Phase 3, built:** six requirements, built one at a time. The custom expense split (P3-R1), personal expenses (P3-R2), receipt photos (P3-R3), the trip summary (P3-R4), trip templates (P3-R5), and “My year” with roles on each trip (P3-R6) are all built.
 
 **Not asked for yet:** A5 onwards under Suggested additions, except A6, A8 and A9, which became P3-R5, P3-R3 and P3-R1.
 
@@ -53,6 +53,9 @@ The original list left these open. The app uses the choice shown. To change one,
 | The free photo storage is nearly full | New photos are refused with a message, because going over would lock the storage, and every saved photo, for 30 days | P3-R3 |
 | Emailing the trip summary | Not done. The owner prefers to send the PDF through any app on the phone | P3-R4 |
 | Which copy of the trip summary is shown first | The one for everyone, so a family’s private costs are not sent to a group by accident | P3-R4 |
+| Words for the trip admin | “Organiser” on every screen and message, to match the labels on My trips. `/super` still says “Admin” | P3-R6 |
+| “Contribution” to a trip, on “My year” | Our share of the trip’s total, not what we paid up front, so that settling up changes nothing. The trip’s report shows who paid what | P3-R6 |
+| Chart on “My year” | One bar for each trip’s total, and one chart for each currency. Left out when a currency has one trip, because there is nothing to compare | P3-R6 |
 | Checklist items that came from a suggestion | Not copied to a template, because they were for that trip’s weather and places. The new trip makes its own suggestions | P3-R5 |
 | “Who is bringing it” in a template | Copied, and left empty if that family is unticked | P3-R5 |
 | How money is written in “$35.00 left” | With the sign of the trip’s currency, such as $ or €. Everywhere else keeps the code, such as AUD | P3-R1 |
@@ -67,7 +70,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **Trip:** one holiday, with a name, start date, end date and one currency.
 - **Family:** a group on a trip, with a number of adults and a number of children.
 - **Member:** one named person using the app within a family. A family can have several members, each on their own phone.
-- **Trip admin:** the member who created the trip. They also belong to one of its families.
+- **Organiser** (called the trip admin in this document and in the code): the member who created the trip. It is a role on one trip, never on the account. They also belong to one of its families.
 - **Super admin:** the app owner, who can see every trip.
 
 ## Where everything is
@@ -76,6 +79,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | --- | --- |
 | My trips (the main screen) | Current, upcoming and completed trips, “Create a trip”, “Add to Home Screen”, and the account: change password and log out |
 | Create an account, Log in, Forgot password | Email address, emailed code and password |
+| My year | Opened from My trips: a year picker, the totals, a chart and a table of the year’s trips |
 | Create a trip | “Start from a template” (once there is one, and where templates are renamed or deleted), then the trip’s name, dates, stay and family |
 | Invite link | The trip’s name and dates, then “Your name”, the family to tap and “Join trip” |
 | Trip tab | Dates and currency, with “Edit trip” for the admin. Then rows that open a panel: Weather, Your stay, Nearby, Trip notes, Families, Invite people (admin), Your details, Save as template (admin), and Finish the trip or Reopen the trip (admin) |
@@ -89,6 +93,8 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Action | Who |
 | --- | --- |
 | Create a trip | Anyone with an account |
+| Create a trip | Anyone with an account, including somebody who first joined through an invite |
+| See “My year” | The signed-in person only, with their own family’s figures |
 | Save a trip as a template, also when it is complete | The trip admin |
 | See, use, rename or delete a template | Only the person who saved it |
 | Edit the trip, add, edit or remove families, see the invite link, complete or reopen the trip, update weather and places | The trip admin |
@@ -151,7 +157,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **J2. Several people per family.** Any number of members can join under one family. All of them share the same family checklist and balance.
 - **J3. Login required.** Every screen and every change needs an account, checked by the server. Opening an invite that was already accepted goes straight to the trip.
 - **J4. Older personal links.** These were the way back to trips before accounts existed. They now only bring trips that are not in an account yet into one, and stop working after that.
-- **J5. My trips.** The home screen lists every trip the member belongs to, split into current, upcoming and completed. A trip whose end date has passed is listed under completed as “Ended, still open”, and can still be changed until the admin marks it complete. Data stays available after a trip ends.
+- **J5. My trips.** The home screen lists every trip the member belongs to, labelled “Organiser” or “Member”, split into current, upcoming and completed. A trip whose end date has passed is listed under completed as “Ended, still open”, and can still be changed until the admin marks it complete. Data stays available after a trip ends.
 - **J6. Create an account.** From the main screen or an invite link, with an email address. The app emails a 6-digit code, and the account is created only once the code is entered and a password is set. Trips joined on that device before accounts existed become part of it.
 - **J7. Stay logged in.** Logging in on any phone or browser shows every trip the person has joined, without the invite link. The device stays logged in until they log out, change their password, or do not visit for 400 days. It keeps a private key and never the password.
 - **J8. Forgotten password.** A “Forgot password?” link on the log-in screen emails a code, which sets a new password and logs out every other device. A code works for 15 minutes. “Change password” on the main screen works the same way.
@@ -394,7 +400,7 @@ Given by the owner on Jan 1, 2027. They are built in this order, **one pull requ
 | P3-R3 | Receipt photos | Built |
 | P3-R4 | Trip summary on the screen and as a PDF | Built |
 | P3-R5 | Trip templates | Built |
-| P3-R6 | “My year” report, and roles on each trip | Not built |
+| P3-R6 | “My year” report, and roles on each trip | Built |
 
 ### P3-R1. Custom expense split
 
@@ -466,26 +472,27 @@ First asked for as a PDF and by email. The owner then chose no emailing: the sum
 - Templates are private to the person who made them. They can rename or delete them with “Edit”, in the list under “Start from a template”.
 - **Test:** a trip made from a template has the right items with no ticks or expenses, and contains nothing from another family’s private list.
 
-### P3-R6. “My year” report, and roles on each trip (not built)
+### P3-R6. “My year” report, and roles on each trip
 
 **Part A: “My year”.**
 
 - One screen, opened from the trips home screen, with a year picker. A year is January to December.
 - Include every trip the signed-in person joined or organised, using the figures of their own family on each trip.
 - At the top: the number of trips, total shared cost, total personal cost and the combined total.
-- Below, each trip in date order: name, dates, family name, status, our share of shared expenses, our personal expenses and our total. Tapping a trip opens its report.
+- Below, each trip in date order: name, dates, family name, status, the trip’s total for all families, our share of it with its percentage, our personal expenses and our total. Tapping a trip opens its report.
 - Count a trip in the year it starts, so a trip over New Year is counted once. Say so in a small note.
+- The trip’s total is its shared expenses, the same as in its report. It never includes or hints at another family’s personal expenses.
 - Use our share as the cost, not what we paid up front. Settlements never count as a cost.
 - If trips use different currencies, show a separate total for each and never add them together.
-- Show a simple chart of cost per trip with a matching table. This is the one chart the owner asked for: R7 still applies to the trip report.
+- Show a simple chart of cost per trip, when there are at least two to compare, with a matching table. This is the one chart the owner asked for: R7 still applies to the trip report.
 
 **Part B: one account, organiser or member.**
 
 - A person has one account, based on their sign-in email. Organiser or member is a role on each trip, never on the account.
 - Someone who first joined through an invite can create a new trip with the same email and becomes the organiser of that trip only. They stay a normal member on trips they were invited to.
 - On the home screen, label each trip “Organiser” or “Member”.
-- Check whether the current code already works this way, and change only what does not. Keep all existing trips and memberships.
-- Put the decision “can this person create a trip?” in one server function. For now it always says yes. Later it will check for a subscription. Do not build payments, prices or subscription screens now.
+- The app already kept the role on each trip, so only the labels and the words changed. No existing trip or membership was touched.
+- One server function, `canCreateTrip` in `lib/plan.ts`, decides “can this person create a trip?”. For now it always says yes. Later it will check for a subscription. No payments, prices or subscription screens are built.
 - Joining a trip, adding expenses and viewing reports must never depend on a subscription.
 - **Test:** a person who is a member on one trip and organiser on another has the right permissions on each; the yearly totals match each trip’s report; a trip from 28 December to 4 January; two currencies.
 
@@ -600,7 +607,7 @@ A1 to A4, A6, A8 and A9 are built, and are now requirements above. The rest are 
 | Phase 3 | Receipt photos (P3-R3) | Done |
 | Phase 3 | Trip summary on the screen and as a PDF (P3-R4) | Done |
 | Phase 3 | Trip templates (P3-R5) | Done |
-| Phase 3 | “My year” and roles on each trip (P3-R6) | Not started |
+| Phase 3 | “My year” and roles on each trip (P3-R6) | Done |
 
 The first five prompts are kept below as a record of what was asked at the time. Later requests, including phases 2 and 3, were written straight into the requirements above. The requirements above have changed since, so follow those where they differ.
 

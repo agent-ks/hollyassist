@@ -3,6 +3,7 @@
 A small web app for families going on holiday together. It works mainly on phones, in the browser or from the home screen.
 
 - **Trips:** create one, add the families, and invite people with a link. Keep the booking reference in the trip notes.
+- **My year:** what a year's trips cost your own family, with a total for each currency.
 - **Templates:** save a trip's families and checklists, and start the next trip from them.
 - **Stays:** keep the address, check-in times, wifi and key codes in one place. Say where you are staying, and every family sees the usual weather, then the forecast, and the nearest groceries, gas and restaurants.
 - **Checklists:** shared with everyone or private to one family, for going and for returning, with a one-tap starter list, suggestions from the weather and places, and who is bringing what.

@@ -23,8 +23,11 @@ export function TripTabs({ tripId, current }: { tripId: string; current: (typeof
 }
 
 /** Shown on every tab of a trip that is read only. */
+/** A role belongs to one trip, never to the account. */
+export const Role = ({ organiser }: { organiser: boolean }) => <b className="tag">{organiser ? "Organiser" : "Member"}</b>;
+
 export function Completed() {
-  return <p className="notice" role="status">This trip is complete, so nothing can be changed. The trip admin can reopen it.</p>;
+  return <p className="notice" role="status">This trip is complete, so nothing can be changed. The organiser can reopen it.</p>;
 }
 
 export function Page({ title, back, children }: { title: string; back?: boolean; children: ReactNode }) {

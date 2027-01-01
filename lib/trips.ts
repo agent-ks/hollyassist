@@ -8,7 +8,7 @@ import { AppError } from "./http";
 export function changeTrip<T>(tripId: string, work: (tx: Db) => Promise<T>): Promise<T> {
   return transaction(async (tx) => {
     if (await lockTrip(tx, tripId)) {
-      throw new AppError(409, "This trip is complete, so it can’t be changed. The trip admin can reopen it.");
+      throw new AppError(409, "This trip is complete, so it can’t be changed. The organiser can reopen it.");
     }
     return work(tx);
   });

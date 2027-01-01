@@ -220,7 +220,7 @@ export async function findExpense(tx: Db, me: Member, id: string): Promise<Found
   );
   if (!rows[0]) return null;
   if (rows[0].addedBy !== me.id && !me.isAdmin) {
-    throw new AppError(403, "Only the person who added this expense, or the trip admin, can change it.");
+    throw new AppError(403, "Only the person who added this expense, or the organiser, can change it.");
   }
   return { personal: false, paidByFamilyId: rows[0].paidByFamilyId };
 }

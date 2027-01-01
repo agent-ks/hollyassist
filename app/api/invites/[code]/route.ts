@@ -14,7 +14,7 @@ async function findTrip(code: string) {
      from trips where invite_code = $1`,
     [code],
   );
-  if (!rows[0]) throw new AppError(404, "This invite link isn’t right. Ask the trip admin to send it again.");
+  if (!rows[0]) throw new AppError(404, "This invite link isn’t right. Ask the organiser to send it again.");
   return rows[0];
 }
 

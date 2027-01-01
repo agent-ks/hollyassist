@@ -10,7 +10,12 @@ export type TripSummary = {
   endDate: string;
   familyName: string;
   completed: boolean;
+  /** This person's role on this trip. A member otherwise. */
+  organiser: boolean;
 };
+
+/** What a trip cost the person's own family. "tripTotal" is every family's shared expenses, as in the trip's report. */
+export type YearTrip = TripSummary & { currency: string; tripTotal: number; shared: number; personal: number; total: number };
 
 export type Me = {
   /** Null when not logged in. Trips are then those joined on this device before accounts existed. */

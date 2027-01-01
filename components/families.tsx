@@ -27,7 +27,7 @@ export function Families({ trip, refresh }: { trip: Trip; refresh: () => Promise
             </div>
             <small>{headcountText(f)}</small>
             <small>
-              {f.members.length ? f.members.map((m) => m.name + (m.isAdmin ? " (admin)" : "")).join(", ") : "Nobody has joined yet"}
+              {f.members.length ? f.members.map((m) => m.name + (m.isAdmin ? " (organiser)" : "")).join(", ") : "Nobody has joined yet"}
             </small>
           </li>
         ))}
