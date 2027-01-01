@@ -8,9 +8,9 @@ This is the brief for Hollyassist, kept up to date with the app. Last updated Ja
 
 **Phase 2, built and merged:** stays, saved lookups, weather (P2-R1), places nearby (P2-R2), checklist suggestions (P2-R3) and stay details (P2-R4).
 
-**Phase 3, under way:** six requirements, built one at a time. The custom expense split (P3-R1), personal expenses (P3-R2), receipt photos (P3-R3) and the trip summary (P3-R4) are built. P3-R5 and P3-R6 are written down below and not built yet.
+**Phase 3, under way:** six requirements, built one at a time. The custom expense split (P3-R1), personal expenses (P3-R2), receipt photos (P3-R3), the trip summary (P3-R4) and trip templates (P3-R5) are built. P3-R6 is written down below and not built yet.
 
-**Not asked for yet:** A5 onwards under Suggested additions, except A8 and A9, which became P3-R3 and P3-R1.
+**Not asked for yet:** A5 onwards under Suggested additions, except A6, A8 and A9, which became P3-R5, P3-R3 and P3-R1.
 
 **To ask for a correction or a new feature:** say what you saw or want, and on which screen. Nothing already written here needs repeating. Each requirement has a label, such as C4, that can be used to point at it.
 
@@ -53,6 +53,8 @@ The original list left these open. The app uses the choice shown. To change one,
 | The free photo storage is nearly full | New photos are refused with a message, because going over would lock the storage, and every saved photo, for 30 days | P3-R3 |
 | Emailing the trip summary | Not done. The owner prefers to send the PDF through any app on the phone | P3-R4 |
 | Which copy of the trip summary is shown first | The one for everyone, so a family’s private costs are not sent to a group by accident | P3-R4 |
+| Checklist items that came from a suggestion | Not copied to a template, because they were for that trip’s weather and places. The new trip makes its own suggestions | P3-R5 |
+| “Who is bringing it” in a template | Copied, and left empty if that family is unticked | P3-R5 |
 | How money is written in “$35.00 left” | With the sign of the trip’s currency, such as $ or €. Everywhere else keeps the code, such as AUD | P3-R1 |
 | When rain is mentioned in the line | When a day’s chance of rain is 50% or more | P2-R1 |
 
@@ -74,8 +76,9 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | --- | --- |
 | My trips (the main screen) | Current, upcoming and completed trips, “Create a trip”, “Add to Home Screen”, and the account: change password and log out |
 | Create an account, Log in, Forgot password | Email address, emailed code and password |
+| Create a trip | “Start from a template” (once there is one, and where templates are renamed or deleted), then the trip’s name, dates, stay and family |
 | Invite link | The trip’s name and dates, then “Your name”, the family to tap and “Join trip” |
-| Trip tab | Dates and currency, with “Edit trip” for the admin. Then rows that open a panel: Weather, Your stay, Nearby, Trip notes, Families, Invite people (admin), Your details, and Finish the trip or Reopen the trip (admin) |
+| Trip tab | Dates and currency, with “Edit trip” for the admin. Then rows that open a panel: Weather, Your stay, Nearby, Trip notes, Families, Invite people (admin), Your details, Save as template (admin), and Finish the trip or Reopen the trip (admin) |
 | Checklist tab | “Going” and “Returning”, the check-out time (returning only), a box to add items, “Suggested for your trip”, the shared list, the family’s own list, and the starter list while it is offered |
 | Expenses tab | “Add an expense”, then every shared expense with the family’s share, then the family’s own personal expenses. A small receipt icon opens the photos |
 | Reports tab | The summary card to screenshot, “Send as a text message”, “Trip summary and PDF”, “Settle up”, “My family’s trip cost” and “Settled payments” |
@@ -86,6 +89,8 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Action | Who |
 | --- | --- |
 | Create a trip | Anyone with an account |
+| Save a trip as a template, also when it is complete | The trip admin |
+| See, use, rename or delete a template | Only the person who saved it |
 | Edit the trip, add, edit or remove families, see the invite link, complete or reopen the trip, update weather and places | The trip admin |
 | Change stays and their details, trip notes, shared checklist items and ticks, answer suggestions, add expenses | Any member |
 | See or change private checklist items | Members of that family only. Not even the trip admin |
@@ -109,6 +114,8 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | --- | --- | --- |
 | Create a trip | Trip name, dates, their name, their family name | Currency AUD, 2 adults, 0 children. “Where are you staying?” is optional |
 | Where are you staying? (optional, part of creating a trip) | A few letters of the address, then a tap on the right one | Location and time zone. Dates are asked for only when there are several stays |
+| Save as template | Template name | The trip’s name |
+| Start from a template (optional, part of creating a trip) | A tap on the template | Family name, numbers of people and currency. Every family and checklist is added unless it is unticked |
 | Add a family | Family name | 2 adults, 0 children |
 | Join a trip | Tap their family | Their name, from their account |
 | Create an account | Their email address; then the emailed code, their name and a password | Name, if they joined a trip before accounts existed |
@@ -386,7 +393,7 @@ Given by the owner on Jan 1, 2027. They are built in this order, **one pull requ
 | P3-R2 | Personal expenses | Built |
 | P3-R3 | Receipt photos | Built |
 | P3-R4 | Trip summary on the screen and as a PDF | Built |
-| P3-R5 | Trip templates | Not built |
+| P3-R5 | Trip templates | Built |
 | P3-R6 | “My year” report, and roles on each trip | Not built |
 
 ### P3-R1. Custom expense split
@@ -448,15 +455,15 @@ First asked for as a PDF and by email. The owner then chose no emailing: the sum
 - Clean and readable on a phone and when printed on A4.
 - **Test:** the PDF matches the app’s reports, no family’s copy contains another family’s personal expenses, and the copy for everyone contains nobody’s.
 
-### P3-R5. Trip templates (not built)
+### P3-R5. Trip templates
 
-- On a trip they organise, including a completed one, the organiser can tap “Save as template” and give it a name.
-- Copy: shared checklist items, return items and their settings, the organiser’s own family checklist, currency, and family names with adult and child numbers.
-- Do not copy: members, emails, other families’ private checklists, ticks, expenses, receipts, settlements, dates, stays, wifi or safe details, weather, places or weather suggestions.
-- When creating a trip, offer “Start from a template”. The organiser enters a name and dates, and can untick families or checklists they do not want.
+- On a trip they organise, including a completed one, the organiser can tap “Save as template” on the Trip tab and give it a name.
+- **Copied:** shared checklist items for going and returning, with who is bringing them, the organiser’s own family checklist, the currency, and family names with adult and child numbers.
+- **Not copied:** members, emails, other families’ private checklists, ticks, expenses, receipts, settlements, dates, trip notes, stays, wifi or safe details, weather, places, or items that came from a suggestion.
+- When creating a trip, “Start from a template” is offered once the person has one. They enter a name and dates, and can untick families or checklists they do not want. “Don’t use it” goes back to an empty form.
 - Families join the new trip with its own new invite link.
-- A template is a separate copy, so later changes to either one do not affect the other.
-- Templates are private to the person who made them. They can rename or delete them.
+- A template is a separate copy, so later changes to either one do not affect the other. Deleting a template leaves the trips made from it as they are.
+- Templates are private to the person who made them. They can rename or delete them with “Edit”, in the list under “Start from a template”.
 - **Test:** a trip made from a template has the right items with no ticks or expenses, and contains nothing from another family’s private list.
 
 ### P3-R6. “My year” report, and roles on each trip (not built)
@@ -530,6 +537,7 @@ The trip costs 1,200.00. The transfers are C pays A 300.00, then B pays A 220.00
 | Names of trips, families, people, checklist items, expenses, stays, wifi, and safes or keys | 60 characters |
 | Address, wifi password, and a safe or key note | 200 characters |
 | Trip notes | 2,000 characters |
+| Templates for each person | 30 |
 | Stays on a trip, and safes or keys for a stay | 10 and 20 |
 | Password | At least 8 characters |
 | Emailed codes | 5 in 15 minutes and 10 a day for one address, 300 a day for everyone, and 5 tries for each code |
@@ -551,7 +559,7 @@ These are not mistakes. Nobody has asked for them, and the app cannot do them ye
 
 ## Suggested additions
 
-A1 to A4, A8 and A9 are built, and are now requirements above. The rest are not built yet.
+A1 to A4, A6, A8 and A9 are built, and are now requirements above. The rest are not built yet.
 
 | ID | Addition | Why it helps | When |
 | --- | --- | --- | --- |
@@ -560,7 +568,7 @@ A1 to A4, A8 and A9 are built, and are now requirements above. The rest are not 
 | A3 | Share the settlement summary as a text message | Families can settle without opening the app | Built: R10 |
 | A4 | Trip notes: booking reference and general notes | Everyone has the key details in one place | Built: T5 |
 | A5 | Expense categories, such as food, travel and stay | Shows where the money went | Next |
-| A6 | Copy a checklist from an earlier trip | Pays off from the second trip | Next |
+| A6 | Copy a checklist from an earlier trip | Pays off from the second trip | Built: P3-R5 |
 | A7 | Export expenses to a spreadsheet file | Gives you a backup outside the app | Next |
 | A8 | Receipt photos | Helps when an amount is questioned | Built: P3-R3 |
 | A9 | Uneven splits by exact amount or percentage | Covers unusual expenses | Built: P3-R1 |
@@ -591,7 +599,8 @@ A1 to A4, A8 and A9 are built, and are now requirements above. The rest are not 
 | Phase 3 | Personal expenses (P3-R2) | Done |
 | Phase 3 | Receipt photos (P3-R3) | Done |
 | Phase 3 | Trip summary on the screen and as a PDF (P3-R4) | Done |
-| Phase 3 | P3-R5 and P3-R6, in that order | Not started |
+| Phase 3 | Trip templates (P3-R5) | Done |
+| Phase 3 | “My year” and roles on each trip (P3-R6) | Not started |
 
 The first five prompts are kept below as a record of what was asked at the time. Later requests, including phases 2 and 3, were written straight into the requirements above. The requirements above have changed since, so follow those where they differ.
 

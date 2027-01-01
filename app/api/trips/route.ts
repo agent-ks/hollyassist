@@ -4,6 +4,7 @@ import { json, route } from "@/lib/http";
 import { lookUpLater } from "@/lib/lookups";
 import { saveStays, stayFields } from "@/lib/save-stays";
 import { newSecret, requireAccount } from "@/lib/session";
+import { templateChoice, applyTemplate } from "@/lib/templates";
 import { familyFields, readBody, text, tripFields } from "@/lib/validate";
 
 export const maxDuration = 60;
@@ -15,6 +16,7 @@ export const POST = route(async (req: NextRequest) => {
   const memberName = text(body.memberName, "your name");
   const family = familyFields({ ...body, name: body.familyName });
   const stays = stayFields(body.stays);
+  const template = templateChoice(body);
 
   const { tripId, asked } = await transaction(async (tx) => {
     const t = await tx.query(
@@ -26,10 +28,11 @@ export const POST = route(async (req: NextRequest) => {
       "insert into families (trip_id, name, adults, children) values ($1, $2, $3, $4) returning id",
       [tripId, family.name, family.adults, family.children],
     );
-    await tx.query(
-      "insert into members (trip_id, person_id, family_id, name, is_admin) values ($1, $2, $3, $4, true)",
+    const m = await tx.query(
+      "insert into members (trip_id, person_id, family_id, name, is_admin) values ($1, $2, $3, $4, true) returning id",
       [tripId, person.id, f.rows[0].id, memberName],
     );
+    if (template) await applyTemplate(tx, person.id, { id: m.rows[0].id, tripId, familyId: f.rows[0].id }, template);
     return { tripId, asked: await saveStays(tx, tripId, null, trip, stays) };
   });
   if (asked) lookUpLater(tripId);
