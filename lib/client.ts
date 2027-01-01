@@ -10,17 +10,24 @@ export class RequestError extends Error {
   }
 }
 
-export async function request<T>(url: string, method = "GET", body?: unknown): Promise<T> {
+export const request = <T>(url: string, method = "GET", body?: unknown) =>
+  send<T>(url, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(20000),
+  });
+
+/** Sends a photo. Allowed longer, because it is much larger. */
+export const upload = (url: string, photo: Blob) =>
+  send(url, { method: "PUT", headers: { "Content-Type": photo.type }, body: photo, signal: AbortSignal.timeout(60000) });
+
+async function send<T>(url: string, options: RequestInit & { method: string }): Promise<T> {
+  const { method } = options;
   let res: Response;
   let data: unknown;
   try {
-    res = await fetch(url, {
-      method,
-      cache: "no-store",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(20000),
-    });
+    res = await fetch(url, { cache: "no-store", ...options });
     data = await res.json();
   } catch {
     throw new RequestError(

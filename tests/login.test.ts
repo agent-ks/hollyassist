@@ -70,7 +70,7 @@ test.concurrent("nothing about trips works without an account, not even for a de
   const { phone: old, tripId, code } = await oldTrip();
   const routes = import.meta.glob<Record<string, any>>("/app/api/{trips,invites}/**/route.ts", { eager: true });
   const id = randomUUID();
-  const params = { tripId, code, familyId: id, itemId: id, expenseId: id, settlementId: id };
+  const params = { tripId, code, familyId: id, itemId: id, expenseId: id, settlementId: id, receiptId: id };
   let tried = 0;
   for (const [file, handlers] of Object.entries(routes)) {
     for (const [method, handler] of Object.entries(handlers)) {

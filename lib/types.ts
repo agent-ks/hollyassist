@@ -199,6 +199,8 @@ export type Money = Report & {
   me: { id: string; familyId: string; isAdmin: boolean };
   /** The member's own family's. Newest first. */
   personal: PersonalExpense[];
+  /** "on" once the photo storage is set up. "byExpense" has the IDs of the photos this member may see. */
+  receipts: { on: boolean; byExpense: Record<string, string[]> };
 };
 
 export type SuperTrip = {

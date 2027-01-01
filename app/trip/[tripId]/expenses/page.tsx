@@ -2,6 +2,7 @@
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { ExpenseForm } from "@/components/expense-form";
+import { ReceiptButton } from "@/components/receipts";
 import { Completed, Page, Stale, TripTabs, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
 import { shortDate } from "@/lib/dates";
@@ -59,9 +60,12 @@ export default function ExpensesPage() {
                     <br />
                     {familyName(me.familyId)} share: {formatAmount(e.shares[me.familyId] ?? 0)}
                   </p>
-                  {!money.completed && (me.isAdmin || e.addedById === me.id) && (
-                    <button className="plain" aria-label={`Edit ${e.description}`} onClick={() => setEditing(e.id)}>Edit</button>
-                  )}
+                  <div className="card-side">
+                    <ReceiptButton url={url} expense={e} ids={money.receipts.byExpense[e.id]} />
+                    {!money.completed && (me.isAdmin || e.addedById === me.id) && (
+                      <button className="plain" aria-label={`Edit ${e.description}`} onClick={() => setEditing(e.id)}>Edit</button>
+                    )}
+                  </div>
                 </div>
               </>
             )}
@@ -85,9 +89,12 @@ export default function ExpensesPage() {
                     </div>
                     <div className="card-head">
                       <p className="quiet"><b className="tag">Personal</b> {shortDate(e.date)} · Added by {e.addedByName}</p>
-                      {!money.completed && (
-                        <button className="plain" aria-label={`Edit ${e.description}`} onClick={() => setEditing(e.id)}>Edit</button>
-                      )}
+                      <div className="card-side">
+                        <ReceiptButton url={url} expense={e} ids={money.receipts.byExpense[e.id]} />
+                        {!money.completed && (
+                          <button className="plain" aria-label={`Edit ${e.description}`} onClick={() => setEditing(e.id)}>Edit</button>
+                        )}
+                      </div>
                     </div>
                   </>
                 )}

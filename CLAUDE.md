@@ -85,6 +85,12 @@ language and give click-by-click steps for anything they must do themselves.
 - Personal expenses have their own table, `personal_expenses`, and only `loadPersonal` in `lib/expenses.ts` reads them, for
   the member's own family. Never add them to `loadMoney`, `loadReport` or a `Report`, because every family and `/super` get
   those. `findExpense` decides who may change either kind, and `putExpense` moves one between shared and personal.
+- Receipt photos: `lib/receipts.ts` keeps them in a private Vercel Blob store, named only by their ID. Every query that shows
+  one uses its `VISIBLE`, so a personal receipt is only for that family. Photos are sent after the expense is saved, and
+  outside `changeTrip`. Never give a browser the storage's address. `removed_at` hides a photo at once, and `clearReceipts`
+  deletes the file, so a storage failure never blocks deleting an expense. `STORAGE_LIMIT` and `MONTHLY_UPLOADS` stop
+  before the free limit, because passing it locks every photo for 30 days.
+- `lib/shrink.ts` makes the photo smaller on the phone. `lib/jpeg.ts` checks it on the server and removes hidden details.
 - `components/family-cost.tsx`: "My family's trip cost", kept off the summary card because that is shared as a screenshot.
 - `lib/trips.ts`: every change to a trip runs inside `changeTrip`, which refuses changes to a completed trip and lets
   one change happen at a time. A test checks that every route that changes a trip uses it.
@@ -97,7 +103,7 @@ language and give click-by-click steps for anything they must do themselves.
   to screenshot for people without the app: no charts, no per-person figures, no buttons on the card, and nothing that
   depends on who is looking. Sending and settling go below it. The total and each family open `Working`.
 - `lib/super-admin.ts`: `/super` is read only, and opens with `SUPER_ADMIN_PASSCODE` from the server settings. Never send
-  it private checklist items, personal expenses, trip notes, stay details, invite links, email addresses or personal keys.
+  it private checklist items, personal expenses, receipts, trip notes, stay details, invite links, email addresses or personal keys.
 - A person is remembered by a private key in an httpOnly cookie. The database stores only its hash.
 - Everything about trips needs an account: `requireAccount` in `lib/session.ts`, which `requireMember` uses. A test tries
   every trip route without one. People without an account can only see an invite, and the names of trips that this device
@@ -107,7 +113,8 @@ language and give click-by-click steps for anything they must do themselves.
   kind of session. Replacing the password replaces the key, which logs out every device. Never log or return passwords,
   codes or email addresses, and never send an email address to other members or to `/super`.
 - `scripts/check-settings.mjs` stops the production build when the email settings are missing or refused, because
-  otherwise nobody could sign up. It only warns about a missing Geoapify key, because the app works without one.
+  otherwise nobody could sign up. It only warns about a missing Geoapify key or photo storage, because the app works without
+  them.
 - `app/trip/[tripId]/page.tsx`: a short list of rows, each with one line, that open their details or form in a panel. The
   owner found the earlier sections crowded, so add a row and a panel rather than a section.
 - `components/sheet.tsx`: the panel that slides over a screen. A tap outside doesn't close it while it holds a form.
@@ -124,6 +131,7 @@ language and give click-by-click steps for anything they must do themselves.
 | `checklist_items`, `checklist_ticks`, `suggestion_answers` | Items (`family_id` is null when shared), one tick for each list, and answers to suggestions |
 | `expenses`, `expense_shares`, `settlements` | Whole cents, with each family's share saved |
 | `personal_expenses` | What a family spent only on itself |
+| `receipts` | Which photos belong to which expense. The photos are in Vercel Blob. Rows are kept after a photo is deleted, to count uploads |
 | `stays`, `stay_lookups`, `provider_calls` | Stays with their details, the saved weather and places, and a record of calls |
 | `super_admin_attempts` | Tries at the `/super` passcode |
 
@@ -144,7 +152,7 @@ language and give click-by-click steps for anything they must do themselves.
   trip. Build first, then use `next start`. Check at 320px and 390px wide: no sideways scrolling, nothing cut off, and
   every button at least 44px tall.
 - The browser scripts aren't kept in the repository. To run without real services, replace `fetch` for
-  `api.geoapify.com` in a file loaded with `NODE_OPTIONS=--require`, and point `EMAIL_SERVER` at a small local mail server
+  `api.geoapify.com`, and for `vercel.com` and `*.blob.vercel-storage.com`, in a file loaded with `NODE_OPTIONS=--require`, and point `EMAIL_SERVER` at a small local mail server
   (`smtp://localhost:2525`). Repeated runs reach the app's own limit on tries: clear `login_attempts` in the local
   database only.
 - Never use the live site or its database for tests.

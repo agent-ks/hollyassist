@@ -31,4 +31,7 @@ if (process.env.VERCEL_ENV === "production") {
     console.warn("The mailbox couldn't be reached to check it:", error.code);
   }
   await checkGeoapify();
+  // Connected to the project by Vercel. Without it, the "Attach receipt" button is hidden and everything else works.
+  if (process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN) console.log("Receipt photo storage is connected.");
+  else console.warn("No storage is connected, so receipt photos are off. See “Set up storage for receipt photos” in docs/DEPLOY.md.");
 }

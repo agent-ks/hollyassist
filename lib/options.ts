@@ -7,6 +7,9 @@ export const MAX_STAYS = 10;
 /** For a safe or key note, and for a wifi password. */
 export const MAX_DETAIL = 200;
 export const MAX_SAFES = 20;
+/** Photos of receipts on one expense, and the size of each after the phone has shrunk it. */
+export const MAX_RECEIPTS = 3;
+export const MAX_RECEIPT_BYTES = 3_000_000;
 /** An address search starts after this many characters. */
 export const MIN_SEARCH = 3;
 

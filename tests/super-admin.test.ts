@@ -26,7 +26,7 @@ test("the super admin sees every trip and its reports, but no private checklists
     currency: "AUD", completed: false, families: ["A", "B", "C"], cost: 1200_00, unsettled: 520_00,
   });
   const report = await owner.call(superTrip.GET, { tripId });
-  const { me: _, personal: __, ...same } = await read(admin, tripId);
+  const { me: _, personal: __, receipts: ___, ...same } = await read(admin, tripId);
   expect(report.data).toEqual(same);
   for (const secret of ["Surprise", "AB12CD", code, passcode]) {
     expect(JSON.stringify([list.data, report.data])).not.toContain(secret);

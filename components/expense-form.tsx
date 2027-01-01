@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useReceipts } from "@/components/receipts";
 import { AmountField, Choice, Defaults, Form, TextField } from "@/components/ui";
 import { request, useSave } from "@/lib/client";
 import { shortDate, today } from "@/lib/dates";
@@ -49,6 +50,14 @@ export function ExpenseForm(props: {
     };
   });
   const { saving, error, save } = useSave();
+  const receipts = useReceipts(url, id, money.receipts.byExpense[id] ?? []);
+  // Why the photos failed, once the expense itself is saved.
+  const [photoError, setPhotoError] = useState("");
+  const sendPhotos = async () => {
+    const why = await receipts.send();
+    setPhotoError(why);
+    if (!why) await onDone();
+  };
 
   // Each member can pay, and so can a family with nobody using the app.
   const payers = families.flatMap((f): (Payer & { id: string; label: string })[] =>
@@ -92,7 +101,7 @@ export function ExpenseForm(props: {
         if (expense && !window.confirm(`Make “${expense.description}” personal? It will disappear for the other families, and what everyone owes will change.`)) return;
         const body = { id, amount, description, date, personal };
         await (saved ? request(`${url}/${id}`, "PATCH", body) : request(url, "POST", body));
-        await onDone();
+        await sendPhotos();
         return;
       }
       if (!paidBy) throw new Error("Choose who paid.");
@@ -105,7 +114,7 @@ export function ExpenseForm(props: {
         familyIds: direct || custom || allFamilies ? null : sharing.map((f) => f.id),
       };
       await (saved ? request(`${url}/${id}`, "PATCH", body) : request(url, "POST", body));
-      await onDone();
+      await sendPhotos();
     });
   const remove = () => {
     if (!window.confirm(`Delete “${saved?.description}”?`)) return;
@@ -115,12 +124,23 @@ export function ExpenseForm(props: {
     });
   };
 
+  if (photoError) {
+    const count = receipts.waiting === 1 ? "1 photo wasn’t uploaded" : receipts.waiting ? `${receipts.waiting} photos weren’t uploaded` : "a photo wasn’t removed";
+    return (
+      <section className="card" aria-label="Photos not saved">
+        <p role="alert"><strong>“{description}” is saved, but {count}.</strong></p>
+        <p className="quiet">{photoError}</p>
+        <button type="button" className="main" disabled={saving} onClick={() => save(sendPhotos)}>{saving ? "Sending…" : "Try again"}</button>
+        <button type="button" className="wide" disabled={saving} onClick={() => save(onDone)}>{receipts.waiting ? (receipts.waiting === 1 ? "Finish without it" : "Finish without them") : "Finish"}</button>
+      </section>
+    );
+  }
   return (
     <Form
       button={saved ? "Save expense" : "Add expense"}
       saving={saving}
       error={error}
-      disabled={personal ? false : custom ? !shares : !direct && sharing.length === 0}
+      disabled={receipts.busy || (personal ? false : custom ? !shares : !direct && sharing.length === 0)}
       onSave={submit}
       onCancel={props.onCancel}
     >
@@ -215,6 +235,7 @@ export function ExpenseForm(props: {
           </tbody>
         </table>
       )}
+      {money.receipts.on && receipts.field}
       {saved && (
         <button type="button" className="plain danger" disabled={saving} onClick={remove}>Delete expense</button>
       )}
