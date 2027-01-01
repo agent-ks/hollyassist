@@ -8,6 +8,7 @@ import * as family from "@/app/api/trips/[tripId]/families/[familyId]/route";
 import * as details from "@/app/api/trips/[tripId]/me/route";
 import * as settlements from "@/app/api/trips/[tripId]/settlements/route";
 import * as settlement from "@/app/api/trips/[tripId]/settlements/[settlementId]/route";
+import { expenseSplitText } from "@/lib/describe";
 import { overpaid } from "@/lib/money";
 import { body, newMember, read, tripWithTwoFamilies, tripWithTwoPhones, workedExample } from "./helpers";
 
@@ -125,7 +126,7 @@ test.each([
   ["no amount", { amount: 0 }],
   ["part of a cent", { amount: 10.5 }],
   ["no description", { description: " " }],
-  ["an unknown split", { split: "percent" }],
+  ["an unknown split", { split: "thirds" }],
   ["nobody sharing it", { familyIds: [] }],
   ["no payer", { payer: null }],
   ["no date", { date: "" }],
@@ -185,4 +186,55 @@ test("a payment can be more or less than the amount owed", async () => {
   expect(after.positions.map((p) => overpaid(p, after.settlements))).toEqual([0, 30_00, 0]);
   await bo.call(settlement.DELETE, { tripId, settlementId: after.settlements[0].id });
   expect((await read(bo, tripId)).transfers[1]).toEqual(rest);
+});
+
+// Custom splits (P3-R1).
+
+test("a percentage split is saved, and worked out again when the total changes", async () => {
+  const { admin, bo, tripId, A, B, C } = await workedExample();
+  const dinner = body(A, { split: "percent", custom: { [C]: 33_34, [A]: 33_33, [B]: 33_33 } });
+  expect((await admin.call(expenses.POST, { tripId }, dinner)).status).toBe(201);
+  const shown = async () => {
+    const money = await read(bo, tripId);
+    expect(money.positions.reduce((sum, p) => sum + p.balance, 0)).toBe(0);
+    return money.expenses.find((e) => e.id === dinner.id)!;
+  };
+  const saved = await shown();
+  expect(saved).toMatchObject({ split: "percent", allFamilies: false, shares: { [A]: 33_33, [B]: 33_33, [C]: 33_34 }, percents: { [A]: 33_33, [B]: 33_33, [C]: 33_34 } });
+  expect(expenseSplitText(saved, (await read(bo, tripId)).families)).toBe("Custom split: A 33.33%, B 33.33%, C 33.34%");
+
+  const where = { tripId, expenseId: dinner.id };
+  expect((await admin.call(expense.PATCH, where, { ...dinner, amount: 200_01 })).status).toBe(200);
+  expect((await shown()).shares).toEqual({ [A]: 66_67, [B]: 66_66, [C]: 66_68 });
+  // Back to an ordinary split, which forgets the percentages.
+  expect((await admin.call(expense.PATCH, where, { ...dinner, split: "equal" })).status).toBe(200);
+  expect(await shown()).toMatchObject({ allFamilies: true, percents: null });
+});
+
+test("an amount split must be corrected when the total changes", async () => {
+  const { admin, tripId, lopez, chen } = await tripWithTwoFamilies();
+  const dinner = body(lopez, { split: "amount", custom: { [lopez]: 65_00, [chen]: 35_00 } });
+  expect((await admin.call(expenses.POST, { tripId }, dinner)).status).toBe(201);
+  const where = { tripId, expenseId: dinner.id };
+  for (const total of [99_99, 120_00]) {
+    expect(await admin.call(expense.PATCH, where, { ...dinner, amount: total })).toMatchObject({ status: 400, data: { error: expect.stringContaining("full amount") } });
+  }
+  expect((await read(admin, tripId)).expenses[0]).toMatchObject({ amount: 100_00, percents: null, shares: { [lopez]: 65_00, [chen]: 35_00 } });
+  // A family left at zero has no part in it.
+  expect((await admin.call(expense.PATCH, where, { ...dinner, amount: 120_00, custom: { [lopez]: 0, [chen]: 120_00 } })).status).toBe(200);
+  const money = await read(admin, tripId);
+  expect(money.expenses[0].shares).toEqual({ [chen]: 120_00 });
+  expect(money.transfers).toEqual([{ fromFamilyId: chen, toFamilyId: lopez, amount: 120_00 }]);
+});
+
+test("refuses a custom split that doesn't add up, or isn't for this trip's families", async () => {
+  const { admin, tripId, lopez, chen } = await tripWithTwoFamilies();
+  const other = await tripWithTwoFamilies();
+  const status = async (split: string, custom: unknown) =>
+    (await admin.call(expenses.POST, { tripId }, body(lopez, { split, custom }))).status;
+  for (const custom of [undefined, [], {}, { [lopez]: 99_99 }, { [lopez]: 50_00, [chen]: 50_01 }, { [lopez]: 110_00, [chen]: -10_00 }, { [lopez]: 50_00.5, [chen]: 49_99.5 }, { [lopez]: "10000" }, { nobody: 100_00 }]) {
+    for (const split of ["percent", "amount"]) expect([split, custom, await status(split, custom)]).toEqual([split, custom, 400]);
+  }
+  expect(await status("percent", { [lopez]: 50_00, [other.lopez]: 50_00 })).toBe(409);
+  expect((await read(admin, tripId)).expenses).toEqual([]);
 });

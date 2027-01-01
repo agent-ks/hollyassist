@@ -1,6 +1,6 @@
 import type { Db } from "./db";
 import { AppError } from "./http";
-import { canShare, positions, splitAmount, transfers, type Split } from "./money";
+import { canShare, customShares, isCustom, positions, splitAmount, transfers, type Shares, type Split } from "./money";
 import { requireId, type Member } from "./session";
 import type { Expense, Money, Report, Settlement } from "./types";
 import { amount, date, type Body, text } from "./validate";
@@ -25,7 +25,8 @@ export async function loadMoney(db: Db, tripId: string) {
             e.paid_by_member as "paidByMemberId", m.name as "paidByName",
             e.paid_for_member as "paidForMemberId", pf.name as "paidForName", e.split, e.all_families as "allFamilies",
             e.added_by as "addedById",
-            (select json_object_agg(s.family_id, s.amount) from expense_shares s where s.expense_id = e.id) as shares
+            (select json_object_agg(s.family_id, s.amount) from expense_shares s where s.expense_id = e.id) as shares,
+            (select json_object_agg(s.family_id, s.percent) from expense_shares s where s.expense_id = e.id and s.percent is not null) as percents
      from expenses e left join members m on m.id = e.paid_by_member
      left join members pf on pf.id = e.paid_for_member
      where e.trip_id = $1 order by e.spent_on desc, e.added_order desc`,
@@ -58,7 +59,7 @@ export async function loadReport(db: Db, tripId: string): Promise<Report> {
   return { ...rows[0], ...(await loadMoney(db, tripId)) };
 }
 
-const SPLITS: unknown[] = ["equal", "person", "kids", "direct"] satisfies Split[];
+const SPLITS: unknown[] = ["equal", "person", "kids", "direct", "percent", "amount"] satisfies Split[];
 
 /** A member, or a family when nobody in it is named. */
 function party(value: unknown, message: string) {
@@ -73,10 +74,24 @@ export function expenseFields(body: Body) {
   const { split, familyIds } = body;
   if (!SPLITS.includes(split)) throw new AppError(400, "Choose how to split it.");
   const common = { ...commonFields(body), split: split as Split };
-  if (split === "direct") return { ...common, paidFor: party(body.paidFor, "Choose who it was for."), familyIds: null };
+  if (split === "direct") return { ...common, paidFor: party(body.paidFor, "Choose who it was for."), familyIds: null, custom: null };
+  if (isCustom(split as Split)) return { ...common, paidFor: null, familyIds: null, custom: customFields(body.custom) };
   // Null means all families.
   if (familyIds !== null && !Array.isArray(familyIds)) throw new AppError(400, "Choose who shares it.");
-  return { ...common, paidFor: null, familyIds: familyIds as unknown[] | null };
+  return { ...common, paidFor: null, familyIds: familyIds as unknown[] | null, custom: null };
+}
+
+/** The number typed for each family, without the zeros. Whether they add up is checked with the amount, in saveExpense. */
+function customFields(value: unknown): Shares {
+  const message = "Enter each family’s share.";
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new AppError(400, message);
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([familyId, share]) => {
+      requireId(familyId, message);
+      if (!Number.isSafeInteger(share) || share < 0) throw new AppError(400, message);
+      return share ? [[familyId, share]] : [];
+    }),
+  );
 }
 
 function commonFields(body: Body) {
@@ -97,7 +112,7 @@ export async function saveExpense(
   isNew: boolean,
 ) {
   const families = await loadFamilies(tx, me.tripId);
-  const { split, paidFor, familyIds } = fields;
+  const { split, paidFor, familyIds, custom } = fields;
   const find = ({ memberId, familyId }: { memberId: string | null; familyId: string | null }) =>
     families.find((f) => (memberId ? f.members.some((m) => m.id === memberId) : f.id === familyId));
   const payer = find(fields.payer);
@@ -105,17 +120,23 @@ export async function saveExpense(
   const receiver = paidFor && find(paidFor);
   if (paidFor && !receiver) throw new AppError(409, "Whoever it was for is no longer on the trip. Choose again.");
   if (receiver?.id === payer.id) throw new AppError(400, "Choose someone from a different family to the one that paid.");
+  if (custom && Object.keys(custom).some((id) => !families.some((f) => f.id === id))) {
+    throw new AppError(409, "One of those families is no longer on the trip. Check the split.");
+  }
   const sharing = receiver ? [receiver] : familyIds ? families.filter((f) => familyIds.includes(f.id)) : families;
   if (sharing.length === 0) throw new AppError(400, "Choose at least one family to share it.");
   if (familyIds && sharing.length !== new Set(familyIds).size) {
     throw new AppError(409, "One of those families is no longer on the trip. Choose again.");
   }
   if (canShare(split, sharing).length === 0) throw new AppError(400, "None of those families has any children.");
-  const shares = splitAmount(fields.amount, split, sharing);
+  const shares = custom && isCustom(split) ? customShares(fields.amount, split, custom, families) : splitAmount(fields.amount, split, sharing);
+  if (!shares) {
+    throw new AppError(400, split === "percent" ? "The percentages must add up to exactly 100%." : "The families’ amounts must add up to the full amount.");
+  }
 
   const values = [
     id, me.tripId, fields.description, fields.amount, fields.date, payer.id, fields.payer.memberId, split,
-    split !== "direct" && familyIds === null, paidFor?.memberId ?? null,
+    split !== "direct" && !custom && familyIds === null, paidFor?.memberId ?? null,
   ];
   if (isNew) {
     await tx.query(
@@ -133,9 +154,9 @@ export async function saveExpense(
     await tx.query("delete from expense_shares where expense_id = $1", [id]);
   }
   await tx.query(
-    `insert into expense_shares (expense_id, trip_id, family_id, amount)
-     select $1, $2, * from unnest($3::uuid[], $4::bigint[])`,
-    [id, me.tripId, Object.keys(shares), Object.values(shares)],
+    `insert into expense_shares (expense_id, trip_id, family_id, amount, percent)
+     select $1, $2, * from unnest($3::uuid[], $4::bigint[], $5::int[])`,
+    [id, me.tripId, Object.keys(shares), Object.values(shares), Object.keys(shares).map((f) => (split === "percent" ? custom![f] : null))],
   );
 }
 

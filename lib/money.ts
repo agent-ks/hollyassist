@@ -1,8 +1,10 @@
 // Every money calculation, with no screen, server or database code, so a mobile app can reuse this file.
 // Amounts are always whole cents (or pence). Families are always given in the order they were added.
 
+/** Typed in for each family: percentages, or exact amounts. */
+export type CustomSplit = "percent" | "amount";
 /** "direct" is one person or family paying all of something for another. */
-export type Split = "equal" | "person" | "kids" | "direct";
+export type Split = "equal" | "person" | "kids" | "direct" | CustomSplit;
 export type Headcount = { id: string; adults: number; children: number };
 export type Shares = Record<string, number>;
 
@@ -33,6 +35,25 @@ export function splitAmount(amount: number, split: Split, among: Headcount[]): S
   let leftover = amount - shares.reduce((a, b) => a + b, 0);
   for (let i = 0; leftover > 0; i++, leftover--) shares[i]++;
   return Object.fromEntries(families.map((f, i) => [f.id, shares[i]]));
+}
+
+export const isCustom = (split: Split): split is CustomSplit => split === "percent" || split === "amount";
+
+/** What the numbers of a custom split must add up to: 100% in hundredths of a percent, or the whole amount in cents. */
+export const customTotal = (split: CustomSplit, amount: number) => (split === "percent" ? 100_00 : amount);
+
+/**
+ * The shares of a custom split. "values" are hundredths of a percent, or cents. Families are in the order they were added.
+ * Leftover cents go one at a time to those with a percentage above zero. Null unless the values add up exactly.
+ */
+export function customShares(amount: number, split: CustomSplit, values: Shares, families: { id: string }[]): Shares | null {
+  const among = families.filter((f) => values[f.id] > 0);
+  const whole = customTotal(split, amount);
+  if (among.reduce((sum, f) => sum + values[f.id], 0) !== whole) return null;
+  const shares = among.map((f) => Math.floor((amount * values[f.id]) / whole));
+  let leftover = amount - shares.reduce((a, b) => a + b, 0);
+  for (let i = 0; leftover > 0; i++, leftover--) shares[i]++;
+  return Object.fromEntries(among.map((f, i) => [f.id, shares[i]]));
 }
 
 /** Balance = paid − cost + settlements sent − settlements received. Positive means the family is owed money. */
@@ -94,15 +115,25 @@ export function overpaid({ familyId, balance }: Position, settlements: Settlemen
 export const unsettledAmount = (all: Position[]) => all.reduce((sum, p) => sum + Math.max(p.balance, 0), 0);
 
 /** Reads what someone typed, such as "12", "12.5", "1,200.00" or "12,50". Null if it isn't an amount above zero. */
-export function parseAmount(typed: string): number | null {
+export const parseAmount = (typed: string) => parseShare(typed) || null;
+
+/** One family's number in a custom split, in cents or hundredths of a percent. Blank means zero. Null if it can't be read. */
+export function parseShare(typed: string): number | null {
   let text = typed.replace(/\s/g, "");
   if (/^\d{1,3}(,\d{3})+(\.\d{0,2})?$/.test(text)) text = text.replaceAll(",", "");
   // Some phone keypads only offer a comma for cents.
   const match = /^(\d*)(?:[.,](\d{0,2}))?$/.exec(text);
   if (!match) return null;
   const amount = Number(match[1] || 0) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
-  return amount > 0 && amount <= MAX_AMOUNT ? amount : null;
+  return amount <= MAX_AMOUNT ? amount : null;
 }
+
+/** 3333 → "33.33%", and 5000 → "50%" */
+export const formatPercent = (hundredths: number) => `${hundredths / 100}%`;
+
+/** 3500 → "$35.00", with the sign of the trip's currency. */
+export const withSign = (cents: number, currency: string) =>
+  new Intl.NumberFormat("en-AU", { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
 
 /** 120000 → "1,200.00" */
 export function formatAmount(cents: number): string {

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatAmount, MAX_AMOUNT, overpaid, parseAmount, positions, splitAmount, transfers, unsettledAmount, type Headcount } from "@/lib/money";
+import { customShares, formatAmount, formatPercent, MAX_AMOUNT, overpaid, parseAmount, parseShare, positions, splitAmount, transfers, unsettledAmount, withSign, type Headcount } from "@/lib/money";
 
 const A = { id: "A", adults: 2, children: 2 };
 const B = { id: "B", adults: 2, children: 0 };
@@ -107,4 +107,47 @@ test("only a family that paid more than it owed is shown as overpaid", () => {
   ]);
   const refunded = [...paid, { fromFamilyId: "A", toFamilyId: "C", amount: 50_00 }];
   expect(positions(ids, expenses, refunded).map((p) => overpaid(p, refunded))).toEqual([0, 0, 0]);
+});
+
+test("a percentage split gives leftover cents only to families with a share", () => {
+  const percent = (amount: number, a: number, b: number, c: number) => customShares(amount, "percent", { C: c, A: a, B: b }, all);
+  expect(percent(100_00, 33_33, 33_33, 33_34)).toEqual({ A: 33_33, B: 33_33, C: 33_34 });
+  expect(percent(10, 33_33, 33_33, 33_34)).toEqual({ A: 4, B: 3, C: 3 });
+  expect(percent(1, 0, 50_00, 50_00)).toEqual({ B: 1, C: 0 });
+  expect(percent(100_00, 33_33, 33_33, 33_33)).toBeNull();
+  expect(percent(100_00, 33_33, 33_33, 33_35)).toBeNull();
+  expect(percent(MAX_AMOUNT, 33_33, 33_33, 33_34)).toEqual({ A: 33_329_999_999 + 1, B: 33_330_000_000, C: MAX_AMOUNT - 2 * 33_330_000_000 });
+});
+
+test("an amount split must add up to the whole amount", () => {
+  const amounts = (b: number) => customShares(100_00, "amount", { A: 65_00, B: b, C: 0 }, all);
+  expect(amounts(35_00)).toEqual({ A: 65_00, B: 35_00 });
+  expect([amounts(34_99), amounts(35_01)]).toEqual([null, null]);
+});
+
+test("custom shares always add up, and balances add up to zero", () => {
+  let seed = 11;
+  const random = (max: number) => (seed = (seed * 48271) % 2147483647) % max;
+  for (let round = 0; round < 300; round++) {
+    const families = Array.from({ length: 2 + random(8) }, (_, i) => ({ id: `f${i}` }));
+    const amount = random(10) === 0 ? MAX_AMOUNT : 1 + random(random(2) ? 20 : 500_000);
+    let left = 100_00;
+    const values = Object.fromEntries(families.map((f, i) => {
+      const value = i === families.length - 1 ? left : random(3) ? random(left + 1) : 0;
+      left -= value;
+      return [f.id, value];
+    }));
+    const shares = customShares(amount, "percent", values, families)!;
+    expect(Object.values(shares).reduce((a, b) => a + b)).toBe(amount);
+    expect(Object.keys(shares)).toEqual(families.map((f) => f.id).filter((id) => values[id] > 0));
+    for (const [id, share] of Object.entries(shares)) expect(Math.abs(share - (amount * values[id]) / 100_00)).toBeLessThanOrEqual(1);
+    const all = positions(families.map((f) => f.id), [{ amount, paidByFamilyId: "f0", shares }], []);
+    expect(all.reduce((sum, p) => sum + p.balance, 0)).toBe(0);
+  }
+});
+
+test("reads and shows the numbers of a custom split", () => {
+  expect(["", "0", "33.33", "33,3", "12.345", "-1", "x"].map(parseShare)).toEqual([0, 0, 33_33, 33_30, null, null, null]);
+  expect([33_33, 50_00, 12_50].map(formatPercent)).toEqual(["33.33%", "50%", "12.5%"]);
+  expect([withSign(35_00, "AUD"), withSign(1234_50, "EUR")]).toEqual(["$35.00", "€1,234.50"]);
 });
