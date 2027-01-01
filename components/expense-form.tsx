@@ -8,22 +8,26 @@ import {
   canShare, customShares, customTotal, formatAmount, formatPercent, isCustom, parseAmount, parseShare, splitAmount, withSign,
   type CustomSplit, type Split,
 } from "@/lib/money";
-import type { Expense, Money, Payer } from "@/lib/types";
+import type { Expense, Money, Payer, PersonalExpense } from "@/lib/types";
 
 /** Adds an expense, or edits one when it is given. */
 export function ExpenseForm(props: {
   url: string;
   money: Money;
   expense?: Expense;
+  /** Given instead of "expense" when editing one that only the family can see. */
+  own?: PersonalExpense;
   onDone: () => Promise<void>;
   onCancel: () => void;
 }) {
-  const { url, money, expense, onDone } = props;
+  const { url, money, expense, own, onDone } = props;
+  const saved = expense ?? own;
   const { families, me } = money;
-  const [id] = useState(() => expense?.id ?? crypto.randomUUID());
-  const [typed, setTyped] = useState(expense ? formatAmount(expense.amount) : "");
-  const [description, setDescription] = useState(expense?.description ?? "");
-  const [date, setDate] = useState(expense?.date ?? today());
+  const [id] = useState(() => saved?.id ?? crypto.randomUUID());
+  const [typed, setTyped] = useState(saved ? formatAmount(saved.amount) : "");
+  const [description, setDescription] = useState(saved?.description ?? "");
+  const [date, setDate] = useState(saved?.date ?? today());
+  const [personal, setPersonal] = useState(!!own);
   const [payer, setPayer] = useState(expense ? (expense.paidByMemberId ?? expense.paidByFamilyId) : me.id);
   const [split, setSplit] = useState<Split>(expense?.split ?? "equal");
   // The families left out, so one added to the trip meanwhile is included.
@@ -84,6 +88,13 @@ export function ExpenseForm(props: {
   const submit = () =>
     save(async () => {
       if (!amount) throw new Error("Enter an amount above zero, such as 45 or 45.50.");
+      if (personal) {
+        if (expense && !window.confirm(`Make “${expense.description}” personal? It will disappear for the other families, and what everyone owes will change.`)) return;
+        const body = { id, amount, description, date, personal };
+        await (saved ? request(`${url}/${id}`, "PATCH", body) : request(url, "POST", body));
+        await onDone();
+        return;
+      }
       if (!paidBy) throw new Error("Choose who paid.");
       if (direct && !receiver) throw new Error("Choose who it was for.");
       const body = {
@@ -93,11 +104,11 @@ export function ExpenseForm(props: {
         custom: given ?? undefined,
         familyIds: direct || custom || allFamilies ? null : sharing.map((f) => f.id),
       };
-      await (expense ? request(`${url}/${id}`, "PATCH", body) : request(url, "POST", body));
+      await (saved ? request(`${url}/${id}`, "PATCH", body) : request(url, "POST", body));
       await onDone();
     });
   const remove = () => {
-    if (!window.confirm(`Delete “${expense?.description}”?`)) return;
+    if (!window.confirm(`Delete “${saved?.description}”?`)) return;
     void save(async () => {
       await request(`${url}/${id}`, "DELETE");
       await onDone();
@@ -106,16 +117,30 @@ export function ExpenseForm(props: {
 
   return (
     <Form
-      button={expense ? "Save expense" : "Add expense"}
+      button={saved ? "Save expense" : "Add expense"}
       saving={saving}
       error={error}
-      disabled={custom ? !shares : !direct && sharing.length === 0}
+      disabled={personal ? false : custom ? !shares : !direct && sharing.length === 0}
       onSave={submit}
       onCancel={props.onCancel}
     >
-      <AmountField label={`Amount (${money.currency})`} value={typed} onChange={setTyped} autoFocus={!expense} />
+      {/* Somebody else's payment can't become a personal expense. The server checks this too. */}
+      {(!expense || expense.paidByFamilyId === me.familyId) && (
+        <Choice label="Who is it for" options={[[false, "Shared"], [true, "Personal"]]} value={personal} onChange={setPersonal} />
+      )}
+      {personal && <p className="quiet note">Only your family sees this. It never changes what anyone owes.</p>}
+      {own && !personal && <p className="quiet note">Every family will see this, and it will change what everyone owes.</p>}
+      <AmountField label={`Amount (${money.currency})`} value={typed} onChange={setTyped} autoFocus={!saved} />
       <TextField label="What was it for?" value={description} onChange={setDescription} />
-      <Defaults summary={summary}>
+      {personal ? (
+        <Defaults key="personal" summary={`Spent ${when}.`}>
+          <label className="field">
+            <span>Date</span>
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+          </label>
+        </Defaults>
+      ) : (
+      <Defaults key="shared" summary={summary}>
         <div className="pair">
           <label className="field">
             <span>Paid by</span>
@@ -156,7 +181,8 @@ export function ExpenseForm(props: {
           <p className="error">{available.length ? "Tap at least one family to share it." : "No family on this trip has children."}</p>
         )}
       </Defaults>
-      {custom && (
+      )}
+      {!personal && custom && (
         <fieldset>
           <legend>Each family’s share</legend>
           <Choice label="Share by" options={[["percent", "%"], ["amount", "Amount"]]} value={custom} onChange={setSplit} />
@@ -177,7 +203,7 @@ export function ExpenseForm(props: {
           <Left split={custom} amount={amount} values={given} currency={money.currency} />
         </fieldset>
       )}
-      {shares && !custom && (
+      {shares && !personal && !custom && (
         <table className="shares" aria-label="Each family’s share">
           <tbody>
             {families.map((f) => (
@@ -189,7 +215,7 @@ export function ExpenseForm(props: {
           </tbody>
         </table>
       )}
-      {expense && (
+      {saved && (
         <button type="button" className="plain danger" disabled={saving} onClick={remove}>Delete expense</button>
       )}
     </Form>

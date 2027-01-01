@@ -1,5 +1,6 @@
 "use client";
 import { useParams } from "next/navigation";
+import { FamilyCost } from "@/components/family-cost";
 import { Reports } from "@/components/reports";
 import { Settle } from "@/components/settle";
 import { Completed, Page, ShareMessage, Stale, TripTabs, Waiting } from "@/components/ui";
@@ -65,6 +66,7 @@ export default function ReportsPage() {
           ))}
         </section>
       )}
+      <FamilyCost money={money} />
       {settlements.length > 0 && (
         <section className="card report-card" aria-label="Settled payments">
           <h2>Settled payments</h2>

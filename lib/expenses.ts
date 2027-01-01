@@ -2,8 +2,8 @@ import type { Db } from "./db";
 import { AppError } from "./http";
 import { canShare, customShares, isCustom, positions, splitAmount, transfers, type Shares, type Split } from "./money";
 import { requireId, type Member } from "./session";
-import type { Expense, Money, Report, Settlement } from "./types";
-import { amount, date, type Body, text } from "./validate";
+import type { Expense, Money, PersonalExpense, Report, Settlement } from "./types";
+import { amount, date, type Body, flag, text } from "./validate";
 
 export async function loadFamilies(db: Db, tripId: string): Promise<Money["families"]> {
   const { rows } = await db.query(
@@ -59,6 +59,17 @@ export async function loadReport(db: Db, tripId: string): Promise<Report> {
   return { ...rows[0], ...(await loadMoney(db, tripId)) };
 }
 
+/** Only ever for the member's own family. Kept out of loadMoney and loadReport, which everyone gets. */
+export async function loadPersonal(db: Db, me: Member): Promise<PersonalExpense[]> {
+  const { rows } = await db.query<PersonalExpense>(
+    `select e.id, e.description, e.amount, e.spent_on as "date", m.name as "addedByName"
+     from personal_expenses e join members m on m.id = e.added_by
+     where e.trip_id = $1 and e.family_id = $2 order by e.spent_on desc, e.added_order desc`,
+    [me.tripId, me.familyId],
+  );
+  return rows;
+}
+
 const SPLITS: unknown[] = ["equal", "person", "kids", "direct", "percent", "amount"] satisfies Split[];
 
 /** A member, or a family when nobody in it is named. */
@@ -94,13 +105,43 @@ function customFields(value: unknown): Shares {
   );
 }
 
-function commonFields(body: Body) {
-  return {
-    amount: amount(body.amount),
-    description: text(body.description, "what it was for"),
-    date: date(body.date, "expense"),
-    payer: party(body.payer, "Choose who paid."),
-  };
+const basicFields = (body: Body) => ({
+  amount: amount(body.amount),
+  description: text(body.description, "what it was for"),
+  date: date(body.date, "expense"),
+});
+
+const commonFields = (body: Body) => ({ ...basicFields(body), payer: party(body.payer, "Choose who paid.") });
+
+/** What was sent, for a shared expense or a personal one. */
+export const readExpense = (body: Body) =>
+  flag(body.personal, false) ? { personal: basicFields(body), shared: null } : { personal: null, shared: expenseFields(body) };
+
+/**
+ * Adds or changes an expense, and moves it if it changed between shared and personal. "found" is where it is saved now.
+ * Call it inside changeTrip.
+ */
+export async function putExpense(tx: Db, me: Member, id: string, fields: ReturnType<typeof readExpense>, found: Found | null) {
+  if (fields.shared) {
+    if (found?.personal) await tx.query("delete from personal_expenses where id = $1", [id]);
+    return saveExpense(tx, me, id, fields.shared, !found || found.personal);
+  }
+  if (found && !found.personal) {
+    if (found.paidByFamilyId !== me.familyId) {
+      throw new AppError(403, "Only an expense that your own family paid can be made personal.");
+    }
+    await tx.query("delete from expenses where id = $1", [id]);
+  }
+  const { description, amount, date } = fields.personal;
+  // The id can only belong to this family already, or to nobody.
+  const { rowCount } = await tx.query(
+    `insert into personal_expenses (id, trip_id, family_id, description, amount, spent_on, added_by)
+     values ($1, $2, $3, $4, $5, $6, $7)
+     on conflict (id) do update set description = $4, amount = $5, spent_on = $6
+       where personal_expenses.trip_id = $2 and personal_expenses.family_id = $3`,
+    [id, me.tripId, me.familyId, description, amount, date, me.id],
+  );
+  if (!rowCount) throw new AppError(409, "Something went wrong. Please add it again.");
 }
 
 /** Works out the shares from today's headcounts, and saves them with the expense. Call it inside changeTrip. */
@@ -162,11 +203,30 @@ export async function saveExpense(
 
 export const EXPENSE_GONE = "That expense has been deleted.";
 
-/** Only the member who added an expense, or the trip admin, may change it (E4). */
-export async function requireExpense(tx: Db, me: Member, id: string) {
-  const { rows } = await tx.query("select added_by from expenses where id = $1 and trip_id = $2", [id, me.tripId]);
-  if (!rows[0]) throw new AppError(404, EXPENSE_GONE);
-  if (rows[0].added_by !== me.id && !me.isAdmin) {
+export type Found = { personal: boolean; paidByFamilyId: string };
+
+/**
+ * Where an expense is saved, or null if there is none. A shared one may be changed by whoever added it, or the trip admin
+ * (E4). A personal one may be changed by anyone in its family, and looks deleted to everybody else.
+ */
+export async function findExpense(tx: Db, me: Member, id: string): Promise<Found | null> {
+  const personal = await tx.query("select 1 from personal_expenses where id = $1 and trip_id = $2 and family_id = $3", [
+    id, me.tripId, me.familyId,
+  ]);
+  if (personal.rowCount) return { personal: true, paidByFamilyId: me.familyId };
+  const { rows } = await tx.query(
+    `select added_by as "addedBy", paid_by_family as "paidByFamilyId" from expenses where id = $1 and trip_id = $2`,
+    [id, me.tripId],
+  );
+  if (!rows[0]) return null;
+  if (rows[0].addedBy !== me.id && !me.isAdmin) {
     throw new AppError(403, "Only the person who added this expense, or the trip admin, can change it.");
   }
+  return { personal: false, paidByFamilyId: rows[0].paidByFamilyId };
+}
+
+export async function requireExpense(tx: Db, me: Member, id: string): Promise<Found> {
+  const found = await findExpense(tx, me, id);
+  if (!found) throw new AppError(404, EXPENSE_GONE);
+  return found;
 }

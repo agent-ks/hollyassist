@@ -111,6 +111,13 @@ export function overpaid({ familyId, balance }: Position, settlements: Settlemen
   return balance > 0 && sent >= balance ? balance : 0;
 }
 
+/** What a trip cost one family: its share of the shared expenses, what it spent on itself, and both together. */
+export function familyCost(familyId: string, expenses: { shares: Shares }[], personal: { amount: number }[]) {
+  const shared = expenses.reduce((sum, e) => sum + (e.shares[familyId] ?? 0), 0);
+  const own = personal.reduce((sum, e) => sum + e.amount, 0);
+  return { shared, personal: own, total: shared + own };
+}
+
 /** Everything still owed on a trip. */
 export const unsettledAmount = (all: Position[]) => all.reduce((sum, p) => sum + Math.max(p.balance, 0), 0);
 

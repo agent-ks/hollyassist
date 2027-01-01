@@ -36,8 +36,11 @@ export default function ExpensesPage() {
       ) : (
         <button className="main" onClick={() => setEditing("add")}>Add an expense</button>
       )}
-      <h2>Expenses ({money.currency})</h2>
-      {money.expenses.length === 0 && <p className="quiet">No expenses yet.</p>}
+      {money.personal.length > 0 && money.expenses.length > 0 && (
+        <a className="tap-link" href="#personal">Your family’s personal expenses ({money.personal.length})</a>
+      )}
+      <h2>Shared expenses ({money.currency})</h2>
+      {money.expenses.length === 0 && <p className="quiet">No shared expenses yet.</p>}
       <ul className="list">
         {money.expenses.map((e) => (
           <li className="card" key={e.id}>
@@ -65,6 +68,34 @@ export default function ExpensesPage() {
           </li>
         ))}
       </ul>
+      {money.personal.length > 0 && (
+        <section id="personal">
+          <h2>Personal expenses ({money.currency})</h2>
+          <p className="quiet">Only {familyName(me.familyId)} can see these. They don’t change what anyone owes.</p>
+          <ul className="list">
+            {money.personal.map((e) => (
+              <li className="card" key={e.id}>
+                {editing === e.id ? (
+                  <ExpenseForm url={url} money={money} own={e} onDone={done} onCancel={close} />
+                ) : (
+                  <>
+                    <div className="card-head">
+                      <strong>{e.description}</strong>
+                      <strong className="figure">{formatAmount(e.amount)}</strong>
+                    </div>
+                    <div className="card-head">
+                      <p className="quiet"><b className="tag">Personal</b> {shortDate(e.date)} · Added by {e.addedByName}</p>
+                      {!money.completed && (
+                        <button className="plain" aria-label={`Edit ${e.description}`} onClick={() => setEditing(e.id)}>Edit</button>
+                      )}
+                    </div>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </Page>
   );
 }

@@ -192,7 +192,14 @@ export type Report = {
   transfers: Transfer[];
 };
 
-export type Money = Report & { me: { id: string; familyId: string; isAdmin: boolean } };
+/** What a family spent only on itself. Only sent to that family's members, and never part of a Report. */
+export type PersonalExpense = { id: string; description: string; amount: number; date: string; addedByName: string };
+
+export type Money = Report & {
+  me: { id: string; familyId: string; isAdmin: boolean };
+  /** The member's own family's. Newest first. */
+  personal: PersonalExpense[];
+};
 
 export type SuperTrip = {
   id: string;
