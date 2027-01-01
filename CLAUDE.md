@@ -4,6 +4,26 @@ A phone-first web app for families sharing a holiday. `REQUIREMENTS.md` is the s
 before building, and build only the prompt that was asked for. The owner is not a developer, so explain things in plain
 language and give click-by-click steps for anything they must do themselves.
 
+## Start here
+
+- Prompts 1 to 5 and all of phase 2 are built, merged and online at
+  <https://hollyassist-umber.vercel.app>. The owner is testing by hand, so expect corrections and small features.
+- The owner shouldn't have to repeat anything. Before asking them, look in `REQUIREMENTS.md`: "Where everything is" turns
+  the words on a screen into a place, "Choices made" says what was already decided and why, and "Known gaps" lists what
+  was never asked for.
+- For a correction: find the requirement, reproduce the problem, fix it, and add a test that fails without the fix. If the
+  app already does what the requirement says, tell the owner that this is a change, and update the requirement.
+- If a request contradicts itself or an earlier choice, take the reading that keeps the feature usable, say so plainly in
+  the pull request and the reply, and add it to "Choices made".
+- Keep these files complete: whatever the next session would need to know belongs here, not only in a conversation.
+
+## What the owner likes
+
+- Simple, uncrowded screens and short forms. No charts, no squeezed or cut-off labels, and details in panels.
+- Reports that make sense as a screenshot, to people without the app.
+- Plain language, and pictures of changed screens with made-up details.
+- Free services only. No Google services, text messages, or Google and Facebook sign-in for now.
+
 ## Hosting and code rules (set by the owner)
 
 - Host on Vercel's free plan, with a free Neon PostgreSQL database. Ask before choosing any paid service.
@@ -87,6 +107,17 @@ language and give click-by-click steps for anything they must do themselves.
   `public/icon-*.png` are the same drawing with square corners, because phones round the corners themselves.
 - Keep every form and screen to F1 to F5: defaults go in the one-line `Defaults` control, not in extra fields.
 
+## Where things are saved
+
+| Table | Holds |
+| --- | --- |
+| `people`, `logins`, `email_codes`, `login_attempts` | The hashed key of each person, their account, codes waiting to be used, and tries |
+| `trips`, `families`, `members` | A trip with its notes and `completed_at`, its families, and who joined as which family |
+| `checklist_items`, `checklist_ticks`, `suggestion_answers` | Items (`family_id` is null when shared), one tick for each list, and answers to suggestions |
+| `expenses`, `expense_shares`, `settlements` | Whole cents, with each family's share saved |
+| `stays`, `stay_lookups`, `provider_calls` | Stays with their details, the saved weather and places, and a record of calls |
+| `super_admin_attempts` | Tries at the `/super` passcode |
+
 ## Commands
 
 - `npm run dev`, `npm run build`, `npm run typecheck`
@@ -94,4 +125,18 @@ language and give click-by-click steps for anything they must do themselves.
 - `node scripts/check-settings.mjs`: runs first in the Vercel build, and does nothing outside production
 - `npm test`: needs a separate `TEST_DATABASE_URL` (see `.env.example`)
 
-Check screens at 320px wide as well as on a normal phone, with no sideways scrolling.
+## Checking a change
+
+- `tests` has one file for each part, and runs against a real PostgreSQL database. `tests/helpers.ts` has `Phone`, which
+  acts as one person's device, and ready-made trips with one or two families. Add to the file for that part.
+- Two tests cover every trip route: one tries it without an account, and one checks that changes use `changeTrip`. A new
+  route must pass both.
+- Also try the change in a real browser (Playwright), as an admin and as a second family, and once as somebody outside the
+  trip. Build first, then use `next start`. Check at 320px and 390px wide: no sideways scrolling, nothing cut off, and
+  every button at least 44px tall.
+- The browser scripts aren't kept in the repository. To run without real services, replace `fetch` for
+  `api.geoapify.com` in a file loaded with `NODE_OPTIONS=--require`, and point `EMAIL_SERVER` at a small local mail server
+  (`smtp://localhost:2525`). Repeated runs reach the app's own limit on tries: clear `login_attempts` in the local
+  database only.
+- Never use the live site or its database for tests.
+- The tests start new databases, so also run a new migration on a local database that already has data.

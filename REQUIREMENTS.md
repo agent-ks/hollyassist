@@ -6,7 +6,11 @@ This is the brief for Hollyassist, kept up to date with the app. Last updated Ja
 
 **Phase 1, built and online:** everything under Requirements. This includes signing in with an email address and a password (J1, J3, J6 to J8), which every screen needs.
 
-**Phase 2, built:** stays, saved lookups, weather (P2-R1), places nearby (P2-R2), checklist suggestions (P2-R3) and stay details (P2-R4) are built. **Not built yet:** A5 onwards under Suggested additions.
+**Phase 2, built and merged:** stays, saved lookups, weather (P2-R1), places nearby (P2-R2), checklist suggestions (P2-R3) and stay details (P2-R4).
+
+**Now:** the owner is testing every feature by hand. Nothing else is being built. **Not built yet:** A5 onwards under Suggested additions.
+
+**To ask for a correction or a new feature:** say what you saw or want, and on which screen. Nothing already written here needs repeating. Each requirement has a label, such as C4, that can be used to point at it.
 
 ## Choices made
 
@@ -54,6 +58,31 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **Trip admin:** the member who created the trip. They also belong to one of its families.
 - **Super admin:** the app owner, who can see every trip.
 
+## Where everything is
+
+| Screen | What is on it |
+| --- | --- |
+| My trips (the main screen) | Current, upcoming and completed trips, “Create a trip”, “Add to Home Screen”, and the account: change password and log out |
+| Create an account, Log in, Forgot password | Email address, emailed code and password |
+| Invite link | The trip’s name and dates, then “Your name”, the family to tap and “Join trip” |
+| Trip tab | Dates and currency, with “Edit trip” for the admin. Then rows that open a panel: Weather, Your stay, Nearby, Trip notes, Families, Invite people (admin), Your details, and Finish the trip or Reopen the trip (admin) |
+| Checklist tab | “Going” and “Returning”, the check-out time (returning only), a box to add items, “Suggested for your trip”, the shared list, the family’s own list, and the starter list while it is offered |
+| Expenses tab | “Add an expense”, then every expense with the family’s share |
+| Reports tab | The summary card to screenshot, “Send as a text message”, “Settle up” and “Settled payments” |
+| `/super` | Every trip and its report, read only, for the app owner |
+
+### Who can do what
+
+| Action | Who |
+| --- | --- |
+| Create a trip | Anyone with an account |
+| Edit the trip, add, edit or remove families, see the invite link, complete or reopen the trip, update weather and places | The trip admin |
+| Change stays and their details, trip notes, shared checklist items and ticks, answer suggestions, add expenses | Any member |
+| See or change private checklist items | Members of that family only. Not even the trip admin |
+| Change or delete an expense | Whoever added it, or the trip admin |
+| Mark a payment as settled, or undo it | Either family in it, or the trip admin |
+| Anything, on a completed trip | Read only for everyone. The admin can reopen it |
+
 ## Requirements
 
 ### Simple forms (applies to every screen)
@@ -80,15 +109,20 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Settle a different amount (optional) | The amount that was paid | Date, who marked it |
 | Your stay (optional, any time later) | Any of: address, stay name, check-in and check-out times, wifi name and password, safes or keys | Nothing |
 | Trip notes (optional) | Whatever they want to write | Nothing |
-| Edit a shared item | Item name | Who is bringing it: not decided |
+| Edit a checklist item | Any of: item name, who can see it, who is bringing it (shared items), also check when returning | What it already had |
+| Edit a trip | Any of: trip name, dates, currency | What it already had |
+| Edit a family | Any of: family name, adults, children | What it already had |
+| Your details | Their name on this trip, or their family | What they already had |
 
 ### Trip setup (trip admin)
 
 - **T1. Create a trip.** Anyone with an account can create a trip with a name, start date, end date and currency. They become the trip admin, enter their own name and add their own family.
-- **T2. Add families.** Only the trip admin can add, edit or remove families. Each has a name, number of adults and number of children. A family that has members or expenses cannot be deleted.
+- **T2. Add families.** Only the trip admin can add, edit or remove families. Each has a name, number of adults (1 to 30) and number of children (0 to 30). A family that has members or expenses cannot be deleted. Removing one deletes its private checklist items.
 - **T3. Invite by link.** Each trip has one invite URL that is hard to guess. The admin can copy it or send it through the phone’s share menu.
 - **T4. Complete the trip.** The admin can mark the trip complete, which makes it read only for everyone. If any balance is unsettled, warn the admin first. Nobody new can join while it is complete. The admin can reopen the trip.
 - **T5. Trip notes.** One optional box, opened from the trip screen, for the booking reference and general notes. The address, check-in time, wifi and keys are in “Your stay” (P2-R4). Any member can read and change it. If two people edit at once, the second is told instead of overwriting the first. The notes are not shown on the invite or to the super admin.
+
+- **T6. Edit the trip.** The admin can change the name, dates and currency. Changing the currency changes only the label, and never converts amounts. The currencies are AUD, NZD, GBP, EUR, USD, CAD, CHF, FJD, HKD, IDR, INR, MYR, SGD, THB, AED and ZAR, all shown with two decimal places.
 
 ### Joining and seeing trips (all members)
 
@@ -102,6 +136,8 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **J8. Forgotten password.** A “Forgot password?” link on the log-in screen emails a code, which sets a new password and logs out every other device. A code works for 15 minutes. “Change password” on the main screen works the same way.
 - **J9. Add to Home Screen.** A button on the main screen puts the app on a phone’s home screen, with its own icon and no browser bars. Android opens its own install window. iPhones do not allow that, so the button shows the steps instead. It is hidden once the app is open from the home screen.
 
+- **J10. Your details.** A member can correct their name on a trip, or the family they tapped when joining. They then see the new family’s private list and not the old one’s. Expenses they already added stay with the old family.
+
 ### Checklists (all members)
 
 - **C1. Shared checklist.** Any member can add items that every family on the trip can see and tick.
@@ -113,6 +149,8 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **C7. Starter checklist.** One tap adds eight common items, such as passports, medicines and phone chargers, to the member’s own family checklist. Items the family can already see on the going list are not repeated, and the ones that are easy to leave behind are marked for return. The button is offered until the family can see any of these items on its checklist.
 - **C8. Who is bringing it.** When editing a shared item on the going list, any member can tap the family that is bringing it, and every family sees the name under the item. It is optional and never asked for when adding. If that family is removed from the trip, the item stays with nobody chosen.
 
+- **C9. Edit or delete an item.** Anyone who can see an item can rename or delete it, after a confirmation for deleting. A private item can be made shared, but only the person who added a shared item can make it private. An item added in the return checklist always stays there.
+
 ### Expenses (all members)
 
 - **E1. Add an expense.** The member enters only the amount and what it was for. The date, payer and split are filled in as described in F2, and can be changed with a tap.
@@ -122,6 +160,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
   - **Per person**, using each family’s headcount, for all families or selected ones
   - **Kids only**, using each family’s number of children, for all families with children or selected ones
   - **One person**, a direct expense paid in full for a person in another family, or for that whole family. Their family owes all of it
+- **E5. Who can be the payer.** Any member, or a family as a whole if nobody in it has joined yet.
 - **E3. Preview.** Show each family’s share before saving.
 - **E4. Edit or delete.** The member who added an expense, or the trip admin, can change or delete it. Balances update at once.
 
@@ -156,7 +195,7 @@ These are labelled P2 because R1 to R9 are already used for reports.
 | P2-R3 | Checklist suggestions, described below | Built |
 | P2-R4 | Stay details, described below | Built |
 
-**Main idea:** the trip admin enters the stay. The server looks up weather and places once and saves them in the database, and every family sees the saved copy. Opening a screen never causes a lookup, except the forecast updates in P2-R1.
+**Main idea:** any member enters the stay. The server looks up weather and places once and saves them in the database, and every family sees the saved copy. Opening a screen never causes a lookup, except the forecast updates in P2-R1.
 
 ### Stays
 
@@ -184,7 +223,7 @@ These are labelled P2 because R1 to R9 are already used for reports.
 | Only dates change | Weather only |
 | A forecast update is due, and a member opens the trip | The forecast only (P2-R1) |
 | Families, headcounts, times, wifi or safes change | Nothing |
-| The admin taps “Update weather and places” | Both, at most once a day for each trip. Usual weather that is already saved is not looked up again |
+| The admin taps “Update weather and places”, in the Weather or Nearby panel | Both, at most once a day for each trip. Usual weather that is already saved is not looked up again |
 
 - The trip is saved first, and the lookup runs separately, so a slow provider never blocks saving.
 - Each lookup is claimed in the database first, so two phones cause one lookup.
@@ -359,6 +398,31 @@ The trip costs 1,200.00. The transfers are C pays A 300.00, then B pays A 220.00
 - **Ready for a mobile app:** keep the split, balance and transfer calculations in a separate module with no screen code, so React Native can reuse it. Until then, the app can be added to a phone’s home screen (J9).
 - **Not in this version:** mobile numbers and text messages, signing in with Google or Facebook, payments inside the app, several currencies in one trip, notifications and full offline use.
 
+### Limits
+
+| What | Limit |
+| --- | --- |
+| Names of trips, families, people, checklist items, expenses, stays, wifi, and safes or keys | 60 characters |
+| Address, wifi password, and a safe or key note | 200 characters |
+| Trip notes | 2,000 characters |
+| Stays on a trip, and safes or keys for a stay | 10 and 20 |
+| Password | At least 8 characters |
+| Emailed codes | 5 in 15 minutes and 10 a day for one address, 300 a day for everyone, and 5 tries for each code |
+| Log-in tries | 10 in 15 minutes for one address |
+| Address searches | 120 an hour for each person, 2,000 a day for everyone |
+
+## Known gaps
+
+These are not mistakes. Nobody has asked for them, and the app cannot do them yet.
+
+- A member cannot leave a trip or be removed from it, and a trip cannot be deleted.
+- The trip admin cannot hand the role to someone else, and there is one admin for each trip.
+- The invite link cannot be replaced with a new one.
+- An account’s email address cannot be changed, and an account cannot be deleted (A11).
+- Shop hours use the 24-hour clock, such as 08:00–18:00, while check-in and check-out times use am and pm.
+- Nothing is saved without a signal. What was typed stays on the screen to try again.
+- The automatic tests and browser checks don’t cover real iPhones and Android phones. The owner’s own testing does.
+
 ## Suggested additions
 
 A1 to A4 are built, and are now requirements above. The rest are not built yet.
@@ -398,7 +462,7 @@ A1 to A4 are built, and are now requirements above. The rest are not built yet.
 | Phase 2 | Checklist suggestions (P2-R3) | Done |
 | Phase 2 | Stay details (P2-R4) | Done |
 
-All the prompts are kept below as a record of what was asked at the time. The requirements above have changed since, so follow those where they differ.
+The first five prompts are kept below as a record of what was asked at the time. Later requests, including phase 2, were written straight into the requirements above. The requirements above have changed since, so follow those where they differ.
 
 ### Prompt 1: trips and invites
 
