@@ -16,7 +16,9 @@ export const GET = route(async (req: NextRequest, { params }: Context) => {
   const [trip, families, items, suggested] = await Promise.all([
     db.query<Omit<Checklist, "families" | "items">>(
       `select t.name as "tripName", t.end_date as "endDate", t.completed_at is not null as completed,
-              f.name as "familyName"
+              f.name as "familyName",
+              (select s.check_out_time from stays s where s.trip_id = t.id
+               order by s.check_in desc, s.added_order desc limit 1) as "checkOutTime"
        from trips t join families f on f.trip_id = t.id where t.id = $1 and f.id = $2`,
       [tripId, me.familyId],
     ),

@@ -3,9 +3,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DateFields, Defaults, Form, headcountText, Page, Steppers, TextField, Waiting } from "@/components/ui";
 import { LogIn } from "@/components/account";
-import { StayFields, staysToSave, type StayDraft } from "@/components/stay-fields";
+import { StayFields, staysToSave } from "@/components/stay-fields";
 import { CurrencyField } from "@/components/currency";
 import { request, useLive, useSave } from "@/lib/client";
+import type { StayDraft } from "@/lib/stays";
 import type { Me } from "@/lib/types";
 
 export default function NewTrip() {

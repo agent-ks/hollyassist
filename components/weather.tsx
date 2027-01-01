@@ -1,6 +1,7 @@
 "use client";
 import { Freshness, WeatherCredits } from "@/components/credits";
 import { today, weekday } from "@/lib/dates";
+import { stayName } from "@/lib/describe";
 import { stayByDay } from "@/lib/stays";
 import type { SavedDay, Trip } from "@/lib/types";
 import { weatherLine, type TripDay } from "@/lib/weather-words";
@@ -32,7 +33,7 @@ export function WeatherDays({ trip }: { trip: Trip }) {
         if (mine.length === 0) return null;
         return (
           <section key={stay.id}>
-            {trip.stays.length > 1 && <h3>{stay.address}</h3>}
+            {trip.stays.length > 1 && <h3>{stayName(stay)}</h3>}
             {stay.latitude === null && <p className="quiet">Weather is unavailable for this address.</p>}
             <Freshness lookup={stay.weather} what="weather" />
             {stay.weather && stay.weather.days.length > 0 && (

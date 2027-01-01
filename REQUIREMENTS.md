@@ -6,7 +6,7 @@ This is the brief for Hollyassist, kept up to date with the app. Last updated Ja
 
 **Phase 1, built and online:** everything under Requirements. This includes signing in with an email address and a password (J1, J3, J6 to J8), which every screen needs.
 
-**Phase 2, under way:** stays, saved lookups, weather (P2-R1), places nearby (P2-R2) and checklist suggestions (P2-R3) are built. The details of P2-R4 are still to be written down. **Not built yet:** that, and A5 onwards under Suggested additions.
+**Phase 2, built:** stays, saved lookups, weather (P2-R1), places nearby (P2-R2), checklist suggestions (P2-R3) and stay details (P2-R4) are built. **Not built yet:** A5 onwards under Suggested additions.
 
 ## Choices made
 
@@ -38,6 +38,8 @@ The original list left these open. The app uses the choice shown. To change one,
 | A search that found no shop, restaurant or gas station within 50 km | Counts as far away. A distance that isn’t by road counts as missing | P2-R3 |
 | Suggestions once the trip has started | Days and arrivals that have passed are ignored, and nothing is suggested after the last day | P2-R3 |
 | Taking off an item that is no longer needed | It can be suggested again if the weather turns | P2-R3 |
+| Who sees the Edit button for a stay | Every member, because every member can change every field | P2-R4 |
+| Two people editing a stay at once | The second is told, instead of overwriting the first | P2-R4 |
 | When rain is mentioned in the line | When a day’s chance of rain is 50% or more | P2-R1 |
 
 ## Product brief
@@ -60,12 +62,12 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **F2. Sensible defaults.** Fill in everything else automatically. Show the defaults as one short line that can be tapped to change, not as extra empty fields.
 - **F3. Fast entry.** Use taps instead of typing wherever possible: plus and minus buttons for numbers of people, buttons for families, and a number keypad for amounts. After a checklist item is added, keep the cursor ready for the next one.
 - **F4. One screen.** Each form fits on one phone screen with one main button. Anything can be edited later.
-- **F5. Uncrowded trip screen.** The trip screen is a short list of rows, such as Weather, Nearby, Trip notes and Families. Each row shows one short line, and tapping it opens the details or the form in a panel. New features on this screen add a row, not a section.
+- **F5. Uncrowded trip screen.** The trip screen is a short list of rows, such as Weather, Your stay, Nearby, Trip notes and Families. Each row shows one short line, and tapping it opens the details or the form in a panel. New features on this screen add a row, not a section.
 
 | Form | The person enters | Filled in automatically, can be changed |
 | --- | --- | --- |
 | Create a trip | Trip name, dates, their name, their family name | Currency AUD, 2 adults, 0 children. “Where are you staying?” is optional |
-| Where are you staying? (optional, part of creating or editing a trip) | A few letters of the address, then a tap on the right one | Location and time zone. Dates are asked for only when there are several stays |
+| Where are you staying? (optional, part of creating a trip) | A few letters of the address, then a tap on the right one | Location and time zone. Dates are asked for only when there are several stays |
 | Add a family | Family name | 2 adults, 0 children |
 | Join a trip | Tap their family | Their name, from their account |
 | Create an account | Their email address; then the emailed code, their name and a password | Name, if they joined a trip before accounts existed |
@@ -76,6 +78,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Add an expense | Amount, what it was for | Paid by them, today, split equally between all families |
 | Mark as settled | One tap on the transfer | Amount, date, who marked it |
 | Settle a different amount (optional) | The amount that was paid | Date, who marked it |
+| Your stay (optional, any time later) | Any of: address, stay name, check-in and check-out times, wifi name and password, safes or keys | Nothing |
 | Trip notes (optional) | Whatever they want to write | Nothing |
 | Edit a shared item | Item name | Who is bringing it: not decided |
 
@@ -85,7 +88,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **T2. Add families.** Only the trip admin can add, edit or remove families. Each has a name, number of adults and number of children. A family that has members or expenses cannot be deleted.
 - **T3. Invite by link.** Each trip has one invite URL that is hard to guess. The admin can copy it or send it through the phone’s share menu.
 - **T4. Complete the trip.** The admin can mark the trip complete, which makes it read only for everyone. If any balance is unsettled, warn the admin first. Nobody new can join while it is complete. The admin can reopen the trip.
-- **T5. Trip notes.** One optional box, opened from the trip screen, for the address, check-in time, booking reference and anything else. Any member can read and change it. If two people edit at once, the second is told instead of overwriting the first. The notes are not shown on the invite or to the super admin.
+- **T5. Trip notes.** One optional box, opened from the trip screen, for the booking reference and general notes. The address, check-in time, wifi and keys are in “Your stay” (P2-R4). Any member can read and change it. If two people edit at once, the second is told instead of overwriting the first. The notes are not shown on the invite or to the super admin.
 
 ### Joining and seeing trips (all members)
 
@@ -139,7 +142,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 
 - **S1. Private access.** The super admin page opens with a secret passcode kept in the server settings, never in the browser code. It stays open for 12 hours, and locks for 15 minutes after 10 wrong tries.
 - **S2. All trips.** List every trip with its admin, dates, families, status, total cost and unsettled amount.
-- **S3. Trip reports.** Open any trip’s reports, read only. Private family checklists, trip notes, invite links and email addresses are never sent to it.
+- **S3. Trip reports.** Open any trip’s reports, read only. Private family checklists, trip notes, stay details, invite links and email addresses are never sent to it.
 
 ## Phase 2 requirements
 
@@ -151,17 +154,17 @@ These are labelled P2 because R1 to R9 are already used for reports.
 | P2-R1 | Season, usual weather and forecast, described below | Built |
 | P2-R2 | Groceries, gas stations and restaurants near each stay, described below | Built |
 | P2-R3 | Checklist suggestions, described below | Built |
-| P2-R4 | To come from the owner | Not built |
+| P2-R4 | Stay details, described below | Built |
 
 **Main idea:** the trip admin enters the stay. The server looks up weather and places once and saves them in the database, and every family sees the saved copy. Opening a screen never causes a lookup, except the forecast updates in P2-R1.
 
 ### Stays
 
 - A trip can have none, one or several stays. A trip with none works as it did in phase 1.
-- “Where are you staying?” is one optional field when creating or editing a trip. It searches after 3 characters and a 300 ms pause, and the admin picks a result. The address is never asked for twice.
+- “Where are you staying?” is one optional field when creating a trip. After that, stays are changed under “Your stay” (P2-R4). It searches after 3 characters and a 300 ms pause, and the person picks a result. The address is never asked for twice.
 - The address, latitude, longitude and time zone are saved. All weather and distances use that point.
 - An address that is not found can be saved as typed. The app then says that weather and places are unavailable.
-- Only the trip admin can change stays. Only joined members can see them, so they are not on the invite or sent to the super admin.
+- Any member can change stays. Only joined members can see them, so they are not on the invite or sent to the super admin.
 - One stay covers the whole trip. With several, each has a check-in and a check-out date, and they cannot overlap. Each day uses the stay where the group sleeps that night, and the last day uses the last stay. Gaps use the previous stay, or the next if there is none.
 
 ### Providers
@@ -275,7 +278,7 @@ A wet day has a forecast rain chance of 50% or more, or rain on 40% or more of p
 | Nearest gas station to the last stay is a drive of 20 km or more | Fill the tank before the drive home | Return only |
 | 5 nights or more | Laundry detergent | No |
 
-- The 6 pm limit becomes 2 hours after check-in once a check-in time is known. The app doesn’t ask for that time yet.
+- If the stay has a check-in time (P2-R4), the 6 pm limit becomes 2 hours after it.
 - With several stays, weather rules run once for the trip. Place rules run for each stay, and name it.
 
 **Display and accepting.**
@@ -292,6 +295,26 @@ A wet day has a forecast rain chance of 50% or more, or rain on 40% or more of p
 - Unanswered suggestions are updated, added or removed.
 - Accepted items are never changed or removed by the app. If one isn’t ticked and is no longer needed, it asks once, such as “The forecast now looks dry. Still need this?”, with Keep and Remove. Missing data never causes the question.
 - Declined ones stay hidden. One that was declined on the usual weather is offered once more if the forecast supports it.
+
+### P2-R4. Stay details
+
+Plain text notes about each stay. Every field is optional, can be added at any time, and is not on the create trip form.
+
+- **Fields:** address, stay name, check-in and check-out time in the stay’s local time, wifi name, wifi password, and one or more safes or keys, each with a name and a text note, such as “Front door key box: 4821”. “Add another stay” repeats them.
+- Everything is saved as normal text, without encryption or extra security steps. The same sign-in and trip checks apply as for the rest of the trip.
+- Every member can see, add, change and delete any field, until the trip is completed. Then the details can still be read.
+- The details are never sent to a provider, an invite or the super admin.
+
+**Display.**
+
+- A “Your stay” row on the trip screen, such as “Beach house. Check in from 3:00 pm”, then “Beach house. Check out by 10:00 am” from the day before leaving. On a one-night stay, the arrival day still shows the check-in time.
+- Tapping it opens every detail in plain view, without the empty fields. One Edit button opens all the fields on one form.
+- Tapping the address, the wifi password, or a safe or key note copies it and briefly shows “Copied”. Each has a small copy icon.
+- “Open in Google Maps” is a normal web link below the address.
+- With several stays, there is one card for each, with the current or next first.
+- The last stay’s check-out time is at the top of the return checklist, as text and not an item.
+
+**Older trip notes.** An address or a check-in time written in the trip notes was moved to the first stay once, when this was added. Only a whole line that was clearly one of them was moved. Anything unclear stays in the notes, and so does an address that differs from the stay’s.
 
 ### Credits
 
@@ -345,7 +368,7 @@ A1 to A4 are built, and are now requirements above. The rest are not built yet.
 | A1 | Starter checklist: add common items such as passports, chargers and medicines in one tap | Saves typing before the first trip | Built: C7 |
 | A2 | “Who is bringing it”: assign a shared item to a family | Stops two families bringing the same thing | Built: C8 |
 | A3 | Share the settlement summary as a text message | Families can settle without opening the app | Built: R10 |
-| A4 | Trip notes: address, check-in time, booking reference | Everyone has the key details in one place | Built: T5 |
+| A4 | Trip notes: booking reference and general notes | Everyone has the key details in one place | Built: T5 |
 | A5 | Expense categories, such as food, travel and stay | Shows where the money went | Next |
 | A6 | Copy a checklist from an earlier trip | Pays off from the second trip | Next |
 | A7 | Export expenses to a spreadsheet file | Gives you a backup outside the app | Next |
@@ -373,7 +396,7 @@ A1 to A4 are built, and are now requirements above. The rest are not built yet.
 | Phase 2 | Groceries, gas stations and restaurants nearby (P2-R2) | Done |
 | Asked for later | Uncrowded trip screen, with details in panels (F5) | Done |
 | Phase 2 | Checklist suggestions (P2-R3) | Done |
-| Phase 2 | P2-R4 | Waiting for its details |
+| Phase 2 | Stay details (P2-R4) | Done |
 
 All the prompts are kept below as a record of what was asked at the time. The requirements above have changed since, so follow those where they differ.
 

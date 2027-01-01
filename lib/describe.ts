@@ -24,6 +24,18 @@ export function balanceText(balance: number, extra: number) {
 /** The first part of an address, where there is little room. */
 export const shortAddress = (address: string) => address.split(",")[0];
 
+/** What to call a stay where there is little room. */
+export const stayName = ({ name, address }: { name: string; address: string }) => name || shortAddress(address) || "Your stay";
+
+/** "3:00 pm" for "15:00". */
+export function timeText(time: string): string {
+  const [hours, minutes] = time.split(":");
+  return `${Number(hours) % 12 || 12}:${minutes} ${Number(hours) < 12 ? "am" : "pm"}`;
+}
+
+/** A plain web address. Nothing is sent to Google unless it is tapped. */
+export const googleMaps = (query: string) => `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query })}`;
+
 /** Such as "400 m", "4 km" or "4 km straight line". */
 export function distanceText({ metres, straight }: { metres: number; straight: boolean }) {
   const distance = metres < 950 ? `${Math.max(50, Math.round(metres / 50) * 50)} m` : `${Math.round(metres / 1000)} km`;

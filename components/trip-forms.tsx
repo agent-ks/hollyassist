@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { StayFields, staysToSave, type StayDraft } from "@/components/stay-fields";
 import { CurrencyField } from "@/components/currency";
 import { DateFields, Defaults, FamilyPicker, Form, headcountText, Steppers, TextField } from "@/components/ui";
 import { request, useSave } from "@/lib/client";
@@ -11,7 +10,6 @@ type Done = { onDone: () => Promise<void>; onCancel: () => void };
 export function TripForm({ trip, onDone, onCancel }: { trip: Trip } & Done) {
   const [name, setName] = useState(trip.name);
   const [dates, setDates] = useState({ startDate: trip.startDate, endDate: trip.endDate });
-  const [stays, setStays] = useState<StayDraft[]>(trip.stays);
   const [currency, setCurrency] = useState(trip.currency);
   const { saving, error, save } = useSave();
   return (
@@ -22,14 +20,14 @@ export function TripForm({ trip, onDone, onCancel }: { trip: Trip } & Done) {
       onCancel={onCancel}
       onSave={() =>
         save(async () => {
-          await request(`/api/trips/${trip.id}`, "PATCH", { name, ...dates, currency, stays: staysToSave(stays) });
+          await request(`/api/trips/${trip.id}`, "PATCH", { name, ...dates, currency });
           await onDone();
         })
       }
     >
       <TextField label="Trip name" value={name} onChange={setName} />
       <DateFields start={dates.startDate} end={dates.endDate} onChange={(startDate, endDate) => setDates({ startDate, endDate })} />
-      <StayFields tripId={trip.id} {...dates} value={stays} onChange={setStays} />
+      {trip.stays.length > 1 && <p className="quiet">If the dates change, check the dates under “Your stay” too.</p>}
       <CurrencyField value={currency} onChange={setCurrency} />
     </Form>
   );

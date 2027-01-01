@@ -61,6 +61,12 @@ export function TextField(props: {
   onChange: (value: string) => void;
   autoFocus?: boolean;
   autoComplete?: string;
+  autoCapitalize?: string;
+  autoCorrect?: string;
+  spellCheck?: boolean;
+  placeholder?: string;
+  maxLength?: number;
+  optional?: boolean;
 }) {
   return (
     <label className="field">
@@ -69,12 +75,15 @@ export function TextField(props: {
         type="text"
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
-        maxLength={MAX_NAME}
+        maxLength={props.maxLength ?? MAX_NAME}
+        placeholder={props.placeholder}
         autoFocus={props.autoFocus}
         autoComplete={props.autoComplete ?? "off"}
-        autoCapitalize="words"
+        autoCapitalize={props.autoCapitalize ?? "words"}
+        autoCorrect={props.autoCorrect}
+        spellCheck={props.spellCheck}
         enterKeyHint="done"
-        required
+        required={!props.optional}
       />
     </label>
   );
@@ -235,7 +244,7 @@ export function Form(props: {
   );
 }
 
-const copyText = (text: string) =>
+export const copyText = (text: string) =>
   navigator.clipboard.writeText(text).then(() => true, () => false);
 
 /** Sends a message through the phone's share menu, or copies it where there isn't one. */

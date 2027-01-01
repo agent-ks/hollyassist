@@ -1,7 +1,7 @@
 // The fixed rules that suggest checklist items from what is already saved. No screen, server or database code, and no
 // outside calls. A rule whose data is missing is "unknown": it suggests nothing, and never says an item isn't needed.
 import { todayIn, weekday } from "./dates";
-import { distanceText, shortAddress } from "./describe";
+import { distanceText, stayName } from "./describe";
 import { closesAt } from "./hours";
 import { MAX_NAME, NEARBY_KM } from "./options";
 import { stayByDay } from "./stays";
@@ -12,8 +12,7 @@ export type People = { adults: number; children: number };
 export type Facts = {
   startDate: string;
   endDate: string;
-  /** "checkInTime", such as "15:00", is used if it is known. The app doesn't ask for it yet. */
-  stays: (Pick<Stay, "id" | "address" | "latitude" | "timeZone" | "checkIn" | "checkOut" | "weather" | "places"> & { checkInTime?: string | null })[];
+  stays: Pick<Stay, "id" | "name" | "address" | "checkInTime" | "latitude" | "timeZone" | "checkIn" | "checkOut" | "weather" | "places">[];
 };
 
 export type Suggestion = {
@@ -202,7 +201,7 @@ export function runRules(facts: Facts, people: People, now = new Date()): Ruled[
 
   const visited = [...new Set(order.map((d) => d.stayId))].map((id) => byId.get(id)!);
   const near = (kind: keyof typeof FAR, stay: (typeof stays)[number], what: string) => {
-    const where = shortAddress(stay.address);
+    const where = stayName(stay);
     const places = stay.places?.data?.filter((p) => p.kind === kind);
     // Without every driving distance, a closer one could be missed.
     if (!places || places.some((p) => p.straight)) return { needed: "unknown" } as const;
@@ -212,7 +211,7 @@ export function runRules(facts: Facts, people: People, now = new Date()): Ruled[
     return { needed, reason: `The nearest ${what} to ${where} is a ${distanceText({ metres, straight: false })} drive.`, gone: `There is a closer ${what} now.` } as const;
   };
   for (const stay of visited) {
-    const where = shortAddress(stay.address);
+    const where = stayName(stay);
     const arrival = stay.checkIn ?? startDate;
     const ahead = arrival >= todayAt(stay);
     /** The stay goes in the name too if there are several, so the checklist says which one it is for. */

@@ -51,7 +51,7 @@ function NotesForm({ trip, refresh, onDone, onCancel }: Props & { onCancel: () =
         aria-label="Trip notes"
         rows={5}
         maxLength={MAX_NOTES}
-        placeholder={"Address\nCheck-in time\nBooking reference"}
+        placeholder="Booking reference, and anything else"
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
         autoFocus

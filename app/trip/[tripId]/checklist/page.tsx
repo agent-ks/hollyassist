@@ -9,6 +9,7 @@ import { Choice, Completed, Page, Stale, TripTabs, Waiting } from "@/components/
 import { request, useLive, type RequestError } from "@/lib/client";
 import { STARTER_ITEMS } from "@/lib/options";
 import { returnFirst, today } from "@/lib/dates";
+import { timeText } from "@/lib/describe";
 import type { Checklist, ChecklistItem, Leg } from "@/lib/types";
 
 export default function ChecklistPage() {
@@ -64,6 +65,7 @@ export default function ChecklistPage() {
           setEditing("");
         }}
       />
+      {leg === "return" && list.checkOutTime && <p className="check-out">Check out by {timeText(list.checkOutTime)}</p>}
       {list.completed ? <Completed /> : <AddItem url={url} leg={leg} familyName={list.familyName} onAdded={refresh} />}
       <Suggestions key={leg} url={url} suggestions={list.suggestions.filter((s) => s.onGoing === (leg === "going"))} refresh={refresh} />
       {tickError && <p className="error" role="alert">{tickError}</p>}

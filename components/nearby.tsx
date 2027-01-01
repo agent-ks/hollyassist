@@ -3,10 +3,10 @@ import { useState } from "react";
 import { Freshness, PlacesCredits } from "@/components/credits";
 import { Choice } from "@/components/ui";
 import { todayIn, weekday } from "@/lib/dates";
-import { distanceText, listedHours, shortAddress } from "@/lib/describe";
+import { distanceText, googleMaps, listedHours, stayName } from "@/lib/describe";
 import { hoursOn, isOpen } from "@/lib/hours";
 import { NEARBY_KM, PLACE_KINDS } from "@/lib/options";
-import { stayByDay } from "@/lib/stays";
+import { currentStay, stayByDay } from "@/lib/stays";
 import type { SavedPlace, Stay, Trip } from "@/lib/types";
 
 const nearest = (places: SavedPlace[], kind: string) =>
@@ -14,13 +14,6 @@ const nearest = (places: SavedPlace[], kind: string) =>
 
 const todayAt = (stay: Stay) => todayIn(stay.timeZone ?? "UTC");
 const tripDaysOf = (trip: Trip) => stayByDay(trip.startDate, trip.endDate, trip.stays);
-
-/** The stay for today, or the next one. After the trip, the last one. */
-function currentStay(trip: Trip): Stay {
-  const days = tripDaysOf(trip);
-  const byId = (id: string) => trip.stays.find((s) => s.id === id)!;
-  return byId((days.find((d) => d.date >= todayAt(byId(d.stayId))) ?? days.at(-1)!).stayId);
-}
 
 /** Such as "Groceries 4 km, Gas 6 km, Restaurant 1 km". Null without a known stay. */
 export function nearbySummary(trip: Trip): string | null {
@@ -46,7 +39,7 @@ export function NearbyPlaces({ trip }: { trip: Trip }) {
   return (
     <>
       {trip.stays.length > 1 && (
-        <Choice label="Stay" value={stay.id} options={trip.stays.map((s): [string, string] => [s.id, shortAddress(s.address)])} onChange={setPicked} />
+        <Choice label="Stay" value={stay.id} options={trip.stays.map((s): [string, string] => [s.id, stayName(s)])} onChange={setPicked} />
       )}
       <Freshness lookup={stay.places} what="places" />
       {stay.latitude === null && <p className="quiet">Places are unavailable for this address.</p>}
@@ -77,7 +70,7 @@ function Place({ place: p, day, timeZone }: { place: SavedPlace; day: string | n
       </span>
       {p.address && <small>{p.address}</small>}
       <small><Hours hours={p.openingHours} day={day} timeZone={timeZone} /></small>
-      <a href={`https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query })}`} target="_blank" rel="noopener noreferrer">
+      <a href={googleMaps(query)} target="_blank" rel="noopener noreferrer">
         Check on Google Maps
       </a>
     </li>
