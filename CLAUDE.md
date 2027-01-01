@@ -8,6 +8,8 @@ language and give click-by-click steps for anything they must do themselves.
 
 - Prompts 1 to 5 and all of phase 2 are built, merged and online at
   <https://hollyassist-umber.vercel.app>. The owner is testing by hand, so expect corrections and small features.
+- Phase 3 is under way: P3-R1 to P3-R6 in `REQUIREMENTS.md`, in order, with one pull request each. **Stop after each one
+  and ask the owner to approve and merge it before starting the next.** Update its status in the same pull request.
 - The owner shouldn't have to repeat anything. Before asking them, look in `REQUIREMENTS.md`: "Where everything is" turns
   the words on a screen into a place, "Choices made" says what was already decided and why, and "Known gaps" lists what
   was never asked for.
@@ -78,6 +80,8 @@ language and give click-by-click steps for anything they must do themselves.
 - Stays go only to joined members: never to an invite or to `/super`. Show the providers' linked credits beside their data.
 - `lib/money.ts`: every money calculation, in whole cents, with no screen, server or database code. Screens and server
   both use it; never repeat a calculation elsewhere.
+- Custom splits are saved as `percent` or `amount` in `expenses.split`. The phone sends the typed numbers (`custom`), and
+  `customShares` in `lib/money.ts` works out the shares on both sides. `expense_shares.percent` is in hundredths.
 - `lib/trips.ts`: every change to a trip runs inside `changeTrip`, which refuses changes to a completed trip and lets
   one change happen at a time. A test checks that every route that changes a trip uses it.
 - `lib/describe.ts`: the words for how an expense was split, used wherever a split is shown.

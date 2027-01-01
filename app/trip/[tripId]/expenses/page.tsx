@@ -52,7 +52,7 @@ export default function ExpensesPage() {
                 <div className="card-head">
                   <p className="quiet">
                     {shortDate(e.date)} · Paid by {e.paidByName ? `${e.paidByName} (${familyName(e.paidByFamilyId)})` : familyName(e.paidByFamilyId)}
-                    {(e.split === "direct" || e.split === "kids") && <><br />{expenseSplitText(e, money.families)}</>}
+                    {e.split !== "equal" && e.split !== "person" && <><br />{expenseSplitText(e, money.families)}</>}
                     <br />
                     {familyName(me.familyId)} share: {formatAmount(e.shares[me.familyId] ?? 0)}
                   </p>

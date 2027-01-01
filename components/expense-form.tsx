@@ -4,7 +4,10 @@ import { AmountField, Choice, Defaults, Form, TextField } from "@/components/ui"
 import { request, useSave } from "@/lib/client";
 import { shortDate, today } from "@/lib/dates";
 import { splitText } from "@/lib/describe";
-import { canShare, formatAmount, parseAmount, splitAmount, type Split } from "@/lib/money";
+import {
+  canShare, customShares, customTotal, formatAmount, formatPercent, isCustom, parseAmount, parseShare, splitAmount, withSign,
+  type CustomSplit, type Split,
+} from "@/lib/money";
 import type { Expense, Money, Payer } from "@/lib/types";
 
 /** Adds an expense, or edits one when it is given. */
@@ -25,13 +28,22 @@ export function ExpenseForm(props: {
   const [split, setSplit] = useState<Split>(expense?.split ?? "equal");
   // The families left out, so one added to the trip meanwhile is included.
   const [without, setWithout] = useState<string[]>(
-    !expense || expense.allFamilies || expense.split === "direct"
+    !expense || expense.allFamilies || expense.split === "direct" || isCustom(expense.split)
       ? []
       : canShare(expense.split, families).filter((f) => !(f.id in expense.shares)).map((f) => f.id),
   );
   const [paidFor, setPaidFor] = useState(
     expense?.split === "direct" ? (expense.paidForMemberId ?? Object.keys(expense.shares)[0]) : "",
   );
+  // What was typed for each family. Kept apart, so switching between % and amounts loses nothing.
+  const [typedShares, setTypedShares] = useState<Record<CustomSplit, Record<string, string>>>(() => {
+    const filled = (from?: Record<string, number> | null) =>
+      Object.fromEntries(Object.entries(from ?? {}).map(([id, n]) => [id, String(n / 100)]));
+    return {
+      percent: filled(expense?.percents),
+      amount: expense?.split === "amount" ? Object.fromEntries(Object.entries(expense.shares).map(([id, n]) => [id, formatAmount(n)])) : {},
+    };
+  });
   const { saving, error, save } = useSave();
 
   // Each member can pay, and so can a family with nobody using the app.
@@ -55,11 +67,18 @@ export function ExpenseForm(props: {
   const options: [Split, string][] = [["equal", "Equally"], ["person", "Per person"]];
   if (split === "kids" || canShare("kids", families).length) options.push(["kids", "Kids only"]);
   if (direct || families.length > 1) options.push(["direct", "One person"]);
-  const shares = amount && sharing.length ? splitAmount(amount, split, sharing) : null;
+  const custom = isCustom(split) ? split : null;
+  if (custom || families.length > 1) options.push([custom ?? "percent", "Custom"]);
+  const values = custom && Object.fromEntries(families.map((f) => [f.id, parseShare(typedShares[custom][f.id] ?? "")]));
+  const readable = !values || Object.values(values).every((v) => v !== null);
+  const given = values && readable ? (values as Record<string, number>) : null;
+  const shares = !amount ? null
+    : custom ? given && customShares(amount, custom, given, families)
+    : sharing.length ? splitAmount(amount, split, sharing) : null;
 
   const when = date === today() ? "today" : date && shortDate(date);
   const receiverName = sharing[0]?.members.find((m) => m.id === receiver?.memberId)?.name;
-  const how = splitText(split, sharing, sharing.length === families.length, direct ? receiverName : null);
+  const how = custom ? `Custom split, by ${custom === "percent" ? "%" : "amount"}` : splitText(split, sharing, sharing.length === families.length, direct ? receiverName : null);
   const summary = `Paid by ${paidBy?.label ?? "…"}, ${when}. ${how}.`;
 
   const submit = () =>
@@ -71,7 +90,8 @@ export function ExpenseForm(props: {
         id, amount, description, date, split,
         payer: { memberId: paidBy.memberId, familyId: paidBy.familyId },
         paidFor: receiver && direct ? { memberId: receiver.memberId, familyId: receiver.familyId } : undefined,
-        familyIds: direct || allFamilies ? null : sharing.map((f) => f.id),
+        custom: given ?? undefined,
+        familyIds: direct || custom || allFamilies ? null : sharing.map((f) => f.id),
       };
       await (expense ? request(`${url}/${id}`, "PATCH", body) : request(url, "POST", body));
       await onDone();
@@ -89,7 +109,7 @@ export function ExpenseForm(props: {
       button={expense ? "Save expense" : "Add expense"}
       saving={saving}
       error={error}
-      disabled={!direct && sharing.length === 0}
+      disabled={custom ? !shares : !direct && sharing.length === 0}
       onSave={submit}
       onCancel={props.onCancel}
     >
@@ -118,7 +138,7 @@ export function ExpenseForm(props: {
               {receivers.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
             </select>
           </label>
-        ) : (
+        ) : !custom && (
           <div className="toggles" role="group" aria-label="Shared by">
             {available.map((f) => (
               <button
@@ -132,11 +152,32 @@ export function ExpenseForm(props: {
             ))}
           </div>
         )}
-        {!direct && sharing.length === 0 && (
+        {!direct && !custom && sharing.length === 0 && (
           <p className="error">{available.length ? "Tap at least one family to share it." : "No family on this trip has children."}</p>
         )}
       </Defaults>
-      {shares && (
+      {custom && (
+        <fieldset>
+          <legend>Each family’s share</legend>
+          <Choice label="Share by" options={[["percent", "%"], ["amount", "Amount"]]} value={custom} onChange={setSplit} />
+          {families.map((f) => (
+            <label className="share-field" key={f.id}>
+              <span>{f.name}{custom === "percent" && shares && <small>{formatAmount(shares[f.id] ?? 0)}</small>}</span>
+              <input
+                type="text"
+                inputMode="decimal"
+                placeholder="0"
+                value={typedShares[custom][f.id] ?? ""}
+                onChange={(e) => setTypedShares((t) => ({ ...t, [custom]: { ...t[custom], [f.id]: e.target.value } }))}
+                autoComplete="off"
+                maxLength={16}
+              />
+            </label>
+          ))}
+          <Left split={custom} amount={amount} values={given} currency={money.currency} />
+        </fieldset>
+      )}
+      {shares && !custom && (
         <table className="shares" aria-label="Each family’s share">
           <tbody>
             {families.map((f) => (
@@ -153,4 +194,20 @@ export function ExpenseForm(props: {
       )}
     </Form>
   );
+}
+
+/** What is still to be shared, as the person types. */
+function Left({ split, amount, values, currency }: {
+  split: CustomSplit; amount: number | null; values: Record<string, number> | null; currency: string;
+}) {
+  const show = (n: number) => (split === "percent" ? formatPercent(n) : withSign(n, currency));
+  const message = (): [string, boolean] => {
+    if (!values) return ["Use numbers such as 20 or 33.33, with up to 2 decimals.", false];
+    if (split === "amount" && !amount) return ["Enter the full amount at the top first.", false];
+    const left = customTotal(split, amount ?? 0) - Object.values(values).reduce((a, b) => a + b, 0);
+    if (left === 0) return [split === "percent" ? "Adds up to 100%" : `Adds up to ${show(amount!)}`, true];
+    return [left > 0 ? `${show(left)} left` : `${show(-left)} too much`, false];
+  };
+  const [text, right] = message();
+  return <p className={right ? "left right" : "left"} role="status">{text}</p>;
 }

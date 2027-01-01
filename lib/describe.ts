@@ -1,4 +1,4 @@
-import { formatAmount } from "./money";
+import { formatAmount, formatPercent, isCustom } from "./money";
 import type { Expense, Report } from "./types";
 
 /** "Split equally: all families", "Split between the kids: Chen, Diaz" or "All of it for Bo (Chen)". */
@@ -11,6 +11,10 @@ export function splitText(split: Expense["split"], sharing: { name: string }[], 
 
 export function expenseSplitText(expense: Expense, families: Report["families"]) {
   const sharing = families.filter((f) => f.id in expense.shares);
+  if (isCustom(expense.split)) {
+    const { percents, shares } = expense;
+    return `Custom split: ${sharing.map((f) => `${f.name} ${percents ? formatPercent(percents[f.id]) : formatAmount(shares[f.id])}`).join(", ")}`;
+  }
   return splitText(expense.split, sharing, sharing.length === families.length, expense.paidForName);
 }
 

@@ -8,7 +8,9 @@ This is the brief for Hollyassist, kept up to date with the app. Last updated Ja
 
 **Phase 2, built and merged:** stays, saved lookups, weather (P2-R1), places nearby (P2-R2), checklist suggestions (P2-R3) and stay details (P2-R4).
 
-**Now:** the owner is testing every feature by hand. Nothing else is being built. **Not built yet:** A5 onwards under Suggested additions.
+**Phase 3, under way:** six requirements, built one at a time. P3-R1, the custom expense split, is built. P3-R2 to P3-R6 are written down below and not built yet.
+
+**Not asked for yet:** A5 onwards under Suggested additions, except A9, which became P3-R1.
 
 **To ask for a correction or a new feature:** say what you saw or want, and on which screen. Nothing already written here needs repeating. Each requirement has a label, such as C4, that can be used to point at it.
 
@@ -44,6 +46,7 @@ The original list left these open. The app uses the choice shown. To change one,
 | Taking off an item that is no longer needed | It can be suggested again if the weather turns | P2-R3 |
 | Who sees the Edit button for a stay | Every member, because every member can change every field | P2-R4 |
 | Two people editing a stay at once | The second is told, instead of overwriting the first | P2-R4 |
+| How money is written in “$35.00 left” | With the sign of the trip’s currency, such as $ or €. Everywhere else keeps the code, such as AUD | P3-R1 |
 | When rain is mentioned in the line | When a day’s chance of rain is 50% or more | P2-R1 |
 
 ## Product brief
@@ -105,6 +108,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Add a checklist item | Item name | Shared with all families, not marked for return |
 | Add a return item | Item name | Shared with all families, return only |
 | Add an expense | Amount, what it was for | Paid by them, today, split equally between all families |
+| Split an expense by custom shares (optional) | A percentage or an amount for each family | Blank means zero |
 | Mark as settled | One tap on the transfer | Amount, date, who marked it |
 | Settle a different amount (optional) | The amount that was paid | Date, who marked it |
 | Your stay (optional, any time later) | Any of: address, stay name, check-in and check-out times, wifi name and password, safes or keys | Nothing |
@@ -154,13 +158,14 @@ Hollyassist is a small web app for families going on holiday together. They shar
 ### Expenses (all members)
 
 - **E1. Add an expense.** The member enters only the amount and what it was for. The date, payer and split are filled in as described in F2, and can be changed with a tap.
-- **E2. Choose the split.** Each expense uses one of five splits:
+- **E2. Choose the split.** Each expense uses one of six splits:
   - **Equally between all families**
   - **Equally between selected families**
   - **Per person**, using each family’s headcount, for all families or selected ones
   - **Kids only**, using each family’s number of children, for all families with children or selected ones
   - **One person**, a direct expense paid in full for a person in another family, or for that whole family. Their family owes all of it
 - **E5. Who can be the payer.** Any member, or a family as a whole if nobody in it has joined yet.
+  - **Custom**, a percentage or an exact amount typed for each family (P3-R1)
 - **E3. Preview.** Show each family’s share before saving.
 - **E4. Edit or delete.** The member who added an expense, or the trip admin, can change or delete it. Balances update at once.
 
@@ -359,12 +364,123 @@ Plain text notes about each stay. Every field is optional, can be added at any t
 
 The opened sections, and an opened suggestion that uses the data, show these in small text, all linked: “Weather data by Open-Meteo.com” with “CC BY 4.0”, “Powered by Geoapify” and “© OpenStreetMap contributors”.
 
+## Phase 3 requirements
+
+Given by the owner on Jan 1, 2027. They are built in this order, **one pull request each**, and the owner merges one before the next is started. “Organiser” means the trip admin. Ask the owner before adding any paid service. After all six, the full tests are run and every new screen is checked at phone width.
+
+| Label | Requirement | Status |
+| --- | --- | --- |
+| P3-R1 | Custom expense split | Built |
+| P3-R2 | Personal expenses | Not built |
+| P3-R3 | Receipt photos | Not built |
+| P3-R4 | Trip summary for each family, as a PDF and by email | Not built |
+| P3-R5 | Trip templates | Not built |
+| P3-R6 | “My year” report, and roles on each trip | Not built |
+
+### P3-R1. Custom expense split
+
+- The earlier splits and the default stay as they are. “Custom” is one more choice, with a switch between “%” and “Amount”. It is offered when a trip has two or more families.
+- It lists all families, each with one number field. Blank means zero. With “%”, each family’s money is shown beside its name once everything adds up.
+- What is left is shown as the person types, such as “20% left”, “$35.00 left” or “$5.00 too much”. Saving is possible only at exactly 100% or the full amount, and the server checks this too.
+- Percentages have up to 2 decimals. Money is in whole cents. Leftover cents go one at a time, in the order families were added, to families with a share above zero.
+- If the total changes later, a % split is worked out again. For an amount split, the form shows what is left or too much, and the amounts must be corrected before saving.
+- Switching between “%” and “Amount” keeps what was typed in each. Editing a custom expense opens its numbers straight away.
+- The split is shown in the expense list and wherever the working behind a figure is shown, such as “Custom split: Lopez 60%, Chen 40%”.
+- A family added to the trip later has no share until the expense is edited.
+
+### P3-R2. Personal expenses (not built)
+
+So that a family can record its full cost for a trip.
+
+- On the add expense form, a simple choice: “Shared” (default) or “Personal, just my family”.
+- A personal expense needs only an amount and what it was for. Hide the split and payer options.
+- Only members of that family can see, add, edit or delete it, enforced by the server. Never show it to other families, the organiser or the super admin.
+- Personal expenses never change shared trip cost, balances, transfers or settlements.
+- In reports, a “My family’s trip cost” section shows three separate figures: our share of shared expenses, our personal expenses, and our total. Tapping a figure shows the expenses behind it.
+- Personal expenses are listed separately from shared ones, with a clear “Personal” label.
+- If someone changes an expense from shared to personal, warn that it will disappear for other families and change balances. Allow this only for an expense paid by their own family, and only if they could already edit it.
+- A completed trip stays read only, including personal expenses.
+- **Test:** another family, the organiser and the super admin cannot get personal expenses from the server, and adding one leaves every shared figure unchanged.
+
+### P3-R3. Receipt photos (not built)
+
+- On the add and edit expense forms, “Attach receipt”: take a photo or choose an image, up to 3 for each expense. Never required.
+- Save the expense even if an upload fails, say so, and offer a retry.
+- Shrink each photo before upload to about 1600 pixels on the longest side, keep it readable, and remove location data.
+- Accept images only, and check type and size on the server.
+- A small receipt icon in the expense list. Tapping it opens the photo full screen.
+- Anyone who can edit the expense can add or remove its receipts. Deleting an expense deletes its photos.
+- All families on the trip can see receipts on shared expenses. Only the person’s own family can see receipts on personal expenses.
+- Keep photos in private storage and serve them only after an access check, never from a public link. Use the current hosting provider’s storage if it has it, and tell the owner its free limit.
+- **Test:** people outside the trip cannot open a receipt, another family cannot open a personal receipt, and a large phone photo uploads at phone width.
+
+### P3-R4. Trip summary for each family (not built)
+
+**Content.**
+
+- Trip name, dates, stay address and families.
+- Shared expenses, the same for every family: date, description, amount, payer, split and each family’s share.
+- What each family paid, its share, its balance, the transfers and what has been settled.
+- “Your family only”: its personal expenses, its share of shared expenses, and its total trip cost.
+- Mark expenses that have a receipt, but do not include the photos.
+- Never include wifi passwords, safe or key notes, or private checklists.
+
+**PDF.**
+
+- Any member can tap “Download summary” at any time and gets their own family’s copy.
+- If balances are not settled, mark it “Not final: some payments are outstanding”.
+- Clean and readable on a phone and when printed on A4.
+
+**Email.**
+
+- When every balance is settled, show the organiser “Email summary to all families”. Nothing is sent until they tap it and confirm the list of people.
+- Send to the sign-in email of every joined member. Each person gets only their own family’s PDF, in a separate email, so addresses are not shared.
+- Show families with no registered email, so the organiser knows who was missed.
+- Show sent or failed for each person, and allow a retry for failures only. Prevent double sending from repeated taps.
+- Recommend one email service with a free plan, tell the owner its limits and setup steps, and **wait for a yes before adding it**. Build the PDF meanwhile.
+- **Test:** the PDF matches the app’s reports, no family’s copy contains another family’s personal expenses, and tests use a fake email sender.
+
+### P3-R5. Trip templates (not built)
+
+- On a trip they organise, including a completed one, the organiser can tap “Save as template” and give it a name.
+- Copy: shared checklist items, return items and their settings, the organiser’s own family checklist, currency, and family names with adult and child numbers.
+- Do not copy: members, emails, other families’ private checklists, ticks, expenses, receipts, settlements, dates, stays, wifi or safe details, weather, places or weather suggestions.
+- When creating a trip, offer “Start from a template”. The organiser enters a name and dates, and can untick families or checklists they do not want.
+- Families join the new trip with its own new invite link.
+- A template is a separate copy, so later changes to either one do not affect the other.
+- Templates are private to the person who made them. They can rename or delete them.
+- **Test:** a trip made from a template has the right items with no ticks or expenses, and contains nothing from another family’s private list.
+
+### P3-R6. “My year” report, and roles on each trip (not built)
+
+**Part A: “My year”.**
+
+- One screen, opened from the trips home screen, with a year picker. A year is January to December.
+- Include every trip the signed-in person joined or organised, using the figures of their own family on each trip.
+- At the top: the number of trips, total shared cost, total personal cost and the combined total.
+- Below, each trip in date order: name, dates, family name, status, our share of shared expenses, our personal expenses and our total. Tapping a trip opens its report.
+- Count a trip in the year it starts, so a trip over New Year is counted once. Say so in a small note.
+- Use our share as the cost, not what we paid up front. Settlements never count as a cost.
+- If trips use different currencies, show a separate total for each and never add them together.
+- Show a simple chart of cost per trip with a matching table. This is the one chart the owner asked for: R7 still applies to the trip report.
+
+**Part B: one account, organiser or member.**
+
+- A person has one account, based on their sign-in email. Organiser or member is a role on each trip, never on the account.
+- Someone who first joined through an invite can create a new trip with the same email and becomes the organiser of that trip only. They stay a normal member on trips they were invited to.
+- On the home screen, label each trip “Organiser” or “Member”.
+- Check whether the current code already works this way, and change only what does not. Keep all existing trips and memberships.
+- Put the decision “can this person create a trip?” in one server function. For now it always says yes. Later it will check for a subscription. Do not build payments, prices or subscription screens now.
+- Joining a trip, adding expenses and viewing reports must never depend on a subscription.
+- **Test:** a person who is a member on one trip and organiser on another has the right permissions on each; the yearly totals match each trip’s report; a trip from 28 December to 4 January; two currencies.
+
 ## Calculation rules
 
 - **Family balance** = expenses paid − share of expenses + settlements sent − settlements received. A positive balance is owed to the family, and a negative one is what it owes. All balances on a trip add up to zero.
 - **Cost per family** is its share of the expenses, not the amount it happened to pay. Settlements never change the trip cost.
 - **Headcount** is adults plus children, and a child counts as one full person.
 - **Rounding:** store money as whole pence or cents, never as decimals. Give leftover pence one at a time to families in the order they were added, so shares always add up to the expense. A family with no part in the expense never gets a leftover penny. For example, 100.00 between three families is 33.34, 33.33 and 33.33.
+- **Custom splits:** the percentages are saved with the shares, so changing the total works the shares out again. Leftover cents go only to families with a share above zero.
 - **Headcount changes:** save the calculated shares with each expense. A later headcount change affects new expenses only, unless an old expense is opened and saved again.
 - **Paid too much:** a family has overpaid when its balance is positive only because of what it sent in settlements. A family that is owed money because it paid for expenses is still shown as owed.
 - **Transfers:** repeatedly match the family that owes most with the family owed most, until every balance is zero.
@@ -425,7 +541,7 @@ These are not mistakes. Nobody has asked for them, and the app cannot do them ye
 
 ## Suggested additions
 
-A1 to A4 are built, and are now requirements above. The rest are not built yet.
+A1 to A4 and A9 are built, and are now requirements above. The rest are not built yet.
 
 | ID | Addition | Why it helps | When |
 | --- | --- | --- | --- |
@@ -437,7 +553,7 @@ A1 to A4 are built, and are now requirements above. The rest are not built yet.
 | A6 | Copy a checklist from an earlier trip | Pays off from the second trip | Next |
 | A7 | Export expenses to a spreadsheet file | Gives you a backup outside the app | Next |
 | A8 | Receipt photos | Helps when an amount is questioned | Later |
-| A9 | Uneven splits by exact amount or percentage | Covers unusual expenses | Later |
+| A9 | Uneven splits by exact amount or percentage | Covers unusual expenses | Built: P3-R1 |
 | A10 | Several currencies, notifications, offline use | Useful abroad, but slow to build well | Later |
 | A11 | Account deletion and privacy controls | Needed before any commercial launch, and by the app stores | Before going commercial |
 | A12 | Sign in with Google or Facebook | One tap, with no password to remember | Later |
@@ -461,8 +577,10 @@ A1 to A4 are built, and are now requirements above. The rest are not built yet.
 | Asked for later | Uncrowded trip screen, with details in panels (F5) | Done |
 | Phase 2 | Checklist suggestions (P2-R3) | Done |
 | Phase 2 | Stay details (P2-R4) | Done |
+| Phase 3 | Custom expense split (P3-R1) | Done |
+| Phase 3 | P3-R2 to P3-R6, in that order | Not started |
 
-The first five prompts are kept below as a record of what was asked at the time. Later requests, including phase 2, were written straight into the requirements above. The requirements above have changed since, so follow those where they differ.
+The first five prompts are kept below as a record of what was asked at the time. Later requests, including phases 2 and 3, were written straight into the requirements above. The requirements above have changed since, so follow those where they differ.
 
 ### Prompt 1: trips and invites
 

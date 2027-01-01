@@ -185,6 +185,13 @@ input[type="checkbox"] { flex: none; width: 26px; height: 26px; min-height: 0; m
 .toggles button[aria-pressed="true"] { background: var(--tint); border-color: var(--green); }
 .toggles button[aria-pressed="true"]::before { content: "✓ "; }
 .toggles button[aria-pressed="false"] { color: var(--quiet); }
+/* A custom split: a number for each family. */
+.share-field { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.share-field span { min-width: 0; overflow-wrap: anywhere; }
+.share-field small { display: block; }
+.share-field input { flex: none; width: 8.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.left { margin: 4px 0 12px; text-align: right; font-weight: 600; color: var(--red); }
+.left.right { color: var(--green); }
 .shares { width: 100%; border-collapse: collapse; margin-top: 12px; }
 .shares th { text-align: left; font-weight: 400; padding: 3px 0; }
 .shares td { text-align: right; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }

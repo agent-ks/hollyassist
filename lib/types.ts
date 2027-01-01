@@ -164,6 +164,8 @@ export type Expense = {
   split: Split;
   allFamilies: boolean;
   shares: Shares;
+  /** In hundredths of a percent, only for a percentage split. */
+  percents: Shares | null;
   addedById: string;
 };
 
