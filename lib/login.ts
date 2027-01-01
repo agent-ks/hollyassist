@@ -65,13 +65,13 @@ const scramble = (text: string) => createHash("sha256").update(text).digest("hex
 type Limit = { who: string; most: number; minutes: number };
 
 /** One person's connection. Limits on it are higher, because a family on one Wi-Fi shares an address. */
-function fromAddress(req: NextRequest, kind: string, most: number): Limit[] {
+export function fromAddress(req: NextRequest, kind: string, most: number): Limit[] {
   const address = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0];
   return address ? [{ who: `${kind} from ${address}`, most, minutes: 15 }] : [];
 }
 
 /** Counts this try, and refuses it when there have been too many. Counted first, so many at once can't slip past. */
-async function limit(limits: Limit[]) {
+export async function limitTries(limits: Limit[]) {
   await db.query("delete from login_attempts where tried_at < now() - interval '1 day'");
   for (const { who, most, minutes } of limits) {
     const caller = scramble(who);
@@ -89,7 +89,7 @@ async function limit(limits: Limit[]) {
 
 /** Emails a code. The answer is the same whether or not the address has an account, so nobody can check who uses this. */
 export async function sendCode(req: NextRequest, email: string) {
-  await limit([
+  await limitTries([
     ...fromAddress(req, "codes", 20),
     { who: `codes to ${email}`, most: 5, minutes: 15 },
     { who: `codes to ${email}, all day`, most: 10, minutes: DAY },
@@ -115,7 +115,7 @@ const WRONG_CODE = "That code isn’t right, or it has expired. Check it, or sen
 
 /** Checks a code without using it up. Pass the result to spendCode in the transaction that relies on it. */
 export async function checkCode(req: NextRequest, email: string, typed: unknown): Promise<string> {
-  await limit(fromAddress(req, "code tries", 60));
+  await limitTries(fromAddress(req, "code tries", 60));
   const { rows } = await db.query<{ scrambled: string }>(
     `update email_codes set tries = tries + 1 where email = $1 and expires_at > now() and tries < $2
      returning scrambled_code as "scrambled"`,
@@ -139,7 +139,7 @@ let decoy: Promise<string> | undefined;
 
 export async function logIn(req: NextRequest, email: string, password: unknown): Promise<Person> {
   const forEmail = { who: `login ${email}`, most: 10, minutes: 15 };
-  await limit([...fromAddress(req, "logins", 60), forEmail]);
+  await limitTries([...fromAddress(req, "logins", 60), forEmail]);
   const typed = typeof password === "string" ? password.slice(0, MAX_PASSWORD + 1) : "";
   const { rows } = await db.query<{ sealed: string }>('select sealed_key as "sealed" from logins where email = $1', [email]);
   const key = await unseal(rows[0]?.sealed ?? (await (decoy ??= seal("none", "none"))), typed);

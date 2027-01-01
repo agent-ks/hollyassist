@@ -293,6 +293,6 @@ test.concurrent("the database holds no password, code or private key, and other 
 test.concurrent("after logging in, it only goes to a screen in the app", () => {
   for (const good of ["/new", "/join/abc_-9", `/trip/${randomUUID()}`, `/trip/${randomUUID()}/reports`]) expect(safeNext(good)).toBe(good);
   for (const bad of ["https://evil.example", "//evil.example", "/join/../x", "/join/a\n", "/super", undefined, ["/new"]]) {
-    expect(safeNext(bad)).toBe("/");
+    expect(safeNext(bad)).toBe("/trips");
   }
 });

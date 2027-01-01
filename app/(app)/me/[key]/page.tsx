@@ -17,7 +17,7 @@ export default function PersonalLink() {
   const open = useCallback(
     async (agreed: boolean) => {
       const result = await request<LinkResult>("/api/personal-link", "POST", { key, agreed });
-      if (result.opened) router.replace("/");
+      if (result.opened) router.replace("/trips");
       else setClash(result);
     },
     [key, router],
@@ -41,7 +41,7 @@ export default function PersonalLink() {
       )}
       {error && <p className="error" role="alert">{error}</p>}
       <button className="main" disabled={saving} onClick={() => save(() => open(true))}>{clash.email ? "Yes, they’re mine" : "Switch"}</button>
-      <button className="plain" onClick={() => router.replace("/")}>Cancel</button>
+      <button className="plain" onClick={() => router.replace("/trips")}>Cancel</button>
     </Page>
   );
 }

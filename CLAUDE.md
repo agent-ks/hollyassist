@@ -8,6 +8,7 @@ language and give click-by-click steps for anything they must do themselves.
 
 - Prompts 1 to 5 and all of phase 2 are built, merged and online at
   <https://hollyassist-umber.vercel.app>. The owner is testing by hand, so expect corrections and small features.
+- The public website (W1 to W11, “Public website” in `REQUIREMENTS.md`) is at `/`, and the app starts at `/trips`.
 - Phase 3 (P3-R1 to P3-R6 in `REQUIREMENTS.md`) is built too. Nothing else has been asked for. For new requirements, use
   one pull request each: **stop after each one and ask the owner to approve and merge it before starting the next.**
 - The owner shouldn't have to repeat anything. Before asking them, look in `REQUIREMENTS.md`: "Where everything is" turns
@@ -49,9 +50,18 @@ language and give click-by-click steps for anything they must do themselves.
 
 ## How the code is laid out
 
+- `site`: the public website, apart from the app. `content` holds the words, `components` the parts, `site.css` its styles, and
+  `config.ts` the prices and store addresses. `app/(site)` only gives each page an address. `app/(app)` holds the app's
+  screens with their own layout and `globals.css`. The two never share styles, and links between them are plain `<a>` links.
+- A new public page needs a folder in `app/(site)`, its path in `site/pages.ts`, and `seo()`. Everything not listed there is
+  sent as `noindex` by `next.config.ts`. Never list a screen of the app. A test checks the lists, links and pictures.
+- When the app changes, check what the website says about it: `site/content/features.ts`, `faq.ts`, `help.ts`, the privacy
+  policy, and the screens in `public/site` (390 by 800 at double size, made-up details). Never add made-up reviews or numbers.
+- `proxy.ts`: sends somebody this device remembers from `/` to `/trips`. It is never an access check.
+- `app/api/contact`: emails the contact form to the app's own mailbox with `sendToOwner`. Never save or log a message.
 - `app/api`: the server. Every trip route starts with `requireMember` or `requireAdmin` from `lib/session.ts`, and every
   query is limited to that trip. Hiding a button is never the access check.
-- `app/**/page.tsx`, `components`: the screens. `useLive` refreshes every 15 seconds and on focus; `useSave` keeps
+- `app/(app)/**/page.tsx`, `components`: the screens. `useLive` refreshes every 15 seconds and on focus; `useSave` keeps
   what was typed when saving fails. Keep form state apart from `useLive` data, so a refresh never overwrites typing.
 - Checklists: every query on `checklist_items` uses `VISIBLE` or `requireItem` from `lib/checklist.ts`, so another
   family's private items are never sent, and look the same as items that don't exist.
@@ -127,7 +137,7 @@ language and give click-by-click steps for anything they must do themselves.
 - `scripts/check-settings.mjs` stops the production build when the email settings are missing or refused, because
   otherwise nobody could sign up. It only warns about a missing Geoapify key or photo storage, because the app works without
   them.
-- `app/trip/[tripId]/page.tsx`: a short list of rows, each with one line, that open their details or form in a panel. The
+- `app/(app)/trip/[tripId]/page.tsx`: a short list of rows, each with one line, that open their details or form in a panel. The
   owner found the earlier sections crowded, so add a row and a panel rather than a section.
 - `components/sheet.tsx`: the panel that slides over a screen. A tap outside doesn't close it while it holds a form.
 - `components/install.tsx`: the Add to Home Screen button. The icon is drawn in `app/icon.svg`; `app/apple-icon.png` and

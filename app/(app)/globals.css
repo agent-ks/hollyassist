@@ -23,6 +23,7 @@ h2 { font-size: 1.1rem; margin: 28px 0 10px; }
 p { margin: 8px 0; }
 a { color: var(--green); }
 .back { display: inline-block; padding: 10px 12px 10px 0; text-decoration: none; font-weight: 600; }
+.brand { display: inline-block; margin-top: 10px; line-height: 0; }
 .quiet { color: var(--quiet); font-size: 0.94rem; }
 .notice { background: #fff3d6; padding: 10px 12px; border-radius: 10px; }
 .error { color: var(--red); font-weight: 600; }

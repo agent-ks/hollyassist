@@ -11,6 +11,11 @@ A small web app for families going on holiday together. It works mainly on phone
 - **Reports:** one simple summary to screenshot or send as a message, a trip summary to send as a PDF through any app, and the expenses behind every total.
 - **Accounts:** log in with an email address and password on any device to see all your trips.
 
+## The website
+
+The public website is at `/` and its code is in [`site`](site). The app starts at `/trips`. To change the words, edit the files in
+`site/content`. Prices and app store addresses are in `site/config.ts`.
+
 ## Documents
 
 - [REQUIREMENTS.md](REQUIREMENTS.md): what the app does, the calculation rules, and what could come next.
