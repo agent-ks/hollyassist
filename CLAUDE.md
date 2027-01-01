@@ -42,9 +42,12 @@ language and give click-by-click steps for anything they must do themselves.
   the forecast updates in `askIfDue`.
 - `lib/weather.ts`: fetches the usual weather and the forecast, which are saved side by side for each day, and decides when
   an update is due. `lib/weather-words.ts` works out the season and the one line. Never label usual weather as a forecast.
+- `lib/places.ts`: looks up the places near a stay. `lib/hours.ts` reads their opening hours, and gives null for anything it
+  can't read for certain. Never guess hours. `PLACE_KINDS` in `lib/options.ts` holds the types.
 - `tests/samples/open-meteo.json`: real responses, so the tests never call Open-Meteo.
 - `lib/providers`: one file for each outside service, chosen in `index.ts`. Every call goes through `callProvider`, which
-  records it. No Google services. Never send or record names, notes, wifi or safe details, and never log an address,
+  records it. No Google services: the
+  "Check on Google Maps" link is a plain web address. Never send or record names, notes, wifi or safe details, and never log an address,
   a search or a key.
 - Stays go only to joined members: never to an invite or to `/super`. Show the providers' linked credits beside their data.
 - `lib/money.ts`: every money calculation, in whole cents, with no screen, server or database code. Screens and server

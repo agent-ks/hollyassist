@@ -2,9 +2,8 @@ import { callProvider, ProviderError } from "./call";
 import type { PlacesProvider, Point } from "./types";
 
 // https://apidocs.geoapify.com. The free plan allows 3,000 credits a day. A search costs 1, and so does a list of up to
-// 20 places. Driving distances cost 1 for each place.
+// 20 places, and the details of a place. Driving distances cost 1 for each place.
 const API = "https://api.geoapify.com";
-const RADIUS_METRES = 50_000;
 
 function address(path: string, params: Record<string, string> = {}) {
   const apiKey = process.env.GEOAPIFY_API_KEY?.trim();
@@ -13,6 +12,7 @@ function address(path: string, params: Record<string, string> = {}) {
 }
 
 const lonLat = (p: Point) => `${p.longitude},${p.latitude}`;
+const hours = (p: any): string | null => p?.opening_hours || p?.datasource?.raw?.opening_hours || null;
 const isPoint = (r: any) => Number.isFinite(r?.lat) && Number.isFinite(r?.lon);
 
 export const geoapify: PlacesProvider = {
@@ -24,10 +24,10 @@ export const geoapify: PlacesProvider = {
       .map((r: any) => ({ address: r.formatted, latitude: r.lat, longitude: r.lon, timeZone: r.timezone.name }));
   },
 
-  async nearby(category, point, limit, who) {
+  async nearby(category, point, radiusMetres, who) {
     const url = address("/v2/places", {
       categories: category,
-      filter: `circle:${lonLat(point)},${RADIUS_METRES}`,
+      filter: `circle:${lonLat(point)},${radiusMetres}`,
       bias: `proximity:${lonLat(point)}`,
       limit: "20",
       lang: "en",
@@ -35,15 +35,21 @@ export const geoapify: PlacesProvider = {
     const { features = [] } = await callProvider("Geoapify", "places", who, url);
     return features
       .map((f: any) => f.properties)
-      .filter((p: any) => isPoint(p) && p.name)
-      .slice(0, limit)
+      .filter((p: any) => isPoint(p) && p.place_id)
       .map((p: any) => ({
-        name: p.name,
+        id: p.place_id,
+        name: p.name || p.datasource?.raw?.brand || "",
         address: p.address_line2 ?? p.formatted ?? "",
         latitude: p.lat,
         longitude: p.lon,
-        openingHours: p.opening_hours ?? p.datasource?.raw?.opening_hours ?? null,
+        openingHours: hours(p),
       }));
+  },
+
+  async openingHours(id, who) {
+    const url = address("/v2/place-details", { id, features: "details", lang: "en" });
+    const { features = [] } = await callProvider("Geoapify", "place details", who, url);
+    return hours(features[0]?.properties);
   },
 
   async driving(from, to, who) {

@@ -6,7 +6,8 @@ export type Point = { latitude: number; longitude: number };
 export type For = { tripId: string | null; personId?: string };
 
 export type FoundAddress = Point & { address: string; timeZone: string };
-export type FoundPlace = Point & { name: string; address: string; openingHours: string | null };
+/** "id" is the provider's. "name" is empty if none is listed. */
+export type FoundPlace = Point & { id: string; name: string; address: string; openingHours: string | null };
 /** In °C, millimetres, percent and km/h. "code" is the WMO code for the day's weather. Wind and UV are the day's highest. */
 export type DayWeather = {
   date: string; high: number; low: number; humidity: number | null; rain: number | null; rainChance: number | null;
@@ -16,7 +17,9 @@ export type DayWeather = {
 export interface PlacesProvider {
   findAddress(text: string, who: For): Promise<FoundAddress[]>;
   /** The nearest ones first. */
-  nearby(category: string, point: Point, limit: number, who: For): Promise<FoundPlace[]>;
+  nearby(category: string, point: Point, radiusMetres: number, who: For): Promise<FoundPlace[]>;
+  /** For a place that "nearby" found without hours. Null if none are listed. */
+  openingHours(id: string, who: For): Promise<string | null>;
   /** In the order given. Null where there is no road. */
   driving(from: Point, to: Point[], who: For): Promise<{ metres: number | null; seconds: number | null }[]>;
 }

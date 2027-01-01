@@ -192,7 +192,7 @@ export function Choice<T extends string | boolean>(props: {
   return (
     <div className="choice" role="group" aria-label={props.label}>
       {props.options.map(([value, text]) => (
-        <button key={text} type="button" aria-pressed={value === props.value} onClick={() => props.onChange(value)}>
+        <button key={String(value)} type="button" aria-pressed={value === props.value} onClick={() => props.onChange(value)}>
           {text}
         </button>
       ))}

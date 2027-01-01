@@ -4,7 +4,7 @@ import { todayIn } from "./dates";
 import { later } from "./later";
 import { lookUpPlaces } from "./places";
 import { stayByDay } from "./stays";
-import type { Stay, StayLookup, Trip } from "./types";
+import type { SavedPlace, Stay, StayLookup, Trip } from "./types";
 import { lookUpWeather, savedDays, updateDue } from "./weather";
 
 type Kind = "weather" | "places";
@@ -53,7 +53,7 @@ export async function lookUpNow(tripId: string): Promise<void> {
       let failed = false;
       try {
         if (job.kind === "places") {
-          data = await lookUpPlaces(job, { tripId });
+          data = await lookUpPlaces(job, savedPlaces(job.data) ?? [], { tripId });
         } else {
           const mine = stayByDay(job.startDate, job.endDate, stays).filter((d) => d.stayId === job.stayId).map((d) => d.date);
           ({ days: data, failed } = await lookUpWeather(job, job.timeZone, mine, savedDays(job.data, job.dataAt), { tripId }));
@@ -72,6 +72,9 @@ export async function lookUpNow(tripId: string): Promise<void> {
     }),
   );
 }
+
+/** Places saved before they had an ID are of other types, so they count as not looked up yet. */
+const savedPlaces = (data: any[] | null): SavedPlace[] | null => (data?.every((p) => p.id) ? data : null);
 
 type LookupRow = {
   stayId: string; kind: Kind; state: string; retries: number; version: number; changedAt: Date; data: any; dataAt: Date | null;
@@ -155,7 +158,7 @@ export async function openStays(tripId: string, trip: Opened): Promise<Pick<Trip
   };
   const places = (stayId: string): Stay["places"] => {
     const found = saved(stayId, "places");
-    return found ? { state: found.state, updatedAt: found.updatedAt, data: found.row.data } : null;
+    return found ? { state: found.state, updatedAt: found.updatedAt, data: savedPlaces(found.row.data) } : null;
   };
   const next = nextUpdate(lookups, trip.askedAt, now);
   return {

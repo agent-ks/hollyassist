@@ -6,7 +6,7 @@ This is the brief for Hollyassist, kept up to date with the app. Last updated Ja
 
 **Phase 1, built and online:** everything under Requirements. This includes signing in with an email address and a password (J1, J3, J6 to J8), which every screen needs.
 
-**Phase 2, under way:** stays, saved lookups and weather (P2-R1) are built. The details of P2-R2 to P2-R4 are still to be written down. **Not built yet:** those, and A5 onwards under Suggested additions.
+**Phase 2, under way:** stays, saved lookups, weather (P2-R1) and places nearby (P2-R2) are built. The details of P2-R3 and P2-R4 are still to be written down. **Not built yet:** those, and A5 onwards under Suggested additions.
 
 ## Choices made
 
@@ -32,6 +32,8 @@ The original list left these open. The app uses the choice shown. To change one,
 | Who looks up weather and places | The server, once. Every family sees the saved copy | Phase 2 |
 | Retrying a failed lookup | The admin taps “Try again”. A forecast update is also retried when a member opens the trip. Nothing on the free plan can wake the app every hour | Phase 2, P2-R1 |
 | When the weather line changes from usual to forecast | Once the forecast covers at least half of the days that are left. Until the whole trip is covered, it starts with “Until” and a date | P2-R1 |
+| What counts as groceries | Supermarkets, so small convenience shops are not listed | P2-R2 |
+| Opening hours that are too unusual to work out for one day | Shown as they were listed, without “Open now”, rather than guessed | P2-R2 |
 | When rain is mentioned in the line | When a day’s chance of rain is 50% or more | P2-R1 |
 
 ## Product brief
@@ -142,7 +144,7 @@ These are labelled P2 because R1 to R9 are already used for reports.
 | --- | --- | --- |
 | Foundation | Stays, providers and saved lookups, described below | Built |
 | P2-R1 | Season, usual weather and forecast, described below | Built |
-| P2-R2 | To come from the owner | Not built |
+| P2-R2 | Groceries, gas stations and restaurants near each stay, described below | Built |
 | P2-R3 | To come from the owner | Not built |
 | P2-R4 | To come from the owner | Not built |
 
@@ -159,7 +161,7 @@ These are labelled P2 because R1 to R9 are already used for reports.
 
 ### Providers
 
-- **Geoapify:** address search, places, opening hours and driving distance. It needs a free key, kept in the server setting `GEOAPIFY_API_KEY`. Without it, addresses are saved as typed and everything else works.
+- **Geoapify:** address search, places, place details, opening hours and driving distance. It needs a free key, kept in the server setting `GEOAPIFY_API_KEY`. Without it, addresses are saved as typed and everything else works.
 - **Open-Meteo:** forecast and historical weather, with no key on the free plan.
 - No Google services, because Google’s terms do not allow saving this data.
 - Each provider is behind a small interface, so it can be replaced. Ask the owner before adding any paid service.
@@ -215,6 +217,26 @@ These are labelled P2 because R1 to R9 are already used for reports.
 - Usual weather is never presented as a forecast.
 - The line is hidden once the trip is completed or its last day has passed.
 - There is no weather tab, hourly data, map or large card.
+
+### P2-R2. Places near each stay
+
+**Lookup.** Done when a stay is added or its address changes, and when the admin updates. Members opening the trip never cause one.
+
+- One search for each type, groceries, gas stations and restaurants, within 50 km and closest first. The nearest 2 of each are saved.
+- The driving distance and time from the stay come from one request for all of them. If that fails, or there is no road, the straight-line distance is saved and labelled.
+- Place details are requested only for a saved place with missing hours.
+- For each place it saves the provider’s ID, type, name, address, coordinates, distance, drive time and opening hours.
+- If part of an update fails, the distance or hours saved before are kept.
+
+**Display.**
+
+- A “Nearby” section on the trip screen, closed by default, such as “Groceries 4 km, Gas 6 km, Restaurant 1 km”.
+- Opened, places are grouped by type, with distance, drive time and hours. Before the trip it shows the hours on the arrival day at that stay, and during the trip it shows today’s.
+- “Open now” or “Closed now” is worked out on the device from the saved hours and the stay’s time zone. It is shown only beside today’s hours.
+- With several stays, it shows the current or next one, with a button for each to switch.
+- Missing hours are shown as “Hours not listed” and never guessed. If a type has no places, it says “None found within 50 km”.
+- Each place has a “Check on Google Maps” link. It is a normal web link with no key, and nothing is sent to Google unless it is tapped.
+- A note says “Hours can change, especially on public holidays.”
 
 ### Credits
 
@@ -293,7 +315,8 @@ A1 to A4 are built, and are now requirements above. The rest are not built yet.
 | Asked for later | Kids only and direct expenses (E2), settling a different amount (R5), and one simple summary in place of the charts (R6, R7) | Done |
 | Phase 2 | Stays, providers and saved lookups | Done |
 | Phase 2 | Season, usual weather and forecast (P2-R1) | Done |
-| Phase 2 | P2-R2 to P2-R4 | Waiting for their details |
+| Phase 2 | Groceries, gas stations and restaurants nearby (P2-R2) | Done |
+| Phase 2 | P2-R3 and P2-R4 | Waiting for their details |
 
 All the prompts are kept below as a record of what was asked at the time. The requirements above have changed since, so follow those where they differ.
 

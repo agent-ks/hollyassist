@@ -21,10 +21,14 @@ export function balanceText(balance: number, extra: number) {
   return `${balance > 0 ? "Is owed" : "Owes"} ${formatAmount(Math.abs(balance))}`;
 }
 
+/** Such as "400 m", "4 km" or "4 km straight line". */
+export function distanceText({ metres, straight }: { metres: number; straight: boolean }) {
+  const distance = metres < 950 ? `${Math.max(50, Math.round(metres / 50) * 50)} m` : `${Math.round(metres / 1000)} km`;
+  return straight ? `${distance} straight line` : distance;
+}
+
 const DAY_NAMES: Record<string, string> = { Mo: "Mon", Tu: "Tue", We: "Wed", Th: "Thu", Fr: "Fri", Sa: "Sat", Su: "Sun", PH: "Public holidays", off: "closed" };
 
-/** OpenStreetMap writes "Mo-Fr 08:00-18:00; Su off". This makes it "Mon–Fri 08:00–18:00, Sun closed". */
-export const hoursText = (hours: string) =>
-  hours === "24/7"
-    ? "Open 24 hours"
-    : hours.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off)\b/g, (d) => DAY_NAMES[d]).replace(/\s*;\s*/g, ", ").replace(/-/g, "–");
+/** Opening hours that lib/hours.ts can't work out for one day, shown as they were listed but with fuller day names. */
+export const listedHours = (hours: string) =>
+  hours.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off)\b/g, (d) => DAY_NAMES[d]).replace(/\s*;\s*/g, ", ").replace(/-/g, "–");

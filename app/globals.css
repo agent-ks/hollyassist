@@ -88,6 +88,9 @@ section > a.button, .button.wide, button.wide { display: block; width: 100%; mar
 .fold summary::after { content: "+"; color: var(--green); font-size: 1.4rem; font-weight: 400; }
 .fold[open] summary::after { content: "−"; }
 .card.fold { padding: 0; }
+.fold summary small { display: block; font-weight: 400; color: var(--quiet); }
+.fold-body small strong { font-size: inherit; color: var(--ink); }
+.fold-body li a { display: inline-block; padding: 12px 0; }
 .fold-body { padding: 0 16px 12px; }
 .fold-body h3, .sheet h3 { margin: 12px 0 2px; }
 .fold-body ul, .days { list-style: none; margin: 0; padding: 0; }
