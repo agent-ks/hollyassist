@@ -74,10 +74,12 @@ language and give click-by-click steps for anything they must do themselves.
   codes or email addresses, and never send an email address to other members or to `/super`.
 - `scripts/check-settings.mjs` stops the production build when the email settings are missing or refused, because
   otherwise nobody could sign up. It only warns about a missing Geoapify key, because the app works without one.
-- `components/sheet.tsx`: the panel that slides over a screen, used by `Working` and the install steps.
+- `app/trip/[tripId]/page.tsx`: a short list of rows, each with one line, that open their details or form in a panel. The
+  owner found the earlier sections crowded, so add a row and a panel rather than a section.
+- `components/sheet.tsx`: the panel that slides over a screen. A tap outside doesn't close it while it holds a form.
 - `components/install.tsx`: the Add to Home Screen button. The icon is drawn in `app/icon.svg`; `app/apple-icon.png` and
   `public/icon-*.png` are the same drawing with square corners, because phones round the corners themselves.
-- Keep every form to F1 to F4: defaults go in the one-line `Defaults` control, not in extra fields.
+- Keep every form and screen to F1 to F5: defaults go in the one-line `Defaults` control, not in extra fields.
 
 ## Commands
 

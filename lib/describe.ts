@@ -21,6 +21,9 @@ export function balanceText(balance: number, extra: number) {
   return `${balance > 0 ? "Is owed" : "Owes"} ${formatAmount(Math.abs(balance))}`;
 }
 
+/** The first part of an address, where there is little room. */
+export const shortAddress = (address: string) => address.split(",")[0];
+
 /** Such as "400 m", "4 km" or "4 km straight line". */
 export function distanceText({ metres, straight }: { metres: number; straight: boolean }) {
   const distance = metres < 950 ? `${Math.max(50, Math.round(metres / 50) * 50)} m` : `${Math.round(metres / 1000)} km`;

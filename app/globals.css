@@ -80,22 +80,21 @@ section > a.button, .button.wide, button.wide { display: block; width: 100%; mar
 .stay [role="status"]:empty { display: none; }
 .found { margin-top: 8px; }
 .found button { font-weight: 400; }
-.weather { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 8px 14px; text-align: left; background: var(--tint); border-color: transparent; color: var(--ink); font-weight: 400; }
-.weather::after { content: "›"; color: var(--green); font-size: 1.4rem; line-height: 1; }
-.fold { margin-top: 10px; }
-.fold summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 4px 16px; font-weight: 600; cursor: pointer; list-style: none; }
-.fold summary::-webkit-details-marker { display: none; }
-.fold summary::after { content: "+"; color: var(--green); font-size: 1.4rem; font-weight: 400; }
-.fold[open] summary::after { content: "−"; }
-.card.fold { padding: 0; }
-.fold summary small { display: block; font-weight: 400; color: var(--quiet); }
-.fold-body small strong { font-size: inherit; color: var(--ink); }
-.fold-body li a { display: inline-block; padding: 12px 0; }
-.fold-body { padding: 0 16px 12px; }
-.fold-body h3, .sheet h3 { margin: 12px 0 2px; }
-.fold-body ul, .days { list-style: none; margin: 0; padding: 0; }
-.fold-body li, .days li { padding: 8px 0; border-top: 1px solid var(--line); }
-.fold-body li small, .days small { display: block; }
+/* The trip screen: groups of rows, each opening a panel. */
+.rows { margin: 16px 0 0; padding: 0; list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.rows li + li { border-top: 1px solid var(--line); }
+.rows button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 9px 16px; border: 0; border-radius: 0; text-align: left; color: var(--ink); }
+.rows button::after { content: "›"; color: var(--green); font-size: 1.4rem; line-height: 1; }
+.rows button:focus-visible { outline-offset: -3px; border-radius: 14px; }
+.rows small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 0.9rem; font-weight: 400; color: var(--quiet); }
+.sheet-head { position: sticky; top: 0; z-index: 1; background: var(--card); }
+.sheet h3 { margin: 16px 0 2px; }
+.days { list-style: none; margin: 0; padding: 0; }
+.days li { padding: 10px 0; border-top: 1px solid var(--line); }
+.days li:first-child { border-top: 0; }
+.days small { display: block; color: var(--quiet); }
+.days small strong { color: var(--ink); }
+.days li a { display: inline-block; padding: 12px 0; }
 .credits { font-size: 0.85rem; color: var(--quiet); }
 .credits a { display: inline-block; padding: 14px 0; }
 .stay input { font-weight: 400; }

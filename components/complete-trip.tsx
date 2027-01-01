@@ -12,13 +12,13 @@ export function CompleteTrip({ trip, onDone }: { trip: Trip; onDone: () => Promi
   const send = (complete: boolean, evenIfUnsettled = false) =>
     save(async () => {
       const body = { complete, evenIfUnsettled };
-      setUnsettled((await request<{ unsettled: number }>(`/api/trips/${trip.id}/complete`, "POST", body)).unsettled);
-      await onDone();
+      const { unsettled } = await request<{ unsettled: number }>(`/api/trips/${trip.id}/complete`, "POST", body);
+      setUnsettled(unsettled);
+      if (!unsettled || evenIfUnsettled) await onDone();
     });
 
   return (
-    <section>
-      <h2>{trip.completed ? "Reopen the trip" : "Finish the trip"}</h2>
+    <>
       {error && <p className="error" role="alert">{error}</p>}
       {trip.completed ? (
         <>
@@ -41,6 +41,6 @@ export function CompleteTrip({ trip, onDone }: { trip: Trip; onDone: () => Promi
           <button className="wide" disabled={saving} onClick={() => send(true)}>Mark trip complete</button>
         </>
       )}
-    </section>
+    </>
   );
 }

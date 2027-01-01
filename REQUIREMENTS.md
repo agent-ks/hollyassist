@@ -56,6 +56,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **F2. Sensible defaults.** Fill in everything else automatically. Show the defaults as one short line that can be tapped to change, not as extra empty fields.
 - **F3. Fast entry.** Use taps instead of typing wherever possible: plus and minus buttons for numbers of people, buttons for families, and a number keypad for amounts. After a checklist item is added, keep the cursor ready for the next one.
 - **F4. One screen.** Each form fits on one phone screen with one main button. Anything can be edited later.
+- **F5. Uncrowded trip screen.** The trip screen is a short list of rows, such as Weather, Nearby, Trip notes and Families. Each row shows one short line, and tapping it opens the details or the form in a panel. New features on this screen add a row, not a section.
 
 | Form | The person enters | Filled in automatically, can be changed |
 | --- | --- | --- |
@@ -80,7 +81,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **T2. Add families.** Only the trip admin can add, edit or remove families. Each has a name, number of adults and number of children. A family that has members or expenses cannot be deleted.
 - **T3. Invite by link.** Each trip has one invite URL that is hard to guess. The admin can copy it or send it through the phone’s share menu.
 - **T4. Complete the trip.** The admin can mark the trip complete, which makes it read only for everyone. If any balance is unsettled, warn the admin first. Nobody new can join while it is complete. The admin can reopen the trip.
-- **T5. Trip notes.** One optional box on the trip screen for the address, check-in time, booking reference and anything else. Any member can read and change it. If two people edit at once, the second is told instead of overwriting the first. The notes are not shown on the invite or to the super admin.
+- **T5. Trip notes.** One optional box, opened from the trip screen, for the address, check-in time, booking reference and anything else. Any member can read and change it. If two people edit at once, the second is told instead of overwriting the first. The notes are not shown on the invite or to the super admin.
 
 ### Joining and seeing trips (all members)
 
@@ -212,10 +213,10 @@ These are labelled P2 because R1 to R9 are already used for reports.
 
 **Display.**
 
-- One slim line near the top of the trip screen, such as “Summer. Usually hot and humid, 22 to 31°C, often rainy.” and later “Mostly sunny, 19 to 28°C. Rain likely Tuesday.”
-- Tapping it opens one row for each day, labelled “Usual” or “Forecast”, with the high, low, rain and humidity. Rows are grouped by stay if there are several, with when they were updated.
+- One row at the top of the trip screen with a single line, such as “Summer. Usually hot and humid, 22 to 31°C, often rainy.” and later “Mostly sunny, 19 to 28°C. Rain likely Tuesday.”
+- Tapping it opens a panel with one row for each day, labelled “Usual” or “Forecast”, with the high, low, rain and humidity. Rows are grouped by stay if there are several, with when they were updated.
 - Usual weather is never presented as a forecast.
-- The line is hidden once the trip is completed or its last day has passed.
+- The row is hidden once the trip is completed or its last day has passed.
 - There is no weather tab, hourly data, map or large card.
 
 ### P2-R2. Places near each stay
@@ -230,8 +231,8 @@ These are labelled P2 because R1 to R9 are already used for reports.
 
 **Display.**
 
-- A “Nearby” section on the trip screen, closed by default, such as “Groceries 4 km, Gas 6 km, Restaurant 1 km”.
-- Opened, places are grouped by type, with distance, drive time and hours. Before the trip it shows the hours on the arrival day at that stay, and during the trip it shows today’s.
+- A “Nearby” row on the trip screen, such as “Groceries 4 km, Gas 6 km, Restaurant 1 km”.
+- Tapping it opens a panel, where places are grouped by type, with distance, drive time and hours. Before the trip it shows the hours on the arrival day at that stay, and during the trip it shows today’s.
 - “Open now” or “Closed now” is worked out on the device from the saved hours and the stay’s time zone. It is shown only beside today’s hours.
 - With several stays, it shows the current or next one, with a button for each to switch.
 - Missing hours are shown as “Hours not listed” and never guessed. If a type has no places, it says “None found within 50 km”.
@@ -316,6 +317,7 @@ A1 to A4 are built, and are now requirements above. The rest are not built yet.
 | Phase 2 | Stays, providers and saved lookups | Done |
 | Phase 2 | Season, usual weather and forecast (P2-R1) | Done |
 | Phase 2 | Groceries, gas stations and restaurants nearby (P2-R2) | Done |
+| Asked for later | Uncrowded trip screen, with details in panels (F5) | Done |
 | Phase 2 | P2-R3 and P2-R4 | Waiting for their details |
 
 All the prompts are kept below as a record of what was asked at the time. The requirements above have changed since, so follow those where they differ.

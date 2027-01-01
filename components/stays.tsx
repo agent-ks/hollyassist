@@ -1,42 +1,30 @@
 "use client";
-import { useEffect } from "react";
-import { Nearby } from "@/components/nearby";
 import { request, useSave } from "@/lib/client";
 import { dateRange } from "@/lib/dates";
 import type { Trip } from "@/lib/types";
 
-/** The stays, with the places near them. Nothing here causes a lookup except the admin's button. */
-export function Stays({ trip, refresh }: { trip: Trip; refresh: () => Promise<void> }) {
-  const { stays } = trip;
-  const looking = stays.some((s) => s.weather?.state === "looking" || s.places?.state === "looking");
-  useEffect(() => {
-    if (!looking) return;
-    // Reads the saved copy again soon, rather than waiting for the usual refresh.
-    const timer = setInterval(() => void refresh(), 3000);
-    return () => clearInterval(timer);
-  }, [looking, refresh]);
-  if (stays.length === 0) return null;
+export function StayList({ trip, onEdit }: { trip: Trip; onEdit?: () => void }) {
   return (
-    <section aria-label="Where we’re staying">
-      <h2>Where we’re staying</h2>
-      <ul className="list">
-        {stays.map((s) => (
-          <li className="card" key={s.id}>
+    <>
+      <ul className="days">
+        {trip.stays.map((s) => (
+          <li key={s.id}>
             {s.address}
-            {s.checkIn && s.checkOut && <p className="quiet">{dateRange(s.checkIn, s.checkOut)}</p>}
-            {s.latitude === null && <p className="quiet">Saved as typed, so weather and places are unavailable.</p>}
+            {s.checkIn && s.checkOut && <small>{dateRange(s.checkIn, s.checkOut)}</small>}
+            {s.latitude === null && <small>Saved as typed, so weather and places are unavailable.</small>}
           </li>
         ))}
       </ul>
-      {stays.some((s) => s.latitude !== null) && <Nearby trip={trip} />}
-      {trip.me.isAdmin && !trip.completed && trip.update && <UpdateButton trip={trip} refresh={refresh} />}
-    </section>
+      {onEdit && <button type="button" className="wide" onClick={onEdit}>Change</button>}
+    </>
   );
 }
 
-function UpdateButton({ trip, refresh }: { trip: Trip; refresh: () => Promise<void> }) {
+/** For the trip admin, below the weather and the places. */
+export function UpdateButton({ trip, refresh }: { trip: Trip; refresh: () => Promise<void> }) {
   const { saving, error, save } = useSave();
-  const { retry, from } = trip.update!;
+  if (!trip.me.isAdmin || trip.completed || !trip.update) return null;
+  const { retry, from } = trip.update;
   const update = () =>
     save(async () => {
       try {

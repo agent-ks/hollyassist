@@ -1,15 +1,12 @@
 "use client";
-import { useState } from "react";
 import { Credit, Freshness } from "@/components/credits";
-import { Sheet } from "@/components/sheet";
 import { today, weekday } from "@/lib/dates";
 import { stayByDay } from "@/lib/stays";
 import type { SavedDay, Trip } from "@/lib/types";
 import { weatherLine, type TripDay } from "@/lib/weather-words";
 
-/** One slim line about the trip's weather. Tapping it opens one row for each day. */
-export function Weather({ trip }: { trip: Trip }) {
-  const [open, setOpen] = useState(false);
+/** One line about the trip's weather. Null when there is nothing to show: no known stay, or the trip is over. */
+export function weatherSummary(trip: Trip): string | null {
   const day = today();
   if (trip.completed || trip.endDate < day) return null;
   const byStay = new Map(trip.stays.map((s) => [s.id, s]));
@@ -18,25 +15,18 @@ export function Weather({ trip }: { trip: Trip }) {
     return stay.latitude === null ? [] : [{ date, latitude: stay.latitude, saved: stay.weather?.days.find((d) => d.date === date) }];
   });
   if (days.length === 0) return null;
-
   const states = trip.stays.map((s) => s.weather?.state);
   const nothing = days.some((d) => d.saved) ? ""
     : states.includes("looking") ? "Looking up the weather…"
     : "The weather couldn’t be loaded.";
-  return (
-    <>
-      <button type="button" className="weather" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <span>{[weatherLine(days, day), nothing].filter(Boolean).join(" ")}</span>
-      </button>
-      {open && <Days trip={trip} onClose={() => setOpen(false)} />}
-    </>
-  );
+  return [weatherLine(days, day), nothing].filter(Boolean).join(" ");
 }
 
-function Days({ trip, onClose }: { trip: Trip; onClose: () => void }) {
+/** One row for each day, by stay. */
+export function WeatherDays({ trip }: { trip: Trip }) {
   const days = stayByDay(trip.startDate, trip.endDate, trip.stays);
   return (
-    <Sheet title="Weather" onClose={onClose}>
+    <>
       {trip.stays.map((stay) => {
         const mine = days.filter((d) => d.stayId === stay.id);
         if (mine.length === 0) return null;
@@ -59,7 +49,7 @@ function Days({ trip, onClose }: { trip: Trip; onClose: () => void }) {
         {" · "}
         <Credit href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Credit>
       </p>
-    </Sheet>
+    </>
   );
 }
 

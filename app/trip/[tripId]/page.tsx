@@ -1,30 +1,88 @@
 "use client";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { CompleteTrip } from "@/components/complete-trip";
-import { DetailsForm, FamilyForm, TripForm } from "@/components/trip-forms";
-import { Stays } from "@/components/stays";
-import { Weather } from "@/components/weather";
+import { Families } from "@/components/families";
+import { NearbyPlaces, nearbySummary } from "@/components/nearby";
+import { Sheet } from "@/components/sheet";
+import { StayList, UpdateButton } from "@/components/stays";
+import { DetailsForm, TripForm } from "@/components/trip-forms";
 import { TripNotes } from "@/components/trip-notes";
-import { Completed, headcountText, Page, ShareLink, Stale, TripTabs, Waiting } from "@/components/ui";
+import { Completed, Page, ShareLink, Stale, TripTabs, Waiting } from "@/components/ui";
+import { WeatherDays, weatherSummary } from "@/components/weather";
 import { useLive } from "@/lib/client";
 import { dateRange } from "@/lib/dates";
+import { shortAddress } from "@/lib/describe";
 import type { Trip } from "@/lib/types";
 
+type Panel = { title: string; content: ReactNode };
+type Row = { id: string; label: string; value?: string };
+
+/** A short list of rows. Each shows one line, and opens the rest in a panel. */
 export default function TripPage() {
   const { tripId } = useParams<{ tripId: string }>();
   const { data: trip, error, refresh } = useLive<Trip>(`/api/trips/${tripId}`);
-  // Which one form is open: "trip", "notes", "me", "add" or a family's id.
-  const [editing, setEditing] = useState("");
+  const [open, setOpen] = useState("");
+
+  const looking = !!trip?.stays.some((s) => s.weather?.state === "looking" || s.places?.state === "looking");
+  useEffect(() => {
+    if (!looking) return;
+    // Reads the saved copy again soon, rather than waiting for the usual refresh.
+    const timer = setInterval(() => void refresh(), 3000);
+    return () => clearInterval(timer);
+  }, [looking, refresh]);
+
   if (!trip || error?.status === 404) return <Waiting error={error} retry={refresh} />;
 
   // The server refuses these changes too.
   const canEdit = !trip.completed;
   const isAdmin = trip.me.isAdmin && canEdit;
-  const close = () => setEditing("");
+  const close = () => setOpen("");
   const done = async () => {
     await refresh();
     close();
+  };
+
+  const weather = weatherSummary(trip);
+  const nearby = nearbySummary(trip);
+  const people = trip.families.reduce((sum, f) => sum + f.adults + f.children, 0);
+  const only = trip.families.length === 1;
+  const groups: (Row | false)[][] = [
+    [
+      weather !== null && { id: "weather", label: "Weather", value: weather },
+      trip.stays.length > 0 && { id: "stays", label: "Where we’re staying", value: trip.stays.map((s) => shortAddress(s.address)).join(", then ") },
+      trip.stays.length === 0 && isAdmin && { id: "trip", label: "Where are you staying?", value: "Add it for weather and places" },
+      nearby !== null && { id: "nearby", label: "Nearby", value: nearby },
+      (canEdit || !!trip.notes) && { id: "notes", label: "Trip notes", value: trip.notes.split(/\s*\n\s*/).join(", ") || "Add booking details" },
+    ],
+    [
+      { id: "families", label: "Families", value: only && isAdmin ? "Add the other families" : `${trip.families.length} ${only ? "family" : "families"}, ${people} people` },
+      canEdit && !!trip.inviteCode && { id: "invite", label: "Invite people", value: "Send the link to everyone" },
+      canEdit && { id: "me", label: "Your details", value: `${trip.me.name}, ${trip.families.find((f) => f.id === trip.me.familyId)?.name}` },
+    ],
+    [trip.me.isAdmin && { id: "finish", label: trip.completed ? "Reopen the trip" : "Finish the trip" }],
+  ];
+
+  const panels: Record<string, Panel> = {
+    weather: { title: "Weather", content: <><WeatherDays trip={trip} /><UpdateButton trip={trip} refresh={refresh} /></> },
+    stays: { title: "Where we’re staying", content: <StayList trip={trip} onEdit={isAdmin ? () => setOpen("trip") : undefined} /> },
+    nearby: { title: "Nearby", content: nearby !== null && <><NearbyPlaces trip={trip} /><UpdateButton trip={trip} refresh={refresh} /></> },
+    notes: { title: "Trip notes", content: <TripNotes trip={trip} refresh={refresh} onDone={close} /> },
+    families: { title: "Families", content: <Families trip={trip} refresh={refresh} /> },
+    invite: {
+      title: "Invite people",
+      content: (
+        <>
+          <p className="quiet">
+            Add every family first. Each person opens this link and taps their family. Share it only with people you trust.
+          </p>
+          <ShareLink label="Invite link" path={`/join/${trip.inviteCode}`} message={`Join our trip: ${trip.name}`} />
+        </>
+      ),
+    },
+    me: { title: "Your details", content: <DetailsForm trip={trip} onDone={done} onCancel={close} /> },
+    trip: { title: "Edit trip", content: <TripForm trip={trip} onDone={done} onCancel={close} /> },
+    finish: { title: trip.completed ? "Reopen the trip" : "Finish the trip", content: <CompleteTrip trip={trip} onDone={done} /> },
   };
 
   return (
@@ -32,72 +90,24 @@ export default function TripPage() {
       <TripTabs tripId={trip.id} current="Trip" />
       <Stale error={error} />
       {trip.completed && <Completed />}
-      {editing === "trip" ? (
-        <TripForm trip={trip} onDone={done} onCancel={close} />
-      ) : (
-        <div className="card-head">
-          <p>{dateRange(trip.startDate, trip.endDate)} · {trip.currency}</p>
-          {isAdmin && <button className="plain" onClick={() => setEditing("trip")}>Edit trip</button>}
-        </div>
-      )}
+      <div className="card-head">
+        <p>{dateRange(trip.startDate, trip.endDate)} · {trip.currency}</p>
+        {isAdmin && <button className="plain" onClick={() => setOpen("trip")}>Edit trip</button>}
+      </div>
 
-      <Weather trip={trip} />
-      <Stays trip={trip} refresh={refresh} />
-      <TripNotes trip={trip} refresh={refresh} editing={editing === "notes"} onEdit={() => setEditing("notes")} onDone={done} onCancel={close} />
+      {groups.map((group) => group.filter((row) => row !== false)).filter((rows) => rows.length > 0).map((rows) => (
+        <ul className="rows" key={rows[0].id}>
+          {rows.map(({ id, label, value }) => (
+            <li key={id}>
+              <button type="button" aria-haspopup="dialog" onClick={() => setOpen(id)}>
+                <span>{label}{value && <small>{value}</small>}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ))}
 
-      <h2>Families</h2>
-      <ul className="list">
-        {trip.families.map((f) => (
-          <li className="card" key={f.id}>
-            {editing === f.id ? (
-              <FamilyForm tripId={trip.id} family={f} onDone={done} onCancel={close} />
-            ) : (
-              <>
-                <div className="card-head">
-                  <strong>{f.name}{f.id === trip.me.familyId && " (yours)"}</strong>
-                  {isAdmin && (
-                    <button className="plain" aria-label={`Edit ${f.name}`} onClick={() => setEditing(f.id)}>Edit</button>
-                  )}
-                </div>
-                <p>{headcountText(f)}</p>
-                <p className="quiet">
-                  {f.members.length
-                    ? f.members.map((m) => m.name + (m.isAdmin ? " (admin)" : "")).join(", ")
-                    : "Nobody has joined yet"}
-                </p>
-              </>
-            )}
-          </li>
-        ))}
-        {editing === "add" && (
-          <li className="card"><FamilyForm tripId={trip.id} onDone={done} onCancel={close} /></li>
-        )}
-      </ul>
-      {isAdmin && editing !== "add" && (
-        <button className="main" onClick={() => setEditing("add")}>Add a family</button>
-      )}
-
-      {canEdit && trip.inviteCode && (
-        <section>
-          <h2>Invite people</h2>
-          <p className="quiet">
-            Add every family first. Each person opens this link and taps their family. Share it only with people you trust.
-          </p>
-          <ShareLink label="Invite link" path={`/join/${trip.inviteCode}`} message={`Join our trip: ${trip.name}`} />
-        </section>
-      )}
-
-      <h2>You</h2>
-      {editing === "me" ? (
-        <DetailsForm trip={trip} onDone={done} onCancel={close} />
-      ) : (
-        <div className="card-head">
-          <p>{trip.me.name}, {trip.families.find((f) => f.id === trip.me.familyId)?.name}</p>
-          {canEdit && <button className="plain" onClick={() => setEditing("me")}>Edit my details</button>}
-        </div>
-      )}
-
-      {trip.me.isAdmin && <CompleteTrip trip={trip} onDone={done} />}
+      {open && <Sheet key={open} title={panels[open].title} onClose={close}>{panels[open].content}</Sheet>}
     </Page>
   );
 }
