@@ -7,6 +7,9 @@ export const MAX_STAYS = 10;
 /** For a safe or key note, and for a wifi password. */
 export const MAX_DETAIL = 200;
 export const MAX_SAFES = 20;
+/** For the website's contact form. */
+export const CONTACT_TOPICS = ["A question", "A problem", "An idea", "Hollyassist Pro", "My account or data"];
+export const MAX_MESSAGE = 4000;
 /** For each person. */
 export const MAX_TEMPLATES = 30;
 /** Photos of receipts on one expense, and the size of each after the phone has shrunk it. */
@@ -36,9 +39,9 @@ export const STARTER_ITEMS = [
   { name: "Snacks for the journey", alsoReturn: false },
 ];
 
-/** Where to go after logging in: the screen they wanted, or home. Never to another website. */
+/** Where to go after logging in: the screen they wanted, or My trips. Never to another website. */
 export const safeNext = (next: unknown) =>
-  typeof next === "string" && /^\/(new|join\/[\w-]+|trip\/[\w-]+(\/[a-z]+)?)$/.test(next) ? next : "/";
+  typeof next === "string" && /^\/(new|join\/[\w-]+|trip\/[\w-]+(\/[a-z]+)?)$/.test(next) ? next : "/trips";
 
 /** Only currencies with two decimal places, so amounts are always whole cents or pence. */
 export const CURRENCIES = [

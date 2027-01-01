@@ -178,6 +178,33 @@ Merging a pull request puts the new version online by itself, including any data
 Vercel may also build a preview of a pull request before it is merged. The preview's pages open but can't load or save
 anything, because the database is connected to **Production** only. That protects your real trips.
 
+## Help people find the website
+
+New sites aren't in search results straight away, and nobody can promise a position. These steps tell the search engines that
+the site exists. All are free.
+
+**Google**
+
+1. Go to <https://search.google.com/search-console> and sign in.
+2. Under **URL prefix**, type the address of your live site, starting with `https://`, and click **Continue**.
+3. Choose **HTML tag**. Copy only the letters and numbers inside `content="…"`.
+4. In Vercel, open **Settings**, then **Environment Variables**. Add `GOOGLE_SITE_VERIFICATION`, paste what you copied, choose
+   **Production** and save. Then deploy again (step 8).
+5. Back in Search Console, click **Verify**.
+6. Open **Sitemaps**, type `sitemap.xml` and click **Submit**.
+
+**Bing**, which other search engines also use: go to <https://www.bing.com/webmasters>, sign in and choose to import from
+Google Search Console.
+
+**Your own address.** A name such as `hollyassist.com` is easier to remember and to find, but you have to buy it, usually
+each year. Once you have one, open the project in Vercel, then **Settings**, then **Domains**, and add it. The site uses it
+by itself after the next deploy.
+
+## Before you charge for anything
+
+The free plans are for personal use. Before selling a Pro plan, move to paid plans at Vercel and Open-Meteo, whose free
+plans don't allow commercial use, and check the terms of Neon and Geoapify.
+
 ## Quiet periods between trips
 
 Neon puts a free database to sleep after about 5 minutes without use and wakes it on the next visit, so the first screen

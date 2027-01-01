@@ -62,7 +62,7 @@ export const LooseTrips = ({ trips }: { trips: LooseTrip[] }) => (
 );
 
 /** "next" is the screen they wanted, such as an invite. */
-const withNext = (path: string, next: string) => (next === "/" ? path : `${path}?next=${encodeURIComponent(next)}`);
+const withNext = (path: string, next: string) => (next === "/trips" ? path : `${path}?next=${encodeURIComponent(next)}`);
 
 /** Loads who this device remembers, once, so that logging in doesn't change the screen before it moves on. */
 function useStart() {
@@ -98,7 +98,7 @@ function useLogIn(next: string) {
       <p>Save this link for them first. It is their only way back to those trips.</p>
       <ShareLink label="Their personal link" path={`/me/${found.currentKey}`} message="Your private Hollyassist link" />
       <button disabled={saving} onClick={() => answer("leave")}>Log in without them</button>
-      <button className="plain" onClick={() => router.replace("/")}>Cancel</button>
+      <button className="plain" onClick={() => router.replace("/trips")}>Cancel</button>
     </Page>
   );
   return { logIn, clash };
@@ -132,7 +132,7 @@ export function LogIn({ next }: { next: string }) {
   if (me.email) return <AlreadyIn email={me.email} next={next} />;
   if (clash) return clash;
   return (
-    <Page title="Log in">
+    <Page title="Log in" brand>
       <Unclaimed trips={me.trips} />
       <Form button="Log in" busy="Logging in…" saving={saving} error={error} onSave={() => save(() => logIn(email, password))}>
         <EmailField value={email} onChange={setEmail} />
@@ -201,7 +201,7 @@ function EmailSteps(props: {
 
   if (!sentTo) {
     return (
-      <Page title={props.title}>
+      <Page title={props.title} brand>
         {props.intro}
         <Form button="Send code" busy="Sending…" saving={saving} error={error} onSave={() => send(email.trim())}>
           <EmailField value={email} onChange={setEmail} />
@@ -273,7 +273,12 @@ export function SignUp({ next }: { next: string }) {
         await request("/api/account", "POST", { ...sent, name });
         router.replace(next);
       }}
-      footer={<p>Already have one? <Link className="tap-link" href={withNext("/login", next)}>Log in</Link></p>}
+      footer={
+        <>
+          <p>Already have one? <Link className="tap-link" href={withNext("/login", next)}>Log in</Link></p>
+          <p className="quiet">By creating an account you agree to the <a className="tap-link" href="/terms">terms of use</a> and <a className="tap-link" href="/privacy">privacy policy</a>.</p>
+        </>
+      }
     >
       <TextField label="Your name" value={name} onChange={setName} autoComplete="given-name" />
     </EmailSteps>
@@ -309,7 +314,7 @@ export function ForgotPassword({ next }: { next: string }) {
 export function Welcome({ me }: { me: Me }) {
   const claiming = me.trips.length > 0;
   return (
-    <Page title="Hollyassist">
+    <Page title="Hollyassist" brand>
       <p>Plan a holiday with other families: checklists, shared costs, and who owes whom.</p>
       <Unclaimed trips={me.trips} />
       {claiming && <Link className="button main" href="/signup">Create an account</Link>}

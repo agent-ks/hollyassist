@@ -58,8 +58,29 @@ The original list left these open. The app uses the choice shown. To change one,
 | Chart on “My year” | One bar for each trip’s total, and one chart for each currency. Left out when a currency has one trip, because there is nothing to compare | P3-R6 |
 | Checklist items that came from a suggestion | Not copied to a template, because they were for that trip’s weather and places. The new trip makes its own suggestions | P3-R5 |
 | “Who is bringing it” in a template | Copied, and left empty if that family is unticked | P3-R5 |
+| Price of Pro | Planned at A$4.99 a month or A$39 a year. Similar travel and bill-splitting apps ask about US$40 to US$50 a year. Marked as a plan that may change | W8 |
+| Who would pay for Pro | Only the organiser. The website says that joining, adding expenses and seeing reports won’t need it, as P3-R6 requires | W8 |
+| What Pro would add | Ideas, not promises: more room for photos, a second organiser, spreadsheet export, budgets and priority support. None is built | W8 |
+| Opening the website’s address while logged in | Goes to My trips, because that is what people use it for | W2 |
+| App store badges | Our own plain ones. Apple and Google allow their official badges only for a published app | W9 |
 | How money is written in “$35.00 left” | With the sign of the trip’s currency, such as $ or €. Everywhere else keeps the code, such as AUD | P3-R1 |
 | When rain is mentioned in the line | When a day’s chance of rain is 50% or more | P2-R1 |
+
+## Public website
+
+Asked for on Jan 1, 2027, after phase 3. The code is in `site/`, apart from the app, so that either can change alone.
+
+- **W1. Pages.** `/` is the front page. `/features`, `/pricing`, `/help` with one page for each article, `/about`, `/contact`, `/privacy` and `/terms`. All are ready-made pages that don’t use the database. Only sending a contact message runs on the server.
+- **W2. Getting into the app.** “Log in” and “Sign up free” are at the top right, and “Sign up free” is repeated on the page and in the menu’s place on a phone as the main button. My trips moved from `/` to `/trips`. Somebody the device remembers who opens `/` goes straight to My trips, also from an older home screen icon. From there, a link to `/` on our own pages still shows the website.
+- **W3. Look.** A sticky header, a footer with every page, and movement: the headline’s words rise in and its last part changes twice, then rests on the real sentence, “Enjoy the holiday. Skip the awkward money talk.” Parts ease in on scrolling, and phones, cards, icons and buttons answer to the mouse. Nothing moves for people whose phone asks for less motion. Everything can be read without scripts. The screens shown are real ones, with made-up details.
+- **W4. Logo.** An H made of two people joined by a smile, one of them the sun. It is also the app’s icon.
+- **W5. Try the split.** A small calculator on the front page that uses the app’s own sums.
+- **W6. Help centre.** Short articles with a search that runs on the reader’s device. Nothing typed there is sent anywhere.
+- **W7. Contact form.** Name, email address, topic and message, emailed to the mailbox that sends the codes. Answering the email answers the person. Messages are never saved. The mailbox’s address is never shown.
+- **W8. Plans.** Free has everything today. Pro is “Coming soon” and cannot be bought. Nothing in the app checks for a plan (P3-R6).
+- **W9. App stores.** Badges that say “Coming soon”, until the addresses are added in `site/config.ts`.
+- **W10. Search engines.** Each public page has its own title, description, address and picture for shared links. There is a site map and facts in the form search engines read. Every screen of the app says “noindex”, so trips and invite links stay out of search results.
+- **W11. Only what is true.** No made-up reviews, ratings, numbers of users or awards. Say on the site only what the app does.
 
 ## Product brief
 
@@ -77,7 +98,8 @@ Hollyassist is a small web app for families going on holiday together. They shar
 
 | Screen | What is on it |
 | --- | --- |
-| My trips (the main screen) | Current, upcoming and completed trips, “Create a trip”, “Add to Home Screen”, and the account: change password and log out |
+| The website | `/` and the pages listed under “Public website” |
+| My trips (the app’s main screen, `/trips`) | Current, upcoming and completed trips, “Create a trip”, “Add to Home Screen”, and the account: change password and log out |
 | Create an account, Log in, Forgot password | Email address, emailed code and password |
 | My year | Opened from My trips: a year picker, the totals, a chart and a table of the year’s trips |
 | Create a trip | “Start from a template” (once there is one, and where templates are renamed or deleted), then the trip’s name, dates, stay and family |
@@ -545,6 +567,7 @@ The trip costs 1,200.00. The transfers are C pays A 300.00, then B pays A 220.00
 | Address, wifi password, and a safe or key note | 200 characters |
 | Trip notes | 2,000 characters |
 | Templates for each person | 30 |
+| Contact messages | 10 to 4,000 characters, 5 in 15 minutes from one connection, 5 a day from one address, 60 a day from everyone |
 | Stays on a trip, and safes or keys for a stay | 10 and 20 |
 | Password | At least 8 characters |
 | Emailed codes | 5 in 15 minutes and 10 a day for one address, 300 a day for everyone, and 5 tries for each code |
@@ -558,7 +581,7 @@ These are not mistakes. Nobody has asked for them, and the app cannot do them ye
 - A member cannot leave a trip or be removed from it, and a trip cannot be deleted.
 - The trip admin cannot hand the role to someone else, and there is one admin for each trip.
 - The invite link cannot be replaced with a new one.
-- An account’s email address cannot be changed, and an account cannot be deleted (A11).
+- An account’s email address cannot be changed, and an account cannot be deleted in the app (A11). The privacy policy says that people can ask for it with the contact form, so until A11 is built the owner has to do it by hand when asked.
 - Shop hours use the 24-hour clock, such as 08:00–18:00, while check-in and check-out times use am and pm.
 - The summary PDF can show names in Latin, Greek, Cyrillic and Devanagari (Hindi) letters. Other alphabets, such as Chinese and Arabic, show as empty boxes, and emoji are left out.
 - Nothing is saved without a signal. What was typed stays on the screen to try again.

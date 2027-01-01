@@ -30,10 +30,13 @@ export function Completed() {
   return <p className="notice" role="status">This trip is complete, so nothing can be changed. The organiser can reopen it.</p>;
 }
 
-export function Page({ title, back, children }: { title: string; back?: boolean; children: ReactNode }) {
+/** "brand" shows the logo, which leads to the website, for people who aren't logged in. */
+export function Page({ title, back, brand, children }: { title: string; back?: boolean; brand?: boolean; children: ReactNode }) {
   return (
     <main>
-      {back && <Link className="back" href="/">‹ My trips</Link>}
+      {back && <Link className="back" href="/trips">‹ My trips</Link>}
+      {/* Plain link: the website is a separate page with its own styles. */}
+      {brand && <a className="brand" href="/" aria-label="Hollyassist website"><img src="/icon.svg" alt="" width={44} height={44} /></a>}
       <h1>{title}</h1>
       {children}
     </main>
@@ -48,7 +51,7 @@ export function Waiting({ error, retry }: { error: RequestError | null; retry: (
       <h1>{error.status === 404 ? "Can’t open this" : "Can’t load"}</h1>
       <p>{error.message}</p>
       {error.status !== 404 && <button className="main" onClick={retry}>Try again</button>}
-      <p><Link className="tap-link" href="/">Go to my trips</Link></p>
+      <p><Link className="tap-link" href="/trips">Go to my trips</Link></p>
     </main>
   );
 }
