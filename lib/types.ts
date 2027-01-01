@@ -1,5 +1,5 @@
 // The shapes the server sends to the screens.
-import type { DayWeather } from "./providers/types";
+import type { DayWeather, FoundPlace } from "./providers/types";
 import type { Position, Shares, Split, Transfer } from "./money";
 
 export type TripSummary = {
@@ -48,10 +48,8 @@ export type Family = {
 export type UsualDay = { high: number; low: number; humidity: number | null; wind: number | null; rainyDays: number | null };
 /** The usual weather stays saved once there is a forecast, and is never shown as one. */
 export type SavedDay = { date: string; usual: UsualDay | null; forecast: (DayWeather & { fetchedAt: string }) | null };
-/** "metres" and "seconds" are by car. Null where there is no road. */
-export type SavedPlace = {
-  kind: string; name: string; address: string; openingHours: string | null; metres: number | null; seconds: number | null;
-};
+/** "metres" and "seconds" are by car, unless "straight": then it is the straight-line distance, without a time. */
+export type SavedPlace = FoundPlace & { kind: string; metres: number; seconds: number | null; straight: boolean };
 
 /** The saved copy from a provider. An older copy is kept while looking again, and after a failure. */
 export type StayLookup<T> = { state: "looking" | "done" | "failed"; data: T[] | null; updatedAt: string | null };

@@ -12,7 +12,6 @@ import * as notes from "@/app/api/trips/[tripId]/notes/route";
 import * as trip from "@/app/api/trips/[tripId]/route";
 import { addDays, todayIn } from "@/lib/dates";
 import { db } from "@/lib/db";
-import { hoursText } from "@/lib/describe";
 import { lookUpNow } from "@/lib/lookups";
 import { stayByDay } from "@/lib/stays";
 import type { Trip } from "@/lib/types";
@@ -41,7 +40,7 @@ beforeEach(() => {
       return Response.json({ results: [{ formatted: "Lorne VIC, Australia", lat: -38.54, lon: 143.97, timezone: { name: ZONE } }, { formatted: "No place" }] });
     }
     if (url.pathname.includes("places")) {
-      const place = (name?: string) => ({ properties: { name, lat: -38.5, lon: 143.9, address_line2: "1 Road", opening_hours: "24/7" } });
+      const place = (name?: string) => ({ properties: { name, place_id: name && url.searchParams.get("categories") + name, lat: -38.5, lon: 143.9, address_line2: "1 Road", opening_hours: "24/7" } });
       return Response.json({ features: [place(), place("One"), place("Two"), place("Three"), place("Four")] });
     }
     if (url.pathname.includes("routematrix")) {
@@ -60,7 +59,7 @@ beforeEach(() => {
   });
 });
 
-/** Which services were called, such as { forecast: 1, places: 4 }. History is one call for each past year, counted as one. */
+/** Which services were called, such as { forecast: 1, places: 3 }. History is one call for each past year, counted as one. */
 function counted() {
   const names = calls.splice(0).map(({ url }) =>
     url.host.startsWith("archive") ? "history" : url.host.includes("open-meteo") ? "forecast" : url.pathname.includes("routematrix") ? "driving" : url.pathname.includes("v2/places") ? "places" : "search",
@@ -68,7 +67,7 @@ function counted() {
   return names.reduce<Record<string, number>>((all, n) => ({ ...all, [n]: n === "history" ? 1 : (all[n] ?? 0) + 1 }), {});
 }
 const WEATHER = { forecast: 1, history: 1 };
-const PLACES = { places: 4, driving: 1 };
+const PLACES = { places: 3, driving: 1 };
 
 const stay = (change: object = {}) => ({
   id: randomUUID(), address: "Lorne VIC, Australia", latitude: -38.54, longitude: 143.97, timeZone: ZONE, ...change,
@@ -105,9 +104,9 @@ test("adding a stay looks up both once, every family sees the saved copy, and lo
   const seen = await see();
   expect(seen.stays).toMatchObject([{ address: "Lorne VIC, Australia", checkIn: null, weather: { state: "done" }, places: { state: "done" } }]);
   expect(seen.stays[0].weather!.days).toHaveLength(6);
-  expect(seen.stays[0].places!.data).toHaveLength(12);
+  expect(seen.stays[0].places!.data).toHaveLength(6);
   expect(seen.stays[0].places!.data!.slice(0, 2)).toMatchObject([
-    { kind: "Supermarkets", name: "One", metres: null }, { kind: "Supermarkets", name: "Two", metres: 1500, seconds: 120 },
+    { kind: "groceries", name: "One", seconds: null, straight: true }, { kind: "groceries", name: "Two", metres: 1500, seconds: 120, straight: false },
   ]);
   await see(admin);
   await settle();
@@ -317,9 +316,4 @@ test("address search needs an account, three characters and a working provider",
   );
   expect((await search(admin, { text: "Lorne" })).status).toBe(429);
   await db.query("delete from provider_calls where person_id = $1 and trip_id is null", [rows[0].person_id]);
-});
-
-test("opening hours are written out", () => {
-  expect(hoursText("Mo-Fr 08:00-18:00; Su off")).toBe("Mon–Fri 08:00–18:00, Sun closed");
-  expect(hoursText("24/7")).toBe("Open 24 hours");
 });

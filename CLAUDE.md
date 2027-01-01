@@ -42,9 +42,12 @@ language and give click-by-click steps for anything they must do themselves.
   the forecast updates in `askIfDue`.
 - `lib/weather.ts`: fetches the usual weather and the forecast, which are saved side by side for each day, and decides when
   an update is due. `lib/weather-words.ts` works out the season and the one line. Never label usual weather as a forecast.
+- `lib/places.ts`: looks up the places near a stay. `lib/hours.ts` reads their opening hours, and gives null for anything it
+  can't read for certain. Never guess hours. `PLACE_KINDS` in `lib/options.ts` holds the types.
 - `tests/samples/open-meteo.json`: real responses, so the tests never call Open-Meteo.
 - `lib/providers`: one file for each outside service, chosen in `index.ts`. Every call goes through `callProvider`, which
-  records it. No Google services. Never send or record names, notes, wifi or safe details, and never log an address,
+  records it. No Google services: the
+  "Check on Google Maps" link is a plain web address. Never send or record names, notes, wifi or safe details, and never log an address,
   a search or a key.
 - Stays go only to joined members: never to an invite or to `/super`. Show the providers' linked credits beside their data.
 - `lib/money.ts`: every money calculation, in whole cents, with no screen, server or database code. Screens and server
@@ -71,10 +74,12 @@ language and give click-by-click steps for anything they must do themselves.
   codes or email addresses, and never send an email address to other members or to `/super`.
 - `scripts/check-settings.mjs` stops the production build when the email settings are missing or refused, because
   otherwise nobody could sign up. It only warns about a missing Geoapify key, because the app works without one.
-- `components/sheet.tsx`: the panel that slides over a screen, used by `Working` and the install steps.
+- `app/trip/[tripId]/page.tsx`: a short list of rows, each with one line, that open their details or form in a panel. The
+  owner found the earlier sections crowded, so add a row and a panel rather than a section.
+- `components/sheet.tsx`: the panel that slides over a screen. A tap outside doesn't close it while it holds a form.
 - `components/install.tsx`: the Add to Home Screen button. The icon is drawn in `app/icon.svg`; `app/apple-icon.png` and
   `public/icon-*.png` are the same drawing with square corners, because phones round the corners themselves.
-- Keep every form to F1 to F4: defaults go in the one-line `Defaults` control, not in extra fields.
+- Keep every form and screen to F1 to F5: defaults go in the one-line `Defaults` control, not in extra fields.
 
 ## Commands
 

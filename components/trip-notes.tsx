@@ -5,31 +5,24 @@ import { request, useSave } from "@/lib/client";
 import { MAX_NOTES } from "@/lib/options";
 import type { Trip } from "@/lib/types";
 
-type Props = { trip: Trip; refresh: () => Promise<void>; onDone: () => Promise<void>; onCancel: () => void };
+type Props = { trip: Trip; refresh: () => Promise<void>; onDone: () => void };
 
-export function TripNotes(props: Props & { editing: boolean; onEdit: () => void }) {
-  const { trip, editing } = props;
-  if (trip.completed && !trip.notes) return null;
+/** The notes, or the form straight away if there are none yet. */
+export function TripNotes({ trip, refresh, onDone }: Props) {
+  const [editing, setEditing] = useState(!trip.notes);
+  const close = () => (trip.notes ? setEditing(false) : onDone());
+  if (editing && !trip.completed) {
+    return <NotesForm trip={trip} refresh={refresh} onCancel={close} onDone={onDone} />;
+  }
   return (
-    <section>
-      <div className="card-head">
-        <h2>Trip notes</h2>
-        {!editing && !trip.completed && (
-          <button className="plain" onClick={props.onEdit}>{trip.notes ? "Edit notes" : "Add notes"}</button>
-        )}
-      </div>
-      {editing ? (
-        <NotesForm trip={trip} refresh={props.refresh} onDone={props.onDone} onCancel={props.onCancel} />
-      ) : trip.notes ? (
-        <p className="card notes">{trip.notes}</p>
-      ) : (
-        <p className="quiet">Address, check-in time, booking reference.</p>
-      )}
-    </section>
+    <>
+      <p className="notes">{trip.notes}</p>
+      {!trip.completed && <button type="button" className="wide" onClick={() => setEditing(true)}>Edit notes</button>}
+    </>
   );
 }
 
-function NotesForm({ trip, refresh, onDone, onCancel }: Props) {
+function NotesForm({ trip, refresh, onDone, onCancel }: Props & { onCancel: () => void }) {
   // What they started from, even if a refresh brings in someone else's change meanwhile.
   const [was] = useState(trip.notes);
   const [notes, setNotes] = useState(was);
@@ -49,7 +42,8 @@ function NotesForm({ trip, refresh, onDone, onCancel }: Props) {
             await refresh();
             throw e;
           }
-          await onDone();
+          await refresh();
+          onDone();
         })
       }
     >
