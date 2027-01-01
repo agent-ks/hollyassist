@@ -1,10 +1,12 @@
-# Hollyassist: phase 1 requirements
+# Hollyassist: requirements
 
 Dec 24, 2026 · @Kuldeep Singh
 
-This is the brief for Hollyassist, kept up to date with the app. Last updated Dec 29, 2026.
+This is the brief for Hollyassist, kept up to date with the app. Last updated Jan 1, 2027.
 
-**Built and online:** everything under Requirements. **Not built yet:** A5 onwards under Suggested additions.
+**Phase 1, built and online:** everything under Requirements. This includes signing in with an email address and a password (J1, J3, J6 to J8), which every screen needs.
+
+**Phase 2, under way:** stays and saved lookups are built. The details of P2-R1 to P2-R4 are still to be written down. **Not built yet:** those, and A5 onwards under Suggested additions.
 
 ## Choices made
 
@@ -26,6 +28,10 @@ The original list left these open. The app uses the choice shown. To change one,
 | Charts | None. One plain summary is easier to read, and to share as a screenshot | R6, R7 |
 | Sending codes | By email from a free Gmail account, because text messages need a paid service | J6, J8 |
 | Sign-in | Required, with a confirmed email address and a password. Anyone holding the invite link could join as any family, so share it only with people you trust | J1, J3, J6 to J8 |
+| Google for addresses, weather or places | Not used, because Google’s terms do not allow saving the data | Phase 2 |
+| Who looks up weather and places | The server, once. Every family sees the saved copy | Phase 2 |
+| Retrying a failed lookup | The admin taps “Try again”. Nothing on the free plan can wake the app every hour, and opening a screen must not cause a lookup | Phase 2 |
+| Weather for days too far ahead to forecast | The average for that date over five recent years, labelled “Usual” | Phase 2 |
 
 ## Product brief
 
@@ -50,7 +56,8 @@ Hollyassist is a small web app for families going on holiday together. They shar
 
 | Form | The person enters | Filled in automatically, can be changed |
 | --- | --- | --- |
-| Create a trip | Trip name, dates, their name, their family name | Currency AUD, 2 adults, 0 children |
+| Create a trip | Trip name, dates, their name, their family name | Currency AUD, 2 adults, 0 children. “Where are you staying?” is optional |
+| Where are you staying? (optional, part of creating or editing a trip) | A few letters of the address, then a tap on the right one | Location and time zone. Dates are asked for only when there are several stays |
 | Add a family | Family name | 2 adults, 0 children |
 | Join a trip | Tap their family | Their name, from their account |
 | Create an account | Their email address; then the emailed code, their name and a password | Name, if they joined a trip before accounts existed |
@@ -126,6 +133,59 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **S2. All trips.** List every trip with its admin, dates, families, status, total cost and unsettled amount.
 - **S3. Trip reports.** Open any trip’s reports, read only. Private family checklists, trip notes, invite links and email addresses are never sent to it.
 
+## Phase 2 requirements
+
+These are labelled P2 because R1 to R9 are already used for reports.
+
+| Label | Requirement | Status |
+| --- | --- | --- |
+| Foundation | Stays, providers and saved lookups, described below | Built |
+| P2-R1 | Weather, including updates to the forecast | Basic version built with the foundation. Details to come from the owner |
+| P2-R2 | To come from the owner | Not built |
+| P2-R3 | To come from the owner | Not built |
+| P2-R4 | To come from the owner | Not built |
+
+**Main idea:** the trip admin enters the stay. The server looks up weather and places once and saves them in the database, and every family sees the saved copy. Opening a screen never causes a lookup, except the forecast updates in P2-R1.
+
+### Stays
+
+- A trip can have none, one or several stays. A trip with none works as it did in phase 1.
+- “Where are you staying?” is one optional field when creating or editing a trip. It searches after 3 characters and a 300 ms pause, and the admin picks a result. The address is never asked for twice.
+- The address, latitude, longitude and time zone are saved. All weather and distances use that point.
+- An address that is not found can be saved as typed. The app then says that weather and places are unavailable.
+- Only the trip admin can change stays. Only joined members can see them, so they are not on the invite or sent to the super admin.
+- One stay covers the whole trip. With several, each has a check-in and a check-out date, and they cannot overlap. Each day uses the stay where the group sleeps that night, and the last day uses the last stay. Gaps use the previous stay, or the next if there is none.
+
+### Providers
+
+- **Geoapify:** address search, places, opening hours and driving distance. It needs a free key, kept in the server setting `GEOAPIFY_API_KEY`. Without it, addresses are saved as typed and everything else works.
+- **Open-Meteo:** forecast and historical weather, with no key on the free plan.
+- No Google services, because Google’s terms do not allow saving this data.
+- Each provider is behind a small interface, so it can be replaced. Ask the owner before adding any paid service.
+- **Before the app sells anything or shows ads:** Open-Meteo’s free plan is for non-commercial use only. The app then needs its Professional plan or higher, because Standard excludes historical weather.
+
+### When the server looks things up
+
+| What happened | Looked up |
+| --- | --- |
+| A stay is added, or its address changes | Weather and places, for that stay only |
+| A stay is removed | Weather only, for days that move to another stay |
+| Only dates change | Weather only, for days that are not saved yet |
+| Families, headcounts, times, wifi or safes change | Nothing |
+| The admin taps “Update weather and places” | Both, at most once a day for each trip |
+
+- The trip is saved first, and the lookup runs separately, so a slow provider never blocks saving.
+- Each lookup is claimed in the database first, so two phones cause one lookup.
+- If a lookup fails, the old data stays. The admin can try again at most once an hour, up to 3 times.
+- Keys stay on the server. Providers are sent only the address search, or a location and dates. They are never sent names, wifi or safe details.
+- Every call is recorded with its trip, provider, time and result. What was searched for is not recorded. An address search while creating a trip has no trip yet, so it is recorded without one.
+- Address searches have a limit for each person and each day, so that they cannot use up the free plan.
+- Completed trips make no calls. Their saved weather and places can still be read.
+
+### Credits
+
+The opened sections show these in small text, all linked: “Weather data by Open-Meteo.com” with “CC BY 4.0”, “Powered by Geoapify” and “© OpenStreetMap contributors”.
+
 ## Calculation rules
 
 - **Family balance** = expenses paid − share of expenses + settlements sent − settlements received. A positive balance is owed to the family, and a negative one is what it owes. All balances on a trip add up to zero.
@@ -197,6 +257,8 @@ A1 to A4 are built, and are now requirements above. The rest are not built yet.
 | Asked for later | Add to Home Screen and the app icon (J9) | Done |
 | Prompt 5 | Starter checklist, who is bringing it, sending who pays whom, and trip notes (A1 to A4) | Done |
 | Asked for later | Kids only and direct expenses (E2), settling a different amount (R5), and one simple summary in place of the charts (R6, R7) | Done |
+| Phase 2 | Stays, providers and saved lookups | Done |
+| Phase 2 | P2-R1 to P2-R4 | Waiting for their details |
 
 All the prompts are kept below as a record of what was asked at the time. The requirements above have changed since, so follow those where they differ.
 

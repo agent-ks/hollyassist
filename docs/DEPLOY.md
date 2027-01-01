@@ -2,7 +2,7 @@
 
 Everything here uses free plans. Button names on these sites change now and then, so look for the closest match.
 
-**Already online?** Merging a pull request is all you need (step 8). The other steps are for setting up from the start, or
+**Already online?** Merging a pull request is all you need (step 9). The other steps are for setting up from the start, or
 for changing a setting.
 
 ## 1. Check that the repository is public
@@ -51,7 +51,7 @@ The super admin page lists every trip. It stays locked until you add a passcode 
 5. Choose **Production** only. If there is a **Sensitive** switch, turn it on.
 6. Click **Save**.
 
-It works once the app has been deployed again, which is step 6. Then open your app's address with `/super` at the end, and
+It works once the app has been deployed again, which is step 7. Then open your app's address with `/super` at the end, and
 enter the passcode.
 
 You stay signed in on that device for 12 hours. After 10 wrong tries, wait 15 minutes. To change the passcode, edit the
@@ -85,10 +85,33 @@ new one.
 
 The app sends at most 300 codes a day, and at most 10 a day to one address.
 
-## 6. Deploy again
+## 6. Set up address search and places
+
+Geoapify finds addresses and the places near them. Its free plan needs no card and allows 3,000 credits a day, which is
+far more than a few families use. Without this step everything else still works, but an address can only be saved as
+typed, without weather or places. Weather comes from Open-Meteo, which needs no setting.
+
+**Get the key**
+
+1. Go to <https://myprojects.geoapify.com> and sign up with an email address, or with Google or GitHub.
+2. Click **Create project** and call it `Hollyassist`.
+3. Open the project, then its **API keys** tab. One key is already there. Copy it.
+4. Leave the key's restrictions empty. Vercel's addresses change, so restricting the key would block the app.
+
+**Add it to Vercel**
+
+1. In Vercel, open the **hollyassist** project, then **Settings → Environment Variables**.
+2. Add `GEOAPIFY_API_KEY`, with the key as its value.
+3. Choose **Production** only, turn on **Sensitive** if offered, then **Save**.
+4. Deploy again, as in step 7. The build log should say "Geoapify key works."
+
+Never write the key in GitHub. If it is ever seen by someone else, make a new one in Geoapify, save it in Vercel, deploy
+again, and then remove the old one.
+
+## 7. Deploy again
 
 1. Open **Deployments**, click the **…** menu beside the newest one, then **Redeploy**.
-2. Wait for **Ready**. The build log should say "Email settings work." and "Database is up to date."
+2. Wait for **Ready**. The build log should say "Email settings work.", "Geoapify key works." and "Database is up to date."
 3. On the project's overview page, find the address under **Domains**, such as `hollyassist-umber.vercel.app`.
 
 **Always open and share the app from that address.** Vercel also makes longer addresses for each deployment; those ask
@@ -104,18 +127,21 @@ log:
 | --- | --- |
 | "EMAIL_ADDRESS and EMAIL_APP_PASSWORD must both be set" | Add both, as in step 5, for **Production** |
 | "The mailbox refused EMAIL_ADDRESS or EMAIL_APP_PASSWORD" | Make a new app password while signed in to that same Gmail account, and save both settings again. The normal Gmail password doesn't work |
+| "GEOAPIFY_API_KEY is not set", or "Geoapify refused GEOAPIFY_API_KEY" | This doesn't stop the build. Add or correct the key, as in step 6, and deploy again |
 | "DATABASE_URL is not set" | Connect the database, as in step 3 |
 
-## 7. Check that it works
+## 8. Check that it works
 
 1. On your phone, open the address and tap **Create an account**. Enter your email address, then the code you are sent.
    If it isn't in your inbox, look in junk or spam.
 2. Create a trip, then tap **Add a family**.
-3. Under **Invite people**, tap **Send** and send the link to a second phone.
-4. On the second phone, open the link, create an account, tap the other family, then **Join trip**.
-5. Open the app in another browser without using the link, tap **Log in**, and check that the trip is listed.
-6. On the log-in screen, try **Forgot password?**.
-7. On the main screen, tap **Add to Home Screen**. Android opens its own install window. An iPhone shows the steps to follow
+3. Tap **Edit trip**, type a few letters under **Where are you staying?**, tap the right address and save. **Weather** and
+   **Places nearby** fill in after a few seconds.
+4. Under **Invite people**, tap **Send** and send the link to a second phone.
+5. On the second phone, open the link, create an account, tap the other family, then **Join trip**.
+6. Open the app in another browser without using the link, tap **Log in**, and check that the trip is listed.
+7. On the log-in screen, try **Forgot password?**.
+8. On the main screen, tap **Add to Home Screen**. Android opens its own install window. An iPhone shows the steps to follow
    in Safari.
 
 If a link opens inside another app, such as WhatsApp or Facebook, that app stays logged in rather than your normal
@@ -124,7 +150,7 @@ browser. Log in once in your browser too, and the same trips appear.
 On an iPhone, the app on the home screen may ask you to log in once more, and invite links still open in the browser. The
 trip appears in both.
 
-## 8. Later updates
+## 9. Later updates
 
 Merging a pull request puts the new version online by itself, including any database changes.
 

@@ -12,6 +12,8 @@ import * as expenses from "@/app/api/trips/[tripId]/expenses/route";
 import * as expense from "@/app/api/trips/[tripId]/expenses/[expenseId]/route";
 import * as families from "@/app/api/trips/[tripId]/families/route";
 import * as family from "@/app/api/trips/[tripId]/families/[familyId]/route";
+import * as addresses from "@/app/api/addresses/route";
+import * as lookups from "@/app/api/trips/[tripId]/lookups/route";
 import * as details from "@/app/api/trips/[tripId]/me/route";
 import * as trip from "@/app/api/trips/[tripId]/route";
 import * as settlements from "@/app/api/trips/[tripId]/settlements/route";
@@ -49,6 +51,8 @@ test("the server refuses every change to a completed trip until it is reopened",
   const where = { tripId, itemId, familyId: B, expenseId: spent[0].id, settlementId: paid[0].id, code };
   const changes: [Parameters<Phone["call"]>[0], object?][] = [
     [trip.PATCH, NEW_TRIP],
+    [lookups.POST, {}],
+    [addresses.POST, { text: "Lorne", tripId }],
     [families.POST, { name: "New" }],
     [family.PATCH, { name: "Changed" }],
     [family.DELETE],

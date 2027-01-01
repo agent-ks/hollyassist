@@ -73,6 +73,27 @@ input, select, textarea {
 section > a.button, .button.wide, button.wide { display: block; width: 100%; margin-top: 10px; text-align: center; text-decoration: none; }
 .unseen { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .tap-link { display: inline-block; padding: 10px 0; font-weight: 600; }
+.stay.several { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.stay .field { margin-bottom: 6px; }
+.stay label > span { display: block; font-weight: 600; margin-bottom: 6px; }
+.stay [role="status"] { margin: 4px 0 0; }
+.stay [role="status"]:empty { display: none; }
+.found { margin-top: 8px; }
+.found button { font-weight: 400; }
+.fold { margin-top: 10px; }
+.fold summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 4px 16px; font-weight: 600; cursor: pointer; list-style: none; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after { content: "+"; color: var(--green); font-size: 1.4rem; font-weight: 400; }
+.fold[open] summary::after { content: "−"; }
+.card.fold { padding: 0; }
+.fold-body { padding: 0 16px 12px; }
+.fold-body h3 { margin: 12px 0 2px; }
+.fold-body ul { list-style: none; margin: 0; padding: 0; }
+.fold-body li { padding: 8px 0; border-top: 1px solid var(--line); }
+.fold-body li small { display: block; }
+.credits { font-size: 0.85rem; color: var(--quiet); }
+.credits a { display: inline-block; padding: 14px 0; }
+.stay input { font-weight: 400; }
 textarea { display: block; line-height: 1.45; resize: vertical; }
 .notes { white-space: pre-wrap; margin: 0; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

@@ -74,6 +74,7 @@ test.concurrent("nothing about trips works without an account, not even for a de
   let tried = 0;
   for (const [file, handlers] of Object.entries(routes)) {
     for (const [method, handler] of Object.entries(handlers)) {
+      if (typeof handler !== "function") continue; // A setting, such as maxDuration.
       if (file.includes("invites") && method === "GET") continue; // The invite itself can be read, so people know what it is.
       for (const phone of [new Phone(), old]) {
         const { status } = await phone.call(handler, params, method === "GET" ? undefined : { ...NEW_TRIP, familyId: id });

@@ -1,4 +1,5 @@
 // The shapes the server sends to the screens.
+import type { DayWeather } from "./providers/types";
 import type { Position, Shares, Split, Transfer } from "./money";
 
 export type TripSummary = {
@@ -43,6 +44,30 @@ export type Family = {
   members: { id: string; name: string; isAdmin: boolean }[];
 };
 
+/** "usual" is the average for that date in recent years, for days too far ahead to forecast. */
+export type SavedDay = DayWeather & { source: "forecast" | "usual" | "past" };
+/** "metres" and "seconds" are by car. Null where there is no road. */
+export type SavedPlace = {
+  kind: string; name: string; address: string; openingHours: string | null; metres: number | null; seconds: number | null;
+};
+
+/** The saved copy from a provider. An older copy is kept while looking again, and after a failure. */
+export type StayLookup<T> = { state: "looking" | "done" | "failed"; data: T[] | null; updatedAt: string | null };
+
+export type Stay = {
+  id: string;
+  address: string;
+  /** Null when the address was saved as typed. Weather and places then aren't available. */
+  latitude: number | null;
+  longitude: number | null;
+  timeZone: string | null;
+  /** Only set when a trip has several stays. */
+  checkIn: string | null;
+  checkOut: string | null;
+  weather: StayLookup<SavedDay> | null;
+  places: StayLookup<SavedPlace> | null;
+};
+
 export type Trip = {
   id: string;
   name: string;
@@ -56,6 +81,10 @@ export type Trip = {
   /** Only sent to the trip admin. */
   inviteCode: string | null;
   families: Family[];
+  /** In the order they are visited. */
+  stays: Stay[];
+  /** For "Update weather and places". "from" is null when it can be used now. Null while looking, or with nothing to update. */
+  update: { retry: boolean; from: string | null } | null;
   me: { id: string; name: string; familyId: string; isAdmin: boolean };
 };
 

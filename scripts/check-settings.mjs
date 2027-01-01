@@ -7,6 +7,18 @@ const stop = (message) => {
   process.exit(1);
 };
 
+/** Never stops the build: without a working key, addresses are saved as typed and everything else still works. */
+async function checkGeoapify() {
+  const apiKey = process.env.GEOAPIFY_API_KEY?.trim();
+  const help = "See “Set up address search and places” in docs/DEPLOY.md.";
+  if (!apiKey) return console.warn(`GEOAPIFY_API_KEY is not set, so address search and places are off. ${help}`);
+  const url = `https://api.geoapify.com/v1/geocode/autocomplete?${new URLSearchParams({ text: "Sydney", limit: "1", format: "json", apiKey })}`;
+  const status = await fetch(url, { signal: AbortSignal.timeout(10_000) }).then((res) => res.status, () => 0);
+  if (status === 200) console.log("Geoapify key works.");
+  else if (status === 401 || status === 403) console.warn(`Geoapify refused GEOAPIFY_API_KEY, so address search and places are off. ${help}`);
+  else console.warn("Geoapify couldn't be reached to check its key:", status);
+}
+
 if (process.env.VERCEL_ENV === "production") {
   const box = mailbox();
   if (!box) stop("EMAIL_ADDRESS and EMAIL_APP_PASSWORD must both be set.");
@@ -18,4 +30,5 @@ if (process.env.VERCEL_ENV === "production") {
     // A passing network fault shouldn't block a release.
     console.warn("The mailbox couldn't be reached to check it:", error.code);
   }
+  await checkGeoapify();
 }

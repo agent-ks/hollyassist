@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DateFields, Defaults, Form, headcountText, Page, Steppers, TextField, Waiting } from "@/components/ui";
 import { LogIn } from "@/components/account";
+import { StayFields, staysToSave, type StayDraft } from "@/components/stay-fields";
 import { CurrencyField } from "@/components/currency";
 import { request, useLive, useSave } from "@/lib/client";
 import type { Me } from "@/lib/types";
@@ -18,6 +19,7 @@ function NewTripForm({ me }: { me: Me }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [dates, setDates] = useState({ startDate: "", endDate: "" });
+  const [stays, setStays] = useState<StayDraft[]>([]);
   const [memberName, setMemberName] = useState(me.lastName);
   const [familyName, setFamilyName] = useState(me.lastFamilyName);
   const [currency, setCurrency] = useState("AUD");
@@ -26,7 +28,7 @@ function NewTripForm({ me }: { me: Me }) {
 
   const create = () =>
     save(async () => {
-      const body = { name, ...dates, memberName, familyName, currency, ...people };
+      const body = { name, ...dates, memberName, familyName, currency, ...people, stays: staysToSave(stays) };
       const { tripId } = await request<{ tripId: string }>("/api/trips", "POST", body);
       router.replace(`/trip/${tripId}`);
     });
@@ -36,6 +38,7 @@ function NewTripForm({ me }: { me: Me }) {
       <Form button="Create trip" saving={saving} error={error} onSave={create}>
         <TextField label="Trip name" value={name} onChange={setName} autoFocus />
         <DateFields start={dates.startDate} end={dates.endDate} onChange={(startDate, endDate) => setDates({ startDate, endDate })} />
+        <StayFields {...dates} value={stays} onChange={setStays} />
         <div className="pair">
           <TextField label="Your name" value={memberName} onChange={setMemberName} autoComplete="given-name" />
           <TextField label="Family name" value={familyName} onChange={setFamilyName} autoComplete="family-name" />

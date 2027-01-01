@@ -2,6 +2,19 @@ export const MAX_NAME = 60;
 export const MAX_PEOPLE = 30;
 export const MIN_PASSWORD = 8;
 export const MAX_NOTES = 2000;
+export const MAX_ADDRESS = 200;
+export const MAX_STAYS = 10;
+/** An address search starts after this many characters. */
+export const MIN_SEARCH = 3;
+
+/** The places looked up near each stay. The categories are Geoapify's: https://apidocs.geoapify.com/docs/places/ */
+export const PLACE_KINDS = [
+  { kind: "Supermarkets", category: "commercial.supermarket" },
+  { kind: "Pharmacies", category: "healthcare.pharmacy" },
+  { kind: "Hospitals", category: "healthcare.hospital" },
+  { kind: "Places to eat", category: "catering.restaurant" },
+];
+export const PLACES_OF_EACH = 3;
 
 /** Added in one tap to a family's own list. The ones that are easy to leave behind are also on the return list. */
 export const STARTER_ITEMS = [
