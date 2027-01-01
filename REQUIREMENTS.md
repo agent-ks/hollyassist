@@ -8,9 +8,9 @@ This is the brief for Hollyassist, kept up to date with the app. Last updated Ja
 
 **Phase 2, built and merged:** stays, saved lookups, weather (P2-R1), places nearby (P2-R2), checklist suggestions (P2-R3) and stay details (P2-R4).
 
-**Phase 3, under way:** six requirements, built one at a time. The custom expense split (P3-R1) and personal expenses (P3-R2) are built. P3-R3 to P3-R6 are written down below and not built yet.
+**Phase 3, under way:** six requirements, built one at a time. The custom expense split (P3-R1), personal expenses (P3-R2) and receipt photos (P3-R3) are built. P3-R4 to P3-R6 are written down below and not built yet.
 
-**Not asked for yet:** A5 onwards under Suggested additions, except A9, which became P3-R1.
+**Not asked for yet:** A5 onwards under Suggested additions, except A8 and A9, which became P3-R3 and P3-R1.
 
 **To ask for a correction or a new feature:** say what you saw or want, and on which screen. Nothing already written here needs repeating. Each requirement has a label, such as C4, that can be used to point at it.
 
@@ -49,6 +49,8 @@ The original list left these open. The app uses the choice shown. To change one,
 | Who can change a personal expense | Anyone in the family, not only the person who added it | P3-R2 |
 | Where “My family’s trip cost” goes | Below the summary card, so a screenshot of the card never shows it | P3-R2 |
 | Removing a family that has only personal expenses left | Refused, so that nobody’s records are deleted without their knowing | P3-R2 |
+| When receipt photos are sent | After the expense itself is saved, so a failed upload can never lose the expense | P3-R3 |
+| The free photo storage is nearly full | New photos are refused with a message, because going over would lock the storage, and every saved photo, for 30 days | P3-R3 |
 | How money is written in “$35.00 left” | With the sign of the trip’s currency, such as $ or €. Everywhere else keeps the code, such as AUD | P3-R1 |
 | When rain is mentioned in the line | When a day’s chance of rain is 50% or more | P2-R1 |
 
@@ -73,7 +75,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Invite link | The trip’s name and dates, then “Your name”, the family to tap and “Join trip” |
 | Trip tab | Dates and currency, with “Edit trip” for the admin. Then rows that open a panel: Weather, Your stay, Nearby, Trip notes, Families, Invite people (admin), Your details, and Finish the trip or Reopen the trip (admin) |
 | Checklist tab | “Going” and “Returning”, the check-out time (returning only), a box to add items, “Suggested for your trip”, the shared list, the family’s own list, and the starter list while it is offered |
-| Expenses tab | “Add an expense”, then every shared expense with the family’s share, then the family’s own personal expenses |
+| Expenses tab | “Add an expense”, then every shared expense with the family’s share, then the family’s own personal expenses. A small receipt icon opens the photos |
 | Reports tab | The summary card to screenshot, “Send as a text message”, “Settle up”, “My family’s trip cost” and “Settled payments” |
 | `/super` | Every trip and its report, read only, for the app owner |
 
@@ -85,8 +87,9 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Edit the trip, add, edit or remove families, see the invite link, complete or reopen the trip, update weather and places | The trip admin |
 | Change stays and their details, trip notes, shared checklist items and ticks, answer suggestions, add expenses | Any member |
 | See or change private checklist items | Members of that family only. Not even the trip admin |
-| See, add, change or delete a personal expense | Members of that family only. Not even the trip admin or the super admin |
-| Change or delete a shared expense | Whoever added it, or the trip admin |
+| See, add, change or delete a personal expense and its receipts | Members of that family only. Not even the trip admin or the super admin |
+| See the receipts on a shared expense | Every member of the trip |
+| Change or delete a shared expense, and its receipts | Whoever added it, or the trip admin |
 | Mark a payment as settled, or undo it | Either family in it, or the trip admin |
 | Anything, on a completed trip | Read only for everyone. The admin can reopen it |
 
@@ -173,6 +176,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **E4. Edit or delete.** The member who added an expense, or the trip admin, can change or delete it. Balances update at once.
 - **E5. Who can be the payer.** Any member, or a family as a whole if nobody in it has joined yet.
 - **E6. Personal expenses.** A family can record what it spent only on itself (P3-R2).
+- **E7. Receipt photos.** An expense can have up to 3 photos (P3-R3).
 
 ### Reports and settling up (all members)
 
@@ -192,7 +196,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 
 - **S1. Private access.** The super admin page opens with a secret passcode kept in the server settings, never in the browser code. It stays open for 12 hours, and locks for 15 minutes after 10 wrong tries.
 - **S2. All trips.** List every trip with its admin, dates, families, status, total cost and unsettled amount.
-- **S3. Trip reports.** Open any trip’s reports, read only. Private family checklists, personal expenses, trip notes, stay details, invite links and email addresses are never sent to it.
+- **S3. Trip reports.** Open any trip’s reports, read only. Private family checklists, personal expenses, receipt photos, trip notes, stay details, invite links and email addresses are never sent to it.
 
 ## Phase 2 requirements
 
@@ -378,7 +382,7 @@ Given by the owner on Jan 1, 2027. They are built in this order, **one pull requ
 | --- | --- | --- |
 | P3-R1 | Custom expense split | Built |
 | P3-R2 | Personal expenses | Built |
-| P3-R3 | Receipt photos | Not built |
+| P3-R3 | Receipt photos | Built |
 | P3-R4 | Trip summary for each family, as a PDF and by email | Not built |
 | P3-R5 | Trip templates | Not built |
 | P3-R6 | “My year” report, and roles on each trip | Not built |
@@ -409,17 +413,18 @@ So that a family can record its full cost for a trip.
 - A completed trip stays read only, including personal expenses.
 - **Limit of this privacy:** members choose their own family, when joining and under “Your details”. Someone who switches to another family sees that family’s personal expenses and private checklist, and is listed under that family for everyone to see.
 
-### P3-R3. Receipt photos (not built)
+### P3-R3. Receipt photos
 
-- On the add and edit expense forms, “Attach receipt”: take a photo or choose an image, up to 3 for each expense. Never required.
-- Save the expense even if an upload fails, say so, and offer a retry.
-- Shrink each photo before upload to about 1600 pixels on the longest side, keep it readable, and remove location data.
-- Accept images only, and check type and size on the server.
-- A small receipt icon in the expense list. Tapping it opens the photo full screen.
-- Anyone who can edit the expense can add or remove its receipts. Deleting an expense deletes its photos.
-- All families on the trip can see receipts on shared expenses. Only the person’s own family can see receipts on personal expenses.
-- Keep photos in private storage and serve them only after an access check, never from a public link. Use the current hosting provider’s storage if it has it, and tell the owner its free limit.
-- **Test:** people outside the trip cannot open a receipt, another family cannot open a personal receipt, and a large phone photo uploads at phone width.
+- On the add and edit expense forms, “Attach receipt” takes a photo or chooses images, up to 3 for each expense. Never required.
+- The expense is saved first, and then its photos. If a photo fails, the form says that the expense is saved and how many photos were not, with “Try again” and “Finish without it”.
+- The phone shrinks each photo to at most 1600 pixels on its longest side before sending it, and draws it again as a JPEG, which leaves out where it was taken. The server also removes every hidden detail.
+- The server accepts only real JPEG photos of up to 3 MB. It checks what the file contains, not its name.
+- A small receipt icon in the expense list, with a number when there are several. Tapping it opens the photos full screen.
+- Anyone who can edit the expense can add or remove its receipts. Deleting an expense deletes its photos. If the storage does not answer, they are hidden at once, and removed the next time any photo or expense is deleted.
+- All families on the trip can see receipts on shared expenses. Only the family itself can see receipts on its personal expenses. The photos follow an expense that is changed between shared and personal. The super admin does not see receipts.
+- Photos are in private storage at Vercel (Blob). Each time one is opened, the server checks who is asking. There is never a public link.
+- **Free limit:** 1 GB of photos and 2,000 uploads a month, with no charge. Going over locks the storage for 30 days, so the app stops taking new photos at 0.9 GB, or at 1,500 uploads in 30 days.
+- Until the storage is connected, the button is hidden and everything else works. On a completed trip, receipts can be seen but not changed.
 
 ### P3-R4. Trip summary for each family (not built)
 
@@ -549,7 +554,7 @@ These are not mistakes. Nobody has asked for them, and the app cannot do them ye
 
 ## Suggested additions
 
-A1 to A4 and A9 are built, and are now requirements above. The rest are not built yet.
+A1 to A4, A8 and A9 are built, and are now requirements above. The rest are not built yet.
 
 | ID | Addition | Why it helps | When |
 | --- | --- | --- | --- |
@@ -560,7 +565,7 @@ A1 to A4 and A9 are built, and are now requirements above. The rest are not buil
 | A5 | Expense categories, such as food, travel and stay | Shows where the money went | Next |
 | A6 | Copy a checklist from an earlier trip | Pays off from the second trip | Next |
 | A7 | Export expenses to a spreadsheet file | Gives you a backup outside the app | Next |
-| A8 | Receipt photos | Helps when an amount is questioned | Later |
+| A8 | Receipt photos | Helps when an amount is questioned | Built: P3-R3 |
 | A9 | Uneven splits by exact amount or percentage | Covers unusual expenses | Built: P3-R1 |
 | A10 | Several currencies, notifications, offline use | Useful abroad, but slow to build well | Later |
 | A11 | Account deletion and privacy controls | Needed before any commercial launch, and by the app stores | Before going commercial |
@@ -587,7 +592,8 @@ A1 to A4 and A9 are built, and are now requirements above. The rest are not buil
 | Phase 2 | Stay details (P2-R4) | Done |
 | Phase 3 | Custom expense split (P3-R1) | Done |
 | Phase 3 | Personal expenses (P3-R2) | Done |
-| Phase 3 | P3-R3 to P3-R6, in that order | Not started |
+| Phase 3 | Receipt photos (P3-R3) | Done |
+| Phase 3 | P3-R4 to P3-R6, in that order | Not started |
 
 The first five prompts are kept below as a record of what was asked at the time. Later requests, including phases 2 and 3, were written straight into the requirements above. The requirements above have changed since, so follow those where they differ.
 

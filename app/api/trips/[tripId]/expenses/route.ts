@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { findExpense, loadPersonal, loadReport, putExpense, readExpense } from "@/lib/expenses";
+import { loadReceipts, receiptsOn } from "@/lib/receipts";
 import { AppError, json, route } from "@/lib/http";
 import { requireId, requireMember } from "@/lib/session";
 import { changeTrip } from "@/lib/trips";
@@ -16,6 +17,7 @@ export const GET = route(async (req: NextRequest, { params }: Context) => {
     ...(await loadReport(db, tripId)),
     me: { id: me.id, familyId: me.familyId, isAdmin: me.isAdmin },
     personal: await loadPersonal(db, me),
+    receipts: { on: receiptsOn(), byExpense: await loadReceipts(db, me) },
   };
   return json(body);
 });
