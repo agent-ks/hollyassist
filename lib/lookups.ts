@@ -96,7 +96,8 @@ function stateOf(row: LookupRow, now: number): StayLookup<unknown>["state"] {
 
 export async function loadStays(on: Db, tripId: string) {
   const { rows } = await on.query<Omit<Stay, "weather" | "places">>(
-    `select id, address, latitude, longitude, time_zone as "timeZone", check_in as "checkIn", check_out as "checkOut"
+    `select id, name, address, latitude, longitude, time_zone as "timeZone", check_in as "checkIn", check_out as "checkOut",
+            check_in_time as "checkInTime", check_out_time as "checkOutTime", wifi_name as "wifiName", wifi_password as "wifiPassword", safes
      from stays where trip_id = $1 order by check_in, added_order`,
     [tripId],
   );

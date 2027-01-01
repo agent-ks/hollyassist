@@ -4,6 +4,9 @@ export const MIN_PASSWORD = 8;
 export const MAX_NOTES = 2000;
 export const MAX_ADDRESS = 200;
 export const MAX_STAYS = 10;
+/** For a safe or key note, and for a wifi password. */
+export const MAX_DETAIL = 200;
+export const MAX_SAFES = 20;
 /** An address search starts after this many characters. */
 export const MIN_SEARCH = 3;
 

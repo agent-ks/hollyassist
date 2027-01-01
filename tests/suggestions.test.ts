@@ -39,7 +39,7 @@ const place = (kind: string, metres: number, more: object = {}): SavedPlace => (
 });
 const CLOSE = ["groceries", "gas", "restaurant"].map((kind) => place(kind, 1000));
 const stay = (days: SavedDay[], places: SavedPlace[] | null = CLOSE, more: object = {}): Facts["stays"][number] => ({
-  id: "11111111-1111-4111-8111-111111111111", address: "Lorne, VIC", latitude: -38.5, timeZone: ZONE, checkIn: null, checkOut: null,
+  id: "11111111-1111-4111-8111-111111111111", name: "", address: "Lorne, VIC", latitude: -38.5, timeZone: ZONE, checkInTime: null, checkIn: null, checkOut: null,
   weather: { state: "done", days, updatedAt: null }, places: { state: "done", data: places, updatedAt: null }, ...more,
 });
 const DATES = { startDate: "2027-01-11", endDate: "2027-01-15" }; // Monday to Friday, four nights.

@@ -34,6 +34,9 @@ language and give click-by-click steps for anything they must do themselves.
 - Checklists: every query on `checklist_items` uses `VISIBLE` or `requireItem` from `lib/checklist.ts`, so another
   family's private items are never sent, and look the same as items that don't exist.
 - `lib/options.ts`: `STARTER_ITEMS`, the one-tap common items. They are always added as private to the member's family.
+- `components/stays.tsx` and `StayForm` in `components/stay-fields.tsx`: "Your stay", which any member can change through
+  `PUT stays`. The details are plain text by the owner's choice. `editable` in `lib/stays.ts` lists the fields, and is
+  compared with `was` so that nobody overwrites someone else's change.
 - Trip notes are saved with the text that person started from (`was`), and refused if someone else has changed them since.
 - `lib/share.ts`: the message that sends who pays whom. It only words the amounts that `lib/money.ts` worked out.
 - `lib/stays.ts`: which stay each day uses. `lib/save-stays.ts` saves stays and decides which lookups a change needs.
@@ -66,7 +69,7 @@ language and give click-by-click steps for anything they must do themselves.
   to screenshot for people without the app: no charts, no per-person figures, no buttons on the card, and nothing that
   depends on who is looking. Sending and settling go below it. The total and each family open `Working`.
 - `lib/super-admin.ts`: `/super` is read only, and opens with `SUPER_ADMIN_PASSCODE` from the server settings. Never send
-  it private checklist items, trip notes, invite links, email addresses or personal keys.
+  it private checklist items, trip notes, stay details, invite links, email addresses or personal keys.
 - A person is remembered by a private key in an httpOnly cookie. The database stores only its hash.
 - Everything about trips needs an account: `requireAccount` in `lib/session.ts`, which `requireMember` uses. A test tries
   every trip route without one. People without an account can only see an invite, and the names of trips that this device

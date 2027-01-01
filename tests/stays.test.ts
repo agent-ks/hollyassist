@@ -12,9 +12,14 @@ import * as notes from "@/app/api/trips/[tripId]/notes/route";
 import * as trip from "@/app/api/trips/[tripId]/route";
 import { addDays, todayIn } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { readFile } from "node:fs/promises";
+import { transaction } from "@/lib/db";
+import * as checklist from "@/app/api/trips/[tripId]/checklist/route";
+import * as details from "@/app/api/trips/[tripId]/stays/route";
+import { timeText } from "@/lib/describe";
 import { lookUpNow } from "@/lib/lookups";
-import { stayByDay } from "@/lib/stays";
-import type { Trip } from "@/lib/types";
+import { currentFirst, editable, stayByDay, stayLine } from "@/lib/stays";
+import type { Stay, Trip } from "@/lib/types";
 import { newMember, NEW_TRIP, Phone, tripWithTwoPhones } from "./helpers";
 
 // Lookups start after the answer is sent, which only a real server can do. Here they are kept, and run by "settle".
@@ -279,7 +284,7 @@ test("an address that wasn't found is saved as typed, without weather or places"
   expect((await see()).stays[0]).toMatchObject({ latitude: null, timeZone: null, weather: null });
 });
 
-test("stays are checked, and only the admin can change them", async () => {
+test("stays are checked, and only the admin can change the trip", async () => {
   const { save, see, bo, tripId } = await tripWith(stay());
   const several = (a: [number, number], b: [number, number]) => [a, b].map(([from, to]) => stay({ checkIn: day(from), checkOut: day(to) }));
   expect(await save({ stays: [stay(), stay()] })).toBe(400); // Several need dates.
@@ -299,7 +304,9 @@ test("address search needs an account, three characters and a working provider",
   const { admin, bo, tripId } = await tripWith();
   const search = (phone: Phone, body: object) => phone.call(addresses.POST, {}, body);
   expect((await search(new Phone(), { text: "Lorne" })).status).toBe(401);
-  expect((await search(bo, { text: "Lorne", tripId })).status).toBe(403);
+  expect((await search(await newMember(), { text: "Lorne", tripId })).status).toBe(404);
+  expect((await search(bo, { text: "Lorne", tripId })).status).toBe(200);
+  calls.length = 0;
   expect((await search(admin, { text: "Lo" })).data).toEqual({ results: [] });
   expect(calls).toEqual([]);
   expect((await search(admin, { text: "Lorne", tripId })).data).toEqual({
@@ -309,11 +316,155 @@ test("address search needs an account, three characters and a working provider",
   expect((await search(admin, { text: "Lorne" })).status).toBe(503);
   vi.stubEnv("GEOAPIFY_API_KEY", "");
   expect((await search(admin, { text: "Lorne" })).status).toBe(503);
-  const { rows } = await db.query("select person_id from provider_calls where trip_id = $1", [tripId]);
+  const { rows } = await db.query("select person_id from provider_calls where trip_id = $1 order by id desc", [tripId]);
   await db.query(
     "insert into provider_calls (person_id, provider, purpose, worked, result) select $1, 'Geoapify', 'address search', true, 'OK' from generate_series(1, 120)",
     [rows[0].person_id],
   );
   expect((await search(admin, { text: "Lorne" })).status).toBe(429);
   await db.query("delete from provider_calls where person_id = $1 and trip_id is null", [rows[0].person_id]);
+});
+
+// The details of a stay (P2-R4).
+
+const DETAILS = {
+  name: "Beach house", checkInTime: "15:00", checkOutTime: "10:00", wifiName: "Sea Breeze", wifiPassword: "s3a  Shells!",
+  safes: [{ name: "Front door key box", note: "4821" }, { name: "Bedroom safe", note: "0099" }],
+};
+const BARE = { address: "", latitude: null, longitude: null, timeZone: null, checkIn: null, checkOut: null, name: "", checkInTime: null, checkOutTime: null, wifiName: "", wifiPassword: "", safes: [] };
+
+test("any member can add, change and delete every detail, and the other family sees it", async () => {
+  const { admin, bo, tripId, see } = await tripWith();
+  const change = async (phone: Phone, stays: object[]) =>
+    (await phone.call(details.PUT, { tripId }, { stays, was: (await see(phone)).stays.map(editable) })).status;
+  const id = randomUUID();
+  // Nothing is needed, not even an address.
+  expect(await change(bo, [{ ...BARE, id, wifiPassword: "only this" }])).toBe(200);
+  expect((await see(admin)).stays).toMatchObject([{ id, address: "", wifiPassword: "only this", weather: null }]);
+  const full = { ...BARE, ...stay({ id }), ...DETAILS };
+  expect(await change(bo, [full])).toBe(200);
+  expect((await see(admin)).stays).toMatchObject([{ address: "Lorne VIC, Australia", ...DETAILS }]);
+  await settle();
+  expect(counted()).toEqual({ ...WEATHER, ...PLACES });
+
+  // Every field can be emptied by itself, and only the address matters to the lookups.
+  for (const [field, empty] of Object.entries(BARE).filter(([f]) => f in DETAILS)) {
+    expect(await change(admin, [{ ...full, [field]: empty }])).toBe(200);
+    expect((await see(bo)).stays[0]).toMatchObject({ ...DETAILS, [field]: empty });
+  }
+  expect(await change(admin, [{ ...full, safes: [DETAILS.safes[1], { name: " ", note: "" }] }])).toBe(200);
+  expect((await see(bo)).stays[0].safes).toEqual([DETAILS.safes[1]]);
+  await settle();
+  expect(counted()).toEqual({});
+  expect(await change(bo, [{ ...BARE, id, name: "  " }])).toBe(200);
+  expect((await see(admin)).stays).toEqual([]);
+});
+
+test("the details reach members only, and never a provider, an invite, the super admin or the records", async () => {
+  const { bo, tripId, code, see } = await tripWith();
+  const outsider = await newMember();
+  const body = { stays: [{ ...BARE, ...stay(), ...DETAILS }], was: [] };
+  expect((await outsider.call(details.PUT, { tripId }, body)).status).toBe(404);
+  expect((await new Phone().call(details.PUT, { tripId }, body)).status).toBe(401);
+  expect((await bo.call(details.PUT, { tripId }, body)).status).toBe(200);
+  await settle();
+  vi.stubEnv("SUPER_ADMIN_PASSCODE", "a-long-passcode-here");
+  const owner = new Phone();
+  await owner.call(superSession.POST, {}, { passcode: "a-long-passcode-here" });
+  const elsewhere = JSON.stringify([
+    (await outsider.call(trip.GET, { tripId })).data,
+    (await outsider.call(checklist.GET, { tripId })).data,
+    (await outsider.call(invites.GET, { code })).data,
+    (await owner.call(superTrip.GET, { tripId })).data,
+    (await db.query("select * from provider_calls where trip_id = $1", [tripId])).rows,
+    calls,
+  ]);
+  for (const secret of ["Beach house", "Sea Breeze", "Shells", "key box", "4821", "0099"]) expect(elsewhere).not.toContain(secret);
+  expect(JSON.stringify(await see())).toContain("4821");
+});
+
+test("details are checked, and two people editing can't overwrite each other", async () => {
+  const { admin, bo, tripId, see } = await tripWith();
+  const good = { ...BARE, id: randomUUID(), ...DETAILS };
+  const put = async (phone: Phone, stays: unknown, was: unknown = []) => (await phone.call(details.PUT, { tripId }, { stays, was })).status;
+  for (const bad of [{ checkInTime: "24:00" }, { checkOutTime: "3 pm" }, { name: 5 }, { wifiPassword: "x".repeat(201) }, { safes: null }, { safes: [null] }, { safes: Array(21).fill({ name: "a", note: "b" }) }]) {
+    expect([bad, await put(bo, [{ ...good, ...bad }])]).toEqual([bad, 400]);
+  }
+  expect([await put(bo, undefined), await put(bo, [good], "x"), await put(bo, [good, { ...good, id: randomUUID() }])]).toEqual([400, 400, 400]);
+  const both = await Promise.all([put(admin, [{ ...good, name: "Ana's" }]), put(bo, [{ ...good, name: "Bo's" }])]);
+  expect(both.sort()).toEqual([200, 409]);
+  const { stays } = await see();
+  expect(await put(bo, stays.map(editable))).toBe(200); // A retry of a save that worked.
+});
+
+test("changing the trip, also from an older screen, keeps the details", async () => {
+  const home = stay();
+  const { bo, tripId, save, see } = await tripWith(home);
+  await bo.call(details.PUT, { tripId }, { stays: [{ ...BARE, ...home, ...DETAILS }], was: (await see()).stays.map(editable) });
+  await save({ name: "Renamed", endDate: day(6) });
+  await save({ stays: [{ ...home, address: "Lorne again" }] });
+  expect((await see()).stays).toMatchObject([{ address: "Lorne again", ...DETAILS }]);
+});
+
+test("the return list shows the last stay's check-out time, and a complete trip can't be changed", async () => {
+  const { admin, bo, tripId } = await tripWith();
+  const two = [
+    { ...BARE, ...stay({ checkIn: day(0), checkOut: day(3) }), ...DETAILS },
+    { ...BARE, ...stay({ checkIn: day(3), checkOut: day(5) }), checkOutTime: "11:30" },
+  ];
+  const shown = async () => (await bo.call(checklist.GET, { tripId })).data.checkOutTime;
+  expect(await shown()).toBeNull();
+  await bo.call(details.PUT, { tripId }, { stays: two, was: [] });
+  expect(await shown()).toBe("11:30");
+  await admin.call(complete.POST, { tripId }, { complete: true });
+  expect((await bo.call(details.PUT, { tripId }, { stays: [], was: [] })).status).toBe(409);
+});
+
+test("the line changes from checking in to checking out the day before leaving, by the clock at the stay", () => {
+  const made = (more: object): Stay => ({ ...BARE, ...DETAILS, id: "a", timeZone: ZONE, weather: null, places: null, ...more }) as Stay;
+  const line = (now: string, ...stays: Stay[]) => stayLine({ startDate: "2027-01-10", endDate: "2027-01-14", stays }, new Date(now));
+  const one = made({});
+  expect(line("2027-01-01T00:00:00Z", one)).toBe("Beach house. Check in from 3:00 pm");
+  // Midnight in Melbourne is 13:00 the day before in UTC.
+  expect(line("2027-01-12T12:59:00Z", one)).toBe("Beach house. Check in from 3:00 pm");
+  expect(line("2027-01-12T13:00:00Z", one)).toBe("Beach house. Check out by 10:00 am");
+  expect(line("2027-01-14T12:59:00Z", one)).toBe("Beach house. Check out by 10:00 am");
+  expect(line("2027-01-15T12:00:00Z", one)).toBe("Beach house");
+  expect(line("2027-01-01T00:00:00Z", made({ name: "", checkInTime: null, address: "12 Beach Road, Lorne" }))).toBe("12 Beach Road");
+  expect(line("2027-01-01T00:00:00Z", made({ name: "", address: "", checkInTime: null }))).toBe("Your stay");
+  const two = [made({ checkIn: "2027-01-10", checkOut: "2027-01-11" }), made({ id: "b", name: "Cabin", checkIn: "2027-01-11", checkOut: "2027-01-14" })];
+  expect(line("2027-01-10T02:00:00Z", ...two)).toBe("Beach house. Check in from 3:00 pm");
+  expect(line("2027-01-11T02:00:00Z", ...two)).toBe("Cabin. Check in from 3:00 pm");
+  const order = (now: string) => currentFirst({ startDate: "2027-01-10", endDate: "2027-01-14", stays: two }, new Date(now)).map((s) => s.id).join("");
+  expect([order("2027-01-01T00:00:00Z"), order("2027-01-12T00:00:00Z"), order("2027-02-01T00:00:00Z")]).toEqual(["ab", "ba", "ba"]);
+  expect(["00:00", "00:05", "11:59", "12:00", "15:30"].map(timeText)).toEqual(["12:00 am", "12:05 am", "11:59 am", "12:00 pm", "3:30 pm"]);
+});
+
+test("the address and check-in time in older trip notes move to the first stay, and nothing else does", async () => {
+  const sql = await readFile("db/migrations/012_stay_details.sql", "utf8");
+  const move = async (notes: string, address?: string) =>
+    transaction(async (tx) => {
+      // Stand-ins that only this connection sees, so the other tests' trips aren't touched.
+      await tx.query("create temp table trips (id uuid, notes text) on commit drop");
+      await tx.query("create temp table stays (id uuid, trip_id uuid, added_order int, address text, check_in date, check_in_time text) on commit drop");
+      const id = randomUUID();
+      await tx.query("insert into trips values ($1, $2)", [id, notes]);
+      if (address !== undefined) await tx.query("insert into stays values ($1, $2, 1, $3)", [randomUUID(), id, address]);
+      await tx.query(sql.slice(sql.indexOf("do $$")));
+      const left = (await tx.query("select notes from trips")).rows[0].notes;
+      const stays = (await tx.query("select address, check_in_time from stays")).rows.map((s) => [s.address, s.check_in_time]);
+      return [left, ...stays];
+    });
+  expect(await move("12 Beach Road, Lorne\nCheck-in 2 pm\nBooking AB12CD")).toEqual(["Booking AB12CD", ["12 Beach Road, Lorne", "14:00"]]);
+  expect(await move("Booking AB12CD\n\nAddress: The old barn, Lorne\nCheck in time: from 15:30\n\nBring wood")).toEqual(["Booking AB12CD\n\n\nBring wood", ["The old barn, Lorne", "15:30"]]);
+  expect(await move("check-in from 12am")).toEqual(["", ["", "00:00"]]);
+  expect(await move("Check-in: 12:30 PM", "Lorne")).toEqual(["", ["Lorne", "12:30"]]);
+  // The stay already has this address, or a different one.
+  expect(await move("12 Beach Road\nBooking 7", "Unit 1, 12 BEACH ROAD, Lorne VIC")).toEqual(["Booking 7", ["Unit 1, 12 BEACH ROAD, Lorne VIC", null]]);
+  expect(await move("12 Beach Road\nBooking 7", "9 Hill Street")).toEqual(["12 Beach Road\nBooking 7", ["9 Hill Street", null]]);
+  // Only what is certain.
+  for (const notes of ["Booking AB12CD", "Check-in 3:00", "Check-in 2", "Check-in 2 pm, ask for Jo", "Check-in 14 pm", "2 cars parked on the street", "Our email address is on the fridge", "12 Beach Road, check-in 2 pm"]) {
+    expect(await move(notes)).toEqual([notes]);
+  }
+  expect(await move("Check-in 2 pm\nCheck-in 3 pm")).toEqual(["Check-in 3 pm", ["", "14:00"]]);
 });

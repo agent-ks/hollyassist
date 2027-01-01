@@ -4,7 +4,7 @@ import { AppError, json, route } from "@/lib/http";
 import { MAX_ADDRESS, MIN_SEARCH } from "@/lib/options";
 import { placesProvider } from "@/lib/providers";
 import { ProviderError } from "@/lib/providers/call";
-import { requireAccount, requireAdmin } from "@/lib/session";
+import { requireAccount, requireMember } from "@/lib/session";
 import { readBody } from "@/lib/validate";
 
 /** Keeps one person, or everyone together, from using up the free plan that the places need too. */
@@ -17,7 +17,7 @@ export const POST = route(async (req: NextRequest) => {
   const body = await readBody(req);
   const text = typeof body.text === "string" ? body.text.trim().slice(0, MAX_ADDRESS) : "";
   if (text.length < MIN_SEARCH) return json({ results: [] });
-  const tripId = body.tripId === undefined ? null : (await requireAdmin(req, String(body.tripId))).tripId;
+  const tripId = body.tripId === undefined ? null : (await requireMember(req, String(body.tripId))).tripId;
   const { rows } = await db.query(
     `select (select completed_at is not null from trips where id = $1) as completed,
             count(*) filter (where person_id = $2 and called_at > now() - interval '1 hour') as mine, count(*) as all

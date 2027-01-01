@@ -5,14 +5,14 @@ import { CompleteTrip } from "@/components/complete-trip";
 import { Families } from "@/components/families";
 import { NearbyPlaces, nearbySummary } from "@/components/nearby";
 import { Sheet } from "@/components/sheet";
-import { StayList, UpdateButton } from "@/components/stays";
+import { UpdateButton, YourStay } from "@/components/stays";
 import { DetailsForm, TripForm } from "@/components/trip-forms";
 import { TripNotes } from "@/components/trip-notes";
 import { Completed, Page, ShareLink, Stale, TripTabs, Waiting } from "@/components/ui";
 import { WeatherDays, weatherSummary } from "@/components/weather";
 import { useLive } from "@/lib/client";
 import { dateRange } from "@/lib/dates";
-import { shortAddress } from "@/lib/describe";
+import { stayLine } from "@/lib/stays";
 import type { Trip } from "@/lib/types";
 
 type Panel = { title: string; content: ReactNode };
@@ -50,10 +50,9 @@ export default function TripPage() {
   const groups: (Row | false)[][] = [
     [
       weather !== null && { id: "weather", label: "Weather", value: weather },
-      trip.stays.length > 0 && { id: "stays", label: "Where we’re staying", value: trip.stays.map((s) => shortAddress(s.address)).join(", then ") },
-      trip.stays.length === 0 && isAdmin && { id: "trip", label: "Where are you staying?", value: "Add it for weather and places" },
+      (canEdit || trip.stays.length > 0) && { id: "stays", label: "Your stay", value: trip.stays.length ? stayLine(trip) : "Add the address, wifi and keys" },
       nearby !== null && { id: "nearby", label: "Nearby", value: nearby },
-      (canEdit || !!trip.notes) && { id: "notes", label: "Trip notes", value: trip.notes.split(/\s*\n\s*/).join(", ") || "Add booking details" },
+      (canEdit || !!trip.notes) && { id: "notes", label: "Trip notes", value: trip.notes.split(/\s*\n\s*/).join(", ") || "Add the booking reference" },
     ],
     [
       { id: "families", label: "Families", value: only && isAdmin ? "Add the other families" : `${trip.families.length} ${only ? "family" : "families"}, ${people} people` },
@@ -65,7 +64,7 @@ export default function TripPage() {
 
   const panels: Record<string, Panel> = {
     weather: { title: "Weather", content: <><WeatherDays trip={trip} /><UpdateButton trip={trip} refresh={refresh} /></> },
-    stays: { title: "Where we’re staying", content: <StayList trip={trip} onEdit={isAdmin ? () => setOpen("trip") : undefined} /> },
+    stays: { title: "Your stay", content: <YourStay trip={trip} refresh={refresh} onClose={close} /> },
     nearby: { title: "Nearby", content: nearby !== null && <><NearbyPlaces trip={trip} /><UpdateButton trip={trip} refresh={refresh} /></> },
     notes: { title: "Trip notes", content: <TripNotes trip={trip} refresh={refresh} onDone={close} /> },
     families: { title: "Families", content: <Families trip={trip} refresh={refresh} /> },

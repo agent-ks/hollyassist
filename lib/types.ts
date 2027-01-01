@@ -55,9 +55,20 @@ export type SavedPlace = FoundPlace & { kind: string; metres: number; seconds: n
 /** The saved copy from a provider. An older copy is kept while looking again, and after a failure. */
 export type StayLookup<T> = { state: "looking" | "done" | "failed"; data: T[] | null; updatedAt: string | null };
 
+/** A safe, key or key box. Plain text, such as "Front door key box" and "4821". */
+export type Safe = { name: string; note: string };
+
 export type Stay = {
   id: string;
+  /** Any of these can be empty. Plain text that every member can see and change. */
+  name: string;
   address: string;
+  /** By the clock where the stay is, such as "15:00". */
+  checkInTime: string | null;
+  checkOutTime: string | null;
+  wifiName: string;
+  wifiPassword: string;
+  safes: Safe[];
   /** Null when the address was saved as typed. Weather and places then aren't available. */
   latitude: number | null;
   longitude: number | null;
@@ -130,6 +141,8 @@ export type Checklist = {
   completed: boolean;
   familyName: string;
   families: { id: string; name: string }[];
+  /** Of the last stay, for the top of the return list. */
+  checkOutTime: string | null;
   items: ChecklistItem[];
   /** Not answered yet by this family, nor added to the shared list by anyone. */
   suggestions: Suggestion[];

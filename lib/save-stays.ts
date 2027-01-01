@@ -1,16 +1,50 @@
 import type { Db } from "./db";
 import { AppError } from "./http";
 import { ask, loadStays } from "./lookups";
-import { MAX_ADDRESS, MAX_STAYS } from "./options";
+import { MAX_ADDRESS, MAX_DETAIL, MAX_NAME, MAX_SAFES, MAX_STAYS } from "./options";
 import { requireId } from "./session";
-import { stayByDay } from "./stays";
+import { isBlank, stayByDay } from "./stays";
+import type { Stay } from "./types";
 import { date } from "./validate";
 
 type Dates = { startDate: string; endDate: string };
 type StayFields = {
   id: string; address: string; latitude: number | null; longitude: number | null; timeZone: string | null;
   checkIn: string | null; checkOut: string | null;
+  /** Null when only the address and dates were sent, which leaves the details as they are. */
+  details: Details | null;
 };
+type Details = Pick<Stay, "name" | "checkInTime" | "checkOutTime" | "wifiName" | "wifiPassword" | "safes">;
+
+const MISSING = "Something was missing. Please try again.";
+
+function plain(value: unknown, label: string, most: number): string {
+  if (typeof value !== "string") throw new AppError(400, MISSING);
+  const clean = value.replace(/[\0-\x1f]+/g, " ").trim();
+  if (clean.length > most) throw new AppError(400, `Keep ${label} under ${most} characters.`);
+  return clean;
+}
+
+function time(value: unknown): string | null {
+  if (value === null || value === "") return null;
+  if (typeof value !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) throw new AppError(400, "Enter each time as hours and minutes.");
+  return value;
+}
+
+function detailFields(stay: Record<string, unknown>): Details {
+  if (!Array.isArray(stay.safes)) throw new AppError(400, MISSING);
+  if (stay.safes.length > MAX_SAFES) throw new AppError(400, `A stay can have up to ${MAX_SAFES} safes or keys.`);
+  return {
+    name: plain(stay.name, "the stay name", MAX_NAME),
+    checkInTime: time(stay.checkInTime),
+    checkOutTime: time(stay.checkOutTime),
+    wifiName: plain(stay.wifiName, "the wifi name", MAX_NAME),
+    wifiPassword: plain(stay.wifiPassword, "the wifi password", MAX_DETAIL),
+    safes: stay.safes
+      .map((s) => ({ name: plain(s?.name, "the name of a safe or key", MAX_NAME), note: plain(s?.note, "the note for a safe or key", MAX_DETAIL) }))
+      .filter((s) => s.name || s.note),
+  };
+}
 
 const within = (value: unknown, limit: number): value is number =>
   typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= limit;
@@ -23,26 +57,35 @@ function isTimeZone(value: unknown): value is string {
   }
 }
 
-/** Undefined when the stays weren't sent, which leaves them as they are. */
-export function stayFields(value: unknown): StayFields[] | undefined {
+/**
+ * Undefined when the stays weren't sent, which leaves them as they are. With details, every field is optional, and a stay
+ * with nothing in it is left out.
+ */
+export function stayFields(value: unknown, withDetails = false): StayFields[] | undefined {
   if (value === undefined) return undefined;
-  if (!Array.isArray(value)) throw new AppError(400, "Something was missing. Please try again.");
+  if (!Array.isArray(value)) throw new AppError(400, MISSING);
   if (value.length > MAX_STAYS) throw new AppError(400, `A trip can have up to ${MAX_STAYS} stays.`);
-  const several = value.length > 1;
-  const stays = value.map((stay): StayFields => {
-    const { id, address, latitude, longitude, timeZone, checkIn, checkOut } = (stay ?? {}) as Record<string, unknown>;
-    const clean = typeof address === "string" ? address.replace(/[\s\0]+/g, " ").trim() : "";
-    if (!clean || clean.length > MAX_ADDRESS) throw new AppError(400, `Enter where you are staying, in up to ${MAX_ADDRESS} characters.`);
-    const found = within(latitude, 90) && within(longitude, 180) && isTimeZone(timeZone);
+  const sent = value.flatMap((stay) => {
+    const fields = (stay ?? {}) as Record<string, unknown>;
+    const address = typeof fields.address === "string" ? fields.address.replace(/[\s\0]+/g, " ").trim() : "";
+    const details = withDetails ? detailFields(fields) : null;
+    return details && isBlank({ id: "", address, checkIn: null, checkOut: null, ...details }) ? [] : [{ fields, clean: address, details }];
+  });
+  const several = sent.length > 1;
+  const stays = sent.map(({ fields, clean, details }): StayFields => {
+    const { id, latitude, longitude, timeZone, checkIn, checkOut } = fields;
+    if ((!clean && !details) || clean.length > MAX_ADDRESS) throw new AppError(400, `Enter where you are staying, in up to ${MAX_ADDRESS} characters.`);
+    const found = clean !== "" && within(latitude, 90) && within(longitude, 180) && isTimeZone(timeZone);
     const dates = several ? { checkIn: date(checkIn, "check-in"), checkOut: date(checkOut, "check-out") } : { checkIn: null, checkOut: null };
     if (several && dates.checkOut! <= dates.checkIn!) throw new AppError(400, "Each check-out must be after its check-in.");
     return {
-      id: requireId(id, "Something was missing. Please try again."),
+      id: requireId(id, MISSING),
       address: clean,
       latitude: found ? latitude : null,
       longitude: found ? longitude : null,
       timeZone: found ? timeZone : null,
       ...dates,
+      details,
     };
   });
   if (several) {
@@ -60,7 +103,7 @@ export function stayFields(value: unknown): StayFields[] | undefined {
  */
 export async function saveStays(tx: Db, tripId: string, before: Dates | null, after: Dates, fields: StayFields[] | undefined) {
   const old = before ? await loadStays(tx, tripId) : [];
-  const stays = fields ?? old;
+  const stays: (Omit<StayFields, "details">)[] = fields ?? old;
   if (fields) {
     await tx.query("delete from stays where trip_id = $1 and not (id = any($2::uuid[]))", [tripId, fields.map((s) => s.id)]);
     for (const s of fields) {
@@ -72,6 +115,14 @@ export async function saveStays(tx: Db, tripId: string, before: Dates | null, af
         [s.id, tripId, s.address, s.latitude, s.longitude, s.timeZone, s.checkIn, s.checkOut],
       );
       if (!rowCount) throw new AppError(409, "Something went wrong. Please add the stay again.");
+      if (s.details) {
+        const { name, checkInTime, checkOutTime, wifiName, wifiPassword, safes } = s.details;
+        await tx.query(
+          `update stays set name = $3, check_in_time = $4, check_out_time = $5, wifi_name = $6, wifi_password = $7, safes = $8
+           where id = $1 and trip_id = $2`,
+          [s.id, tripId, name, checkInTime, checkOutTime, wifiName, wifiPassword, JSON.stringify(safes)],
+        );
+      }
     }
   }
 
