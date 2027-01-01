@@ -112,7 +112,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Add a checklist item | Item name | Shared with all families, not marked for return |
 | Add a return item | Item name | Shared with all families, return only |
 | Add an expense | Amount, what it was for | Paid by them, today, split equally between all families |
-| Add a personal expense | Amount, what it was for, after tapping “Personal, just my family” | Today |
+| Add a personal expense | Amount, what it was for, after tapping “Personal” | Today |
 | Split an expense by custom shares (optional) | A percentage or an amount for each family | Blank means zero |
 | Mark as settled | One tap on the transfer | Amount, date, who marked it |
 | Settle a different amount (optional) | The amount that was paid | Date, who marked it |
@@ -398,7 +398,7 @@ Given by the owner on Jan 1, 2027. They are built in this order, **one pull requ
 
 So that a family can record its full cost for a trip.
 
-- The expense form starts with a choice: “Shared” (default) or “Personal, just my family”.
+- The expense form starts with a choice: “Shared” (default) or “Personal”. Choosing “Personal” shows a line below it: “Only your family sees this. It never changes what anyone owes.”
 - A personal expense needs only an amount and what it was for. The split and payer options are hidden. The date is today, and can be changed with a tap.
 - Only members of that family can see, add, edit or delete it, enforced by the server. Other families, the organiser and the super admin never get it, and it looks to them like an expense that does not exist.
 - Personal expenses never change the shared trip cost, balances, transfers or settlements, and are not in the text message.

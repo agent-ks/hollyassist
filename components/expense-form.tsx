@@ -126,9 +126,7 @@ export function ExpenseForm(props: {
     >
       {/* Somebody else's payment can't become a personal expense. The server checks this too. */}
       {(!expense || expense.paidByFamilyId === me.familyId) && (
-        <div className="who">
-          <Choice label="Who is it for" options={[[false, "Shared"], [true, "Personal, just my family"]]} value={personal} onChange={setPersonal} />
-        </div>
+        <Choice label="Who is it for" options={[[false, "Shared"], [true, "Personal"]]} value={personal} onChange={setPersonal} />
       )}
       {personal && <p className="quiet note">Only your family sees this. It never changes what anyone owes.</p>}
       {own && !personal && <p className="quiet note">Every family will see this, and it will change what everyone owes.</p>}
