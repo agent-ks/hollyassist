@@ -18,3 +18,23 @@ export function Freshness({ lookup, what }: { lookup: Pick<StayLookup<unknown>, 
     </p>
   );
 }
+
+export function WeatherCredits() {
+  return (
+    <p className="credits">
+      <Credit href="https://open-meteo.com/">Weather data by Open-Meteo.com</Credit>
+      {" · "}
+      <Credit href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Credit>
+    </p>
+  );
+}
+
+export function PlacesCredits() {
+  return (
+    <p className="credits">
+      <Credit href="https://www.geoapify.com/">Powered by Geoapify</Credit>
+      {" · "}
+      <Credit href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</Credit>
+    </p>
+  );
+}

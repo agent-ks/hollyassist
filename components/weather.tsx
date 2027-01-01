@@ -1,5 +1,5 @@
 "use client";
-import { Credit, Freshness } from "@/components/credits";
+import { Freshness, WeatherCredits } from "@/components/credits";
 import { today, weekday } from "@/lib/dates";
 import { stayByDay } from "@/lib/stays";
 import type { SavedDay, Trip } from "@/lib/types";
@@ -44,11 +44,7 @@ export function WeatherDays({ trip }: { trip: Trip }) {
         );
       })}
       <p className="quiet">“Usual” is the average around that date over the last five years. It is not a forecast.</p>
-      <p className="credits">
-        <Credit href="https://open-meteo.com/">Weather data by Open-Meteo.com</Credit>
-        {" · "}
-        <Credit href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Credit>
-      </p>
+      <WeatherCredits />
     </>
   );
 }

@@ -44,6 +44,9 @@ language and give click-by-click steps for anything they must do themselves.
   an update is due. `lib/weather-words.ts` works out the season and the one line. Never label usual weather as a forecast.
 - `lib/places.ts`: looks up the places near a stay. `lib/hours.ts` reads their opening hours, and gives null for anything it
   can't read for certain. Never guess hours. `PLACE_KINDS` in `lib/options.ts` holds the types.
+- `lib/suggestions.ts`: every checklist suggestion rule, with no screen, server or database code. A rule gives "unknown" when
+  data is missing. Never change a `key` that is in use, because answers are saved with it. `lib/offers.ts` adds what is
+  listed and answered. Every query on `suggestion_answers` is limited to the member's family and the shared list.
 - `tests/samples/open-meteo.json`: real responses, so the tests never call Open-Meteo.
 - `lib/providers`: one file for each outside service, chosen in `index.ts`. Every call goes through `callProvider`, which
   records it. No Google services: the

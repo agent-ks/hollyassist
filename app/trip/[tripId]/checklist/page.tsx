@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AddItem } from "@/components/add-item";
 import { StarterList } from "@/components/starter-list";
 import { ItemForm } from "@/components/item-form";
+import { StillNeeded, Suggestions } from "@/components/suggestions";
 import { Choice, Completed, Page, Stale, TripTabs, Waiting } from "@/components/ui";
 import { request, useLive, type RequestError } from "@/lib/client";
 import { STARTER_ITEMS } from "@/lib/options";
@@ -64,6 +65,7 @@ export default function ChecklistPage() {
         }}
       />
       {list.completed ? <Completed /> : <AddItem url={url} leg={leg} familyName={list.familyName} onAdded={refresh} />}
+      <Suggestions key={leg} url={url} suggestions={list.suggestions.filter((s) => s.onGoing === (leg === "going"))} refresh={refresh} />
       {tickError && <p className="error" role="alert">{tickError}</p>}
       {items.length === 0 && (
         <p className="quiet">
@@ -97,6 +99,7 @@ export default function ChecklistPage() {
                 ) : (
                   <Row item={item} leg={leg} bringing={familyOf(item)} readOnly={list.completed} done={isDone(item)} onTick={() => tick(item)} onEdit={() => setEditing(item.id)} />
                 )}
+                {item.ask && editing !== item.id && !isDone(item) && item.onGoing === (leg === "going") && <StillNeeded url={url} item={item} refresh={refresh} />}
               </li>
             ))}
           </ul>
@@ -116,6 +119,7 @@ function Row(props: { item: ChecklistItem; leg: Leg; bringing?: string; readOnly
         <input type="checkbox" checked={done} disabled={props.readOnly} onChange={props.onTick} />
         <span>
           <span className={done ? "done" : undefined}>{item.name}</span>
+          {item.suggested && <small>Suggested</small>}
           {leg === "going" && props.bringing && <small className="bringing">{props.bringing} bringing it</small>}
           {by && <small>Ticked by {by.name}{item.shared && ` (${by.familyName})`}</small>}
           {leg === "going" && item.onReturn && <small>Also for the return</small>}

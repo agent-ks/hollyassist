@@ -36,7 +36,7 @@ const mean = (values: (number | null)[]) => {
   return known.length ? known.reduce((a, b) => a + b, 0) / known.length : null;
 };
 
-const degrees = (n: number) => String(Math.round(n)).replace("-", "−").replace("−0", "0");
+export const degrees = (n: number) => String(Math.round(n)).replace("-", "−").replace("−0", "0");
 
 function range(days: { high: number; low: number }[]): string {
   const low = degrees(Math.min(...days.map((d) => d.low)));
@@ -63,7 +63,7 @@ export function usualLine(days: TripDay[]): string {
 
 type Forecast = NonNullable<SavedDay["forecast"]>;
 const isWet = (d: Forecast) => (d.rainChance === null ? (d.rain ?? 0) >= 1 : d.rainChance >= RAIN_LIKELY);
-const isSnow = (code: number) => (code >= 71 && code <= 77) || code === 85 || code === 86;
+export const isSnow = (code: number) => (code >= 71 && code <= 77) || code === 85 || code === 86;
 
 /** The code is for the worst moment of the day, so an unlikely shower counts as partly cloudy. */
 function sky(d: Forecast): string | null {
@@ -76,6 +76,9 @@ function sky(d: Forecast): string | null {
   return d.code >= 95 ? "stormy" : isSnow(d.code) ? "snowy" : "rainy";
 }
 
+/** A weekday alone is only clear within the next week. */
+export const dayName = (date: string, today: string) => (date < addDays(today, 7) ? longWeekday(date) : weekday(date));
+
 /** Such as "Mostly sunny, 19 to 28°C. Rain likely Tuesday." Says how far it reaches unless that is the last day. */
 function forecastLine(days: { date: string; forecast: Forecast }[], untilTheEnd: boolean, today: string): string {
   const words = mostCommon(days.map((d) => sky(d.forecast)).filter((s) => s !== null));
@@ -84,11 +87,9 @@ function forecastLine(days: { date: string; forecast: Forecast }[], untilTheEnd:
   const wet = days.filter((d) => isWet(d.forecast));
   if (wet.length === 0) return start;
   const what = wet.every((d) => d.forecast.code !== null && isSnow(d.forecast.code)) ? "Snow" : "Rain";
-  // A weekday alone is only clear within the next week.
-  const name = ({ date }: { date: string }) => (date < addDays(today, 7) ? longWeekday(date) : weekday(date));
   const when = wet.length === days.length && days.length > 2 ? "every day"
     : wet.length > 2 ? `on ${wet.length} days`
-    : wet.map(name).join(" and ");
+    : wet.map((d) => dayName(d.date, today)).join(" and ");
   return `${start} ${what} likely ${when}.`;
 }
 
