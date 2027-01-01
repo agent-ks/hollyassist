@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Credit, Freshness } from "@/components/credits";
+import { Freshness, PlacesCredits } from "@/components/credits";
 import { Choice } from "@/components/ui";
 import { todayIn, weekday } from "@/lib/dates";
 import { distanceText, listedHours, shortAddress } from "@/lib/describe";
@@ -61,11 +61,7 @@ export function NearbyPlaces({ trip }: { trip: Trip }) {
         );
       })}
       {places && <p className="quiet">Hours can change, especially on public holidays.</p>}
-      <p className="credits">
-        <Credit href="https://www.geoapify.com/">Powered by Geoapify</Credit>
-        {" · "}
-        <Credit href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</Credit>
-      </p>
+      <PlacesCredits />
     </>
   );
 }

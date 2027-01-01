@@ -67,6 +67,16 @@ export function hoursOn(text: string, date: string): string | null {
   return ranges.map(([from, to]) => `${clock(from)}–${clock(to)}`).join(", ");
 }
 
+/**
+ * The last closing time that day, in minutes from midnight: 0 if it is closed all day, and Infinity if it is open all day
+ * and night. Null if the hours can't be read.
+ */
+export function closesAt(text: string, date: string): number | null {
+  const ranges = readWeek(text)?.[weekdayOf(date)];
+  if (!ranges) return null;
+  return Math.max(0, ...ranges.map(([from, to]) => (to - from >= DAY ? Infinity : to)));
+}
+
 /** Whether it is open at this moment, by the clock where the place is. Null if the hours can't be read. */
 export function isOpen(text: string, timeZone: string, now = new Date()): boolean | null {
   const week = readWeek(text);

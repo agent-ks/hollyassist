@@ -6,7 +6,7 @@ This is the brief for Hollyassist, kept up to date with the app. Last updated Ja
 
 **Phase 1, built and online:** everything under Requirements. This includes signing in with an email address and a password (J1, J3, J6 to J8), which every screen needs.
 
-**Phase 2, under way:** stays, saved lookups, weather (P2-R1) and places nearby (P2-R2) are built. The details of P2-R3 and P2-R4 are still to be written down. **Not built yet:** those, and A5 onwards under Suggested additions.
+**Phase 2, under way:** stays, saved lookups, weather (P2-R1), places nearby (P2-R2) and checklist suggestions (P2-R3) are built. The details of P2-R4 are still to be written down. **Not built yet:** that, and A5 onwards under Suggested additions.
 
 ## Choices made
 
@@ -34,6 +34,10 @@ The original list left these open. The app uses the choice shown. To change one,
 | When the weather line changes from usual to forecast | Once the forecast covers at least half of the days that are left. Until the whole trip is covered, it starts with “Until” and a date | P2-R1 |
 | What counts as groceries | Supermarkets, so small convenience shops are not listed | P2-R2 |
 | Opening hours that are too unusual to work out for one day | Shown as they were listed, without “Open now”, rather than guessed | P2-R2 |
+| A suggestion added to the shared list | Its quantity counts every family, because it is then for everyone | P2-R3 |
+| A search that found no shop, restaurant or gas station within 50 km | Counts as far away. A distance that isn’t by road counts as missing | P2-R3 |
+| Suggestions once the trip has started | Days and arrivals that have passed are ignored, and nothing is suggested after the last day | P2-R3 |
+| Taking off an item that is no longer needed | It can be suggested again if the weather turns | P2-R3 |
 | When rain is mentioned in the line | When a day’s chance of rain is 50% or more | P2-R1 |
 
 ## Product brief
@@ -146,7 +150,7 @@ These are labelled P2 because R1 to R9 are already used for reports.
 | Foundation | Stays, providers and saved lookups, described below | Built |
 | P2-R1 | Season, usual weather and forecast, described below | Built |
 | P2-R2 | Groceries, gas stations and restaurants near each stay, described below | Built |
-| P2-R3 | To come from the owner | Not built |
+| P2-R3 | Checklist suggestions, described below | Built |
 | P2-R4 | To come from the owner | Not built |
 
 **Main idea:** the trip admin enters the stay. The server looks up weather and places once and saves them in the database, and every family sees the saved copy. Opening a screen never causes a lookup, except the forecast updates in P2-R1.
@@ -239,9 +243,59 @@ These are labelled P2 because R1 to R9 are already used for reports.
 - Each place has a “Check on Google Maps” link. It is a normal web link with no key, and nothing is sent to Google unless it is tapped.
 - A note says “Hours can change, especially on public holidays.”
 
+### P2-R3. Checklist suggestions
+
+Fixed rules suggest items from the saved season, weather, places, dates and headcounts. They are in one separate module, with no AI and no outside calls. Each day uses its forecast if there is one, and otherwise the usual weather. A rule whose data is missing is skipped.
+
+A wet day has a forecast rain chance of 50% or more, or rain on 40% or more of past days.
+
+| When | Family list | Also when returning |
+| --- | --- | --- |
+| Any wet day | Rain jackets, one per person | Yes |
+| 2 or more wet days, and the family has children | Spare shoes and socks | Yes |
+| High of 28°C or more, or UV of 6 or more | Sun hats, one per person | Yes |
+| The same | Sunscreen | No |
+| Humidity of 70% or more with a high of 26°C or more | Insect repellent | No |
+| The same on 2 or more days | Light, quick-drying clothes | No |
+| High of 25°C or more | Swimwear and towels | Yes |
+| Spring | Hay fever medicine, if anyone needs it | No |
+| High of 32°C or more | Refillable water bottles, one per person | Yes |
+| Low of 10°C or less | Warm layers, one per person | Yes |
+| Low of 2°C or less | Gloves and warm hats, one per person | Yes |
+| Wind of 40 km/h or more, unless rain jackets are suggested | Windproof jackets | Yes |
+
+| When | Shared list | Also when returning |
+| --- | --- | --- |
+| 2 or more wet days | Card or board games | Yes |
+| High of 32°C or more | Cool box and ice packs | Yes |
+| Nearest grocery store is a drive of 15 km or more | Buy groceries before you arrive | No |
+| Every grocery store with known hours is closed on the arrival day, or closes by 6 pm | Plan the first dinner and breakfast | No |
+| Nearest restaurant is a drive of 15 km or more | Plan meals to cook | No |
+| Nearest gas station is a drive of 20 km or more | Fill the tank before the last stretch | No |
+| Nearest gas station to the last stay is a drive of 20 km or more | Fill the tank before the drive home | Return only |
+| 5 nights or more | Laundry detergent | No |
+
+- The 6 pm limit becomes 2 hours after check-in once a check-in time is known. The app doesn’t ask for that time yet.
+- With several stays, weather rules run once for the trip. Place rules run for each stay, and name it.
+
+**Display and accepting.**
+
+- “Suggested for your trip” sits above the checklist. It shows 5, then “Show more”, and is hidden when empty.
+- Each row has the item, a quantity from the real headcount where it is one per person, and a reason. It says “forecast” only when it is one.
+- Nothing adds itself. Tapping a row shows “Add to my family”, “Add to shared list” and “No thanks”, for any member.
+- Accepted suggestions become normal checklist items, labelled “Suggested”.
+- Adding to the shared list clears the suggestion for everyone. Adding to a family, or “No thanks”, affects only that family, and the server never tells the others.
+- Two people accepting the same one for the same list create one item. Items already listed are not suggested, including under common other names, such as “raincoats”.
+
+**When the data changes.**
+
+- Unanswered suggestions are updated, added or removed.
+- Accepted items are never changed or removed by the app. If one isn’t ticked and is no longer needed, it asks once, such as “The forecast now looks dry. Still need this?”, with Keep and Remove. Missing data never causes the question.
+- Declined ones stay hidden. One that was declined on the usual weather is offered once more if the forecast supports it.
+
 ### Credits
 
-The opened sections show these in small text, all linked: “Weather data by Open-Meteo.com” with “CC BY 4.0”, “Powered by Geoapify” and “© OpenStreetMap contributors”.
+The opened sections, and an opened suggestion that uses the data, show these in small text, all linked: “Weather data by Open-Meteo.com” with “CC BY 4.0”, “Powered by Geoapify” and “© OpenStreetMap contributors”.
 
 ## Calculation rules
 
@@ -318,7 +372,8 @@ A1 to A4 are built, and are now requirements above. The rest are not built yet.
 | Phase 2 | Season, usual weather and forecast (P2-R1) | Done |
 | Phase 2 | Groceries, gas stations and restaurants nearby (P2-R2) | Done |
 | Asked for later | Uncrowded trip screen, with details in panels (F5) | Done |
-| Phase 2 | P2-R3 and P2-R4 | Waiting for their details |
+| Phase 2 | Checklist suggestions (P2-R3) | Done |
+| Phase 2 | P2-R4 | Waiting for its details |
 
 All the prompts are kept below as a record of what was asked at the time. The requirements above have changed since, so follow those where they differ.
 

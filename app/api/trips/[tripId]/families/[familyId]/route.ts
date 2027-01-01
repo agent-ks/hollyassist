@@ -29,6 +29,7 @@ export const DELETE = route(async (req: NextRequest, { params }: Context) => {
     await changeTrip(tripId, async (tx) => {
       // Private items left behind by people who have since changed family. Undone if the family can't be removed.
       await tx.query("delete from checklist_items where family_id = $1 and trip_id = $2", family);
+      await tx.query("delete from suggestion_answers where family_id = $1 and trip_id = $2", family);
       // Nobody is bringing its shared items any more.
       await tx.query(
         "update checklist_items set bringing_family_id = null where bringing_family_id = $1 and trip_id = $2",

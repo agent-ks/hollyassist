@@ -1,5 +1,6 @@
 // The shapes the server sends to the screens.
 import type { DayWeather, FoundPlace } from "./providers/types";
+import type { Suggestion } from "./suggestions";
 import type { Position, Shares, Split, Transfer } from "./money";
 
 export type TripSummary = {
@@ -117,6 +118,10 @@ export type ChecklistItem = {
   mine: boolean;
   going: Tick | null;
   return: Tick | null;
+  /** It came from a suggestion. */
+  suggested: boolean;
+  /** Asks whether it is still needed, such as "The forecast now looks dry. Still need this?" */
+  ask: string | null;
 };
 
 export type Checklist = {
@@ -126,6 +131,8 @@ export type Checklist = {
   familyName: string;
   families: { id: string; name: string }[];
   items: ChecklistItem[];
+  /** Not answered yet by this family, nor added to the shared list by anyone. */
+  suggestions: Suggestion[];
 };
 
 export type Payer = { familyId: string; memberId: string | null };

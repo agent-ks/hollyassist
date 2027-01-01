@@ -80,6 +80,18 @@ section > a.button, .button.wide, button.wide { display: block; width: 100%; mar
 .stay [role="status"]:empty { display: none; }
 .found { margin-top: 8px; }
 .found button { font-weight: 400; }
+/* Checklist suggestions. Tapping one opens its answers below it. */
+.suggestions { margin-top: 0; }
+.suggestions button[aria-expanded="true"]::after { transform: rotate(90deg); }
+.rows.suggestions small { display: block; }
+.suggestions .credits { grid-column: 1 / -1; margin: 0 4px; }
+.suggestions .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 2px 12px 12px; }
+.suggestions .answers button { display: block; min-height: 48px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 12px; text-align: center; font-size: 0.94rem; color: var(--green); }
+.suggestions .answers button::after { content: none; }
+.suggestions .answers .no { grid-column: 1 / -1; border-color: transparent; min-height: 44px; }
+.still-needed { padding: 0 16px 12px; font-size: 0.94rem; }
+.still-needed p { margin: 0; }
+
 /* The trip screen: groups of rows, each opening a panel. */
 .rows { margin: 16px 0 0; padding: 0; list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .rows li + li { border-top: 1px solid var(--line); }

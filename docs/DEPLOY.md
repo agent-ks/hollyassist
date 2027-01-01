@@ -136,7 +136,7 @@ log:
    If it isn't in your inbox, look in junk or spam.
 2. Create a trip, then tap **Families** and **Add a family**.
 3. Tap **Edit trip**, type a few letters under **Where are you staying?**, tap the right address and save. The
-   **Weather** and **Nearby** rows fill in after a few seconds.
+   **Weather** and **Nearby** rows fill in after a few seconds, and **Checklist** may then suggest things to pack.
 4. Tap **Invite people**, then **Send** and send the link to a second phone.
 5. On the second phone, open the link, create an account, tap the other family, then **Join trip**.
 6. Open the app in another browser without using the link, tap **Log in**, and check that the trip is listed.

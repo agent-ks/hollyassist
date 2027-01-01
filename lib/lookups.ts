@@ -148,6 +148,19 @@ export async function openStays(tripId: string, trip: Opened): Promise<Pick<Trip
   const [stays, lookups] = await Promise.all([loadStays(db, tripId), loadLookups(db, tripId)]);
   const now = Date.now();
   if (await askIfDue(trip, stays, lookups, now)) lookUpLater(tripId);
+  const next = nextUpdate(lookups, trip.askedAt, now);
+  return {
+    stays: withSaved(stays, lookups, now),
+    update: next && { retry: next.retry, from: next.from > now ? new Date(next.from).toISOString() : null },
+  };
+}
+
+/** The stays with their saved copies. Never causes a lookup. */
+export async function readStays(on: Db, tripId: string): Promise<Stay[]> {
+  return withSaved(await loadStays(on, tripId), await loadLookups(on, tripId), Date.now());
+}
+
+function withSaved(stays: Omit<Stay, "weather" | "places">[], lookups: LookupRow[], now: number): Stay[] {
   const saved = (stayId: string, kind: Kind) => {
     const row = lookups.find((l) => l.stayId === stayId && l.kind === kind);
     return row && { state: stateOf(row, now), updatedAt: row.dataAt?.toISOString() ?? null, row };
@@ -160,11 +173,7 @@ export async function openStays(tripId: string, trip: Opened): Promise<Pick<Trip
     const found = saved(stayId, "places");
     return found ? { state: found.state, updatedAt: found.updatedAt, data: savedPlaces(found.row.data) } : null;
   };
-  const next = nextUpdate(lookups, trip.askedAt, now);
-  return {
-    stays: stays.map((s) => ({ ...s, weather: weather(s.id), places: places(s.id) })),
-    update: next && { retry: next.retry, from: next.from > now ? new Date(next.from).toISOString() : null },
-  };
+  return stays.map((s) => ({ ...s, weather: weather(s.id), places: places(s.id) }));
 }
 
 /** The admin tapped "Update weather and places", or "Try again". Call it inside changeTrip, which takes turns. */
