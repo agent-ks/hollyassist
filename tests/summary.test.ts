@@ -13,12 +13,12 @@ import { familyCost, formatAmount } from "@/lib/money";
 import { summaryFileName } from "@/lib/summary";
 import { body, newMember, Phone, read, tripWithTwoPhones, workedExample } from "./helpers";
 
-async function download(phone: Phone, tripId: string, on = "2027-01-08") {
-  const req = new NextRequest(`http://test.local/?on=${on}`, { headers: { cookie: phone.cookie } });
+async function download(phone: Phone, tripId: string, whose = "family", on = "2027-01-08", as = "pdf") {
+  const req = new NextRequest(`http://test.local/?on=${on}&for=${whose}&as=${as}`, { headers: { cookie: phone.cookie } });
   return summary.GET(req, { params: Promise.resolve({ tripId }) });
 }
-async function textOf(phone: Phone, tripId: string) {
-  const res = await download(phone, tripId);
+async function textOf(phone: Phone, tripId: string, whose = "family") {
+  const res = await download(phone, tripId, whose);
   expect([res.status, res.headers.get("content-type"), res.headers.get("cache-control")]).toEqual([200, "application/pdf", "private, no-store"]);
   const { text, totalPages } = await extractText(await getDocumentProxy(new Uint8Array(await res.arrayBuffer())), { mergePages: true });
   return { text: text.replace(/\s+/g, " "), pages: totalPages };
@@ -52,6 +52,23 @@ test("each family's PDF matches the app's reports, and has only its own personal
     shared.push(text.split("Who pays whom")[1].split("Your family only")[0].replace(/Page \d of \d/g, ""));
   }
   expect(shared[0]).toBe(shared[1]);
+
+  // The copy for everyone is the same for each family, with nobody's private costs, in the PDF and on the screen.
+  const copies = [(await textOf(admin, tripId, "everyone")).text, (await textOf(bo, tripId, "everyone")).text];
+  const screens = [await (await download(admin, tripId, "everyone", "2027-01-08", "")).json(), await (await download(bo, tripId, "", "2027-01-08", "")).json()];
+  expect(copies[0]).toBe(copies[1]);
+  expect(screens[0]).toEqual(screens[1]);
+  for (const copy of [copies[0], JSON.stringify(screens[0])]) {
+    expect(copy).toContain("Groceries");
+    expect(copy).not.toMatch(/massage|surf|77\.11|42\.33|Your /);
+  }
+  // What is on the screen is what is in the PDF.
+  const mine = await (await download(bo, tripId, "family", "2027-01-08", "")).json();
+  const pdf = (await textOf(bo, tripId)).text;
+  for (const { title, rows } of mine.sections) {
+    expect(pdf).toContain(title);
+    for (const row of rows) expect(pdf).toContain([row.text, row.amount, ...(row.under ?? [])].filter(Boolean).join(" ").replace(/\s+/g, " "));
+  }
 });
 
 test("it says it isn't final until everything is settled, and can be downloaded from a completed trip", async () => {
@@ -87,7 +104,7 @@ test("it has the stay's address, but no wifi, safe, notes or checklist, and nobo
   }
   expect((await download(await newMember(), tripId)).status).toBe(404);
   expect((await download(new Phone(), tripId)).status).toBe(401);
-  expect((await download(admin, tripId, "yesterday")).status).toBe(400);
+  expect((await download(admin, tripId, "family", "yesterday")).status).toBe(400);
 });
 
 test("a receipt is marked, names in other alphabets work, and a long trip gets more pages", async () => {
@@ -109,4 +126,5 @@ test("a receipt is marked, names in other alphabets work, and a long trip gets m
 
 test("the file name works on every phone and computer", () => {
   expect(summaryFileName({ title: "Lake/house: “2027”?\n", familyName: "O'Neil" })).toBe("Lake house “2027” - O'Neil.pdf");
+  expect(summaryFileName({ title: "Lake house", familyName: null })).toBe("Lake house.pdf");
 });

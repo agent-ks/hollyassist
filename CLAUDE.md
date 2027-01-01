@@ -91,8 +91,9 @@ language and give click-by-click steps for anything they must do themselves.
   deletes the file, so a storage failure never blocks deleting an expense. `STORAGE_LIMIT` and `MONTHLY_UPLOADS` stop
   before the free limit, because passing it locks every photo for 30 days.
 - `lib/shrink.ts` makes the photo smaller on the phone. `lib/jpeg.ts` checks it on the server and removes hidden details.
-- Trip summary: `lib/summary.ts` decides what one family's copy says, and `lib/summary-pdf.ts` only draws it. `loadSummary`
-  reads that family's personal expenses alone, and never the wifi, safes, notes or checklist. A new route that makes the
+- Trip summary: `lib/summary.ts` decides what it says, `lib/summary-pdf.ts` only draws it, and `components/summary.tsx` shows
+  the same on the screen. Without `own`, `loadSummary` reads no personal expenses; with it, only the member's own family's.
+  It never reads the wifi, safes, notes or checklist. The owner chose not to email it. A new route that makes the
   PDF must be added to `outputFileTracingIncludes` in `next.config.ts`, or the fonts in `assets/fonts` are missing online.
 - `components/family-cost.tsx`: "My family's trip cost", kept off the summary card because that is shared as a screenshot.
 - `lib/trips.ts`: every change to a trip runs inside `changeTrip`, which refuses changes to a completed trip and lets
