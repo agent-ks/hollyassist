@@ -22,6 +22,24 @@ export const request = <T>(url: string, method = "GET", body?: unknown) =>
 export const upload = (url: string, photo: Blob) =>
   send(url, { method: "PUT", headers: { "Content-Type": photo.type }, body: photo, signal: AbortSignal.timeout(60000) });
 
+/** A file from the server, with the name it gave. */
+export async function fetchFile(url: string): Promise<File> {
+  let res: Response;
+  let data: Blob;
+  try {
+    res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(30000) });
+    data = await res.blob();
+  } catch {
+    throw new RequestError("Can’t connect. Check your signal and try again.");
+  }
+  if (!res.ok) {
+    const { error } = await data.text().then(JSON.parse).catch(() => ({}));
+    throw new RequestError(error ?? "Something went wrong. Please try again.", res.status);
+  }
+  const name = res.headers.get("content-disposition")?.match(/filename\*=UTF-8''(.+)/)?.[1];
+  return new File([data], name ? decodeURIComponent(name) : "file", { type: data.type });
+}
+
 async function send<T>(url: string, options: RequestInit & { method: string }): Promise<T> {
   const { method } = options;
   let res: Response;
@@ -108,3 +126,7 @@ export function useSave() {
   }
   return { saving, error, save };
 }
+
+/** Or an iPad, which says it is a Mac, but Macs have no touch screen. */
+export const isIphone = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);

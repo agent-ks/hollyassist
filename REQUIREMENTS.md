@@ -8,7 +8,7 @@ This is the brief for Hollyassist, kept up to date with the app. Last updated Ja
 
 **Phase 2, built and merged:** stays, saved lookups, weather (P2-R1), places nearby (P2-R2), checklist suggestions (P2-R3) and stay details (P2-R4).
 
-**Phase 3, under way:** six requirements, built one at a time. The custom expense split (P3-R1), personal expenses (P3-R2) and receipt photos (P3-R3) are built. P3-R4 to P3-R6 are written down below and not built yet.
+**Phase 3, under way:** six requirements, built one at a time. The custom expense split (P3-R1), personal expenses (P3-R2) and receipt photos (P3-R3) are built. The PDF of the trip summary (P3-R4) is built, and its emailing waits for the owner’s yes. P3-R5 and P3-R6 are written down below and not built yet.
 
 **Not asked for yet:** A5 onwards under Suggested additions, except A8 and A9, which became P3-R3 and P3-R1.
 
@@ -51,6 +51,7 @@ The original list left these open. The app uses the choice shown. To change one,
 | Removing a family that has only personal expenses left | Refused, so that nobody’s records are deleted without their knowing | P3-R2 |
 | When receipt photos are sent | After the expense itself is saved, so a failed upload can never lose the expense | P3-R3 |
 | The free photo storage is nearly full | New photos are refused with a message, because going over would lock the storage, and every saved photo, for 30 days | P3-R3 |
+| Where “Your family only” goes in the PDF | On its own page at the end, so the rest can be passed on without it | P3-R4 |
 | How money is written in “$35.00 left” | With the sign of the trip’s currency, such as $ or €. Everywhere else keeps the code, such as AUD | P3-R1 |
 | When rain is mentioned in the line | When a day’s chance of rain is 50% or more | P2-R1 |
 
@@ -76,7 +77,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Trip tab | Dates and currency, with “Edit trip” for the admin. Then rows that open a panel: Weather, Your stay, Nearby, Trip notes, Families, Invite people (admin), Your details, and Finish the trip or Reopen the trip (admin) |
 | Checklist tab | “Going” and “Returning”, the check-out time (returning only), a box to add items, “Suggested for your trip”, the shared list, the family’s own list, and the starter list while it is offered |
 | Expenses tab | “Add an expense”, then every shared expense with the family’s share, then the family’s own personal expenses. A small receipt icon opens the photos |
-| Reports tab | The summary card to screenshot, “Send as a text message”, “Settle up”, “My family’s trip cost” and “Settled payments” |
+| Reports tab | The summary card to screenshot, “Send as a text message”, “Download summary”, “Settle up”, “My family’s trip cost” and “Settled payments” |
 | `/super` | Every trip and its report, read only, for the app owner |
 
 ### Who can do what
@@ -383,7 +384,7 @@ Given by the owner on Jan 1, 2027. They are built in this order, **one pull requ
 | P3-R1 | Custom expense split | Built |
 | P3-R2 | Personal expenses | Built |
 | P3-R3 | Receipt photos | Built |
-| P3-R4 | Trip summary for each family, as a PDF and by email | Not built |
+| P3-R4 | Trip summary for each family, as a PDF and by email | PDF built. Email waits for the owner’s yes |
 | P3-R5 | Trip templates | Not built |
 | P3-R6 | “My year” report, and roles on each trip | Not built |
 
@@ -426,7 +427,7 @@ So that a family can record its full cost for a trip.
 - **Free limit:** 1 GB of photos and 2,000 uploads a month, with no charge. Going over locks the storage for 30 days, so the app stops taking new photos at 0.9 GB, or at 1,500 uploads in 30 days.
 - Until the storage is connected, the button is hidden and everything else works. On a completed trip, receipts can be seen but not changed.
 
-### P3-R4. Trip summary for each family (not built)
+### P3-R4. Trip summary for each family (PDF built, email not built)
 
 **Content.**
 
@@ -439,7 +440,9 @@ So that a family can record its full cost for a trip.
 
 **PDF.**
 
-- Any member can tap “Download summary” at any time and gets their own family’s copy.
+- In reports, any member can tap “Download summary” at any time, also on a completed trip, and gets their own family’s copy.
+- “Your family only” starts on a new page at the end, so that it can be left out when passing the rest on.
+- On an iPhone, the share menu opens, with “Save to Files”, print and send. Other phones and computers download the file.
 - If balances are not settled, mark it “Not final: some payments are outstanding”.
 - Clean and readable on a phone and when printed on A4.
 
@@ -549,6 +552,7 @@ These are not mistakes. Nobody has asked for them, and the app cannot do them ye
 - The invite link cannot be replaced with a new one.
 - An account’s email address cannot be changed, and an account cannot be deleted (A11).
 - Shop hours use the 24-hour clock, such as 08:00–18:00, while check-in and check-out times use am and pm.
+- The summary PDF can show names in Latin, Greek, Cyrillic and Devanagari (Hindi) letters. Other alphabets, such as Chinese and Arabic, show as empty boxes, and emoji are left out.
 - Nothing is saved without a signal. What was typed stays on the screen to try again.
 - The automatic tests and browser checks don’t cover real iPhones and Android phones. The owner’s own testing does.
 
@@ -593,7 +597,9 @@ A1 to A4, A8 and A9 are built, and are now requirements above. The rest are not 
 | Phase 3 | Custom expense split (P3-R1) | Done |
 | Phase 3 | Personal expenses (P3-R2) | Done |
 | Phase 3 | Receipt photos (P3-R3) | Done |
-| Phase 3 | P3-R4 to P3-R6, in that order | Not started |
+| Phase 3 | Trip summary as a PDF (P3-R4) | Done |
+| Phase 3 | Emailing the summary (P3-R4) | Waiting for the owner’s yes |
+| Phase 3 | P3-R5 and P3-R6, in that order | Not started |
 
 The first five prompts are kept below as a record of what was asked at the time. Later requests, including phases 2 and 3, were written straight into the requirements above. The requirements above have changed since, so follow those where they differ.
 

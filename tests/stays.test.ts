@@ -329,7 +329,7 @@ test("address search needs an account, three characters and a working provider",
 
 const DETAILS = {
   name: "Beach house", checkInTime: "15:00", checkOutTime: "10:00", wifiName: "Sea Breeze", wifiPassword: "s3a  Shells!",
-  safes: [{ name: "Front door key box", note: "4821" }, { name: "Bedroom safe", note: "0099" }],
+  safes: [{ name: "Front door key box", note: "box 48-21" }, { name: "Bedroom safe", note: "safe 00-99" }],
 };
 const BARE = { address: "", latitude: null, longitude: null, timeZone: null, checkIn: null, checkOut: null, name: "", checkInTime: null, checkOutTime: null, wifiName: "", wifiPassword: "", safes: [] };
 
@@ -379,8 +379,8 @@ test("the details reach members only, and never a provider, an invite, the super
     (await db.query("select * from provider_calls where trip_id = $1", [tripId])).rows,
     calls,
   ]);
-  for (const secret of ["Beach house", "Sea Breeze", "Shells", "key box", "4821", "0099"]) expect(elsewhere).not.toContain(secret);
-  expect(JSON.stringify(await see())).toContain("4821");
+  for (const secret of ["Beach house", "Sea Breeze", "Shells", "key box", "box 48-21", "safe 00-99"]) expect(elsewhere).not.toContain(secret);
+  expect(JSON.stringify(await see())).toContain("box 48-21");
 });
 
 test("details are checked, and two people editing can't overwrite each other", async () => {

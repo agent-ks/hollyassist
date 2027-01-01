@@ -6,7 +6,7 @@ A small web app for families going on holiday together. It works mainly on phone
 - **Stays:** keep the address, check-in times, wifi and key codes in one place. Say where you are staying, and every family sees the usual weather, then the forecast, and the nearest groceries, gas and restaurants.
 - **Checklists:** shared with everyone or private to one family, for going and for returning, with a one-tap starter list, suggestions from the weather and places, and who is bringing what.
 - **Expenses:** split equally, per person, between the kids only, in full for one person, or by your own percentages or amounts, with who owes whom worked out for you. Personal expenses stay private to your family. Attach photos of receipts.
-- **Reports:** one simple summary to screenshot or send as a message, and the expenses behind every total.
+- **Reports:** one simple summary to screenshot or send as a message, a PDF for each family, and the expenses behind every total.
 - **Accounts:** log in with an email address and password on any device to see all your trips.
 
 ## Documents

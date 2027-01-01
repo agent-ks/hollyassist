@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { CurrencyField } from "@/components/currency";
-import { DateFields, Defaults, FamilyPicker, Form, headcountText, Steppers, TextField } from "@/components/ui";
+import { DateFields, Defaults, FamilyPicker, Form, Steppers, TextField } from "@/components/ui";
+import { headcountText } from "@/lib/describe";
 import { request, useSave } from "@/lib/client";
 import type { Family, Trip } from "@/lib/types";
 

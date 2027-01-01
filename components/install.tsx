@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Sheet } from "@/components/sheet";
+import { isIphone } from "@/lib/client";
 
 type InstallPrompt = Event & { prompt: () => Promise<void> };
 declare global {
@@ -19,8 +20,7 @@ function wayToInstall(): Way {
     (window as { installed?: boolean }).installed;
   if (installed) return null;
   if (window.installPrompt) return "prompt";
-  // An iPad says it is a Mac, but Macs have no touch screen.
-  if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) return "iphone";
+  if (isIphone()) return "iphone";
   return /Android/.test(navigator.userAgent) ? "android" : null;
 }
 
