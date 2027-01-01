@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, type ReactNode } from "react";
+import { Credit, Freshness } from "@/components/credits";
 import { request, useSave } from "@/lib/client";
-import { dateRange, shortDate, today, weekday } from "@/lib/dates";
+import { dateRange } from "@/lib/dates";
 import { hoursText } from "@/lib/describe";
 import { PLACE_KINDS } from "@/lib/options";
-import { stayByDay } from "@/lib/stays";
-import type { SavedDay, SavedPlace, Stay, StayLookup, Trip } from "@/lib/types";
+import type { SavedPlace, Stay, Trip } from "@/lib/types";
 
-/** The stays, with the saved weather and places. Nothing here causes a lookup except the admin's button. */
+/** The stays, with the saved places. Nothing here causes a lookup except the admin's button. */
 export function Stays({ trip, refresh }: { trip: Trip; refresh: () => Promise<void> }) {
   const { stays } = trip;
   const looking = stays.some((s) => s.weather?.state === "looking" || s.places?.state === "looking");
@@ -31,7 +31,6 @@ export function Stays({ trip, refresh }: { trip: Trip; refresh: () => Promise<vo
           </li>
         ))}
       </ul>
-      {located.length > 0 && <Weather trip={trip} />}
       {located.map((s) => <Places key={s.id} stay={s} several={stays.length > 1} />)}
       {trip.me.isAdmin && !trip.completed && trip.update && <UpdateButton trip={trip} refresh={refresh} />}
     </section>
@@ -44,72 +43,6 @@ function Fold({ title, children }: { title: string; children: ReactNode }) {
       <summary>{title}</summary>
       <div className="fold-body">{children}</div>
     </details>
-  );
-}
-
-/** Says how fresh the saved copy is, and whether the last lookup worked. */
-function Freshness({ lookup, what }: { lookup: StayLookup<unknown> | null; what: string }) {
-  if (!lookup) return null;
-  const saved = lookup.updatedAt && shortDate(today(new Date(lookup.updatedAt)));
-  return (
-    <p className="quiet">
-      {lookup.state === "looking" && `Looking up the ${what}…`}
-      {lookup.state === "failed" && (saved ? `The last update didn’t work. This is from ${saved}.` : `The ${what} couldn’t be loaded.`)}
-      {lookup.state === "done" && `Updated ${saved}.`}
-    </p>
-  );
-}
-
-function Weather({ trip }: { trip: Trip }) {
-  const days = stayByDay(trip.startDate, trip.endDate, trip.stays);
-  return (
-    <Fold title="Weather">
-      {trip.stays.map((stay) => {
-        const mine = days.filter((d) => d.stayId === stay.id);
-        if (mine.length === 0) return null;
-        const saved = new Map(stay.weather?.data?.map((d) => [d.date, d]));
-        return (
-          <div key={stay.id}>
-            {trip.stays.length > 1 && <h3>{stay.address}</h3>}
-            {stay.latitude === null ? (
-              <p className="quiet">Weather is unavailable for this address.</p>
-            ) : (
-              <>
-                <Freshness lookup={stay.weather} what="weather" />
-                {saved.size > 0 && <ul>{mine.map(({ date }) => <Day key={date} date={date} day={saved.get(date)} />)}</ul>}
-              </>
-            )}
-          </div>
-        );
-      })}
-      {trip.stays.some((s) => s.weather?.data?.some((d) => d.source === "usual")) && (
-        <p className="quiet">“Usual” is the average for that date over five recent years. It’s too early for a forecast.</p>
-      )}
-      <p className="credits">
-        <Credit href="https://open-meteo.com/">Weather data by Open-Meteo.com</Credit>
-        {" · "}
-        <Credit href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Credit>
-      </p>
-    </Fold>
-  );
-}
-
-const SOURCE = { forecast: "Forecast", usual: "Usual", past: "What it was" };
-
-function Day({ date, day }: { date: string; day?: SavedDay }) {
-  return (
-    <li>
-      <span className="line-item">
-        <span>{weekday(date)}</span>
-        <b>{day ? `${Math.round(day.high)}° / ${Math.round(day.low)}°` : "Not available"}</b>
-      </span>
-      {day && (
-        <small>
-          {SOURCE[day.source]}
-          {day.source === "past" ? day.rain !== null && ` · ${day.rain} mm of rain` : day.rainChance !== null && ` · ${day.rainChance}% chance of rain`}
-        </small>
-      )}
-    </li>
   );
 }
 
@@ -151,10 +84,6 @@ function Place({ place: p }: { place: SavedPlace }) {
     </li>
   );
 }
-
-const Credit = ({ href, children }: { href: string; children: string }) => (
-  <a href={href} target="_blank" rel="noopener">{children}</a>
-);
 
 function UpdateButton({ trip, refresh }: { trip: Trip; refresh: () => Promise<void> }) {
   const { saving, error, save } = useSave();

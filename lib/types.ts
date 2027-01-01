@@ -44,8 +44,10 @@ export type Family = {
   members: { id: string; name: string; isAdmin: boolean }[];
 };
 
-/** "usual" is the average for that date in recent years, for days too far ahead to forecast. */
-export type SavedDay = DayWeather & { source: "forecast" | "usual" | "past" };
+/** Averages for that date in recent years. "rainyDays" is the percentage of past days with rain. */
+export type UsualDay = { high: number; low: number; humidity: number | null; wind: number | null; rainyDays: number | null };
+/** The usual weather stays saved once there is a forecast, and is never shown as one. */
+export type SavedDay = { date: string; usual: UsualDay | null; forecast: (DayWeather & { fetchedAt: string }) | null };
 /** "metres" and "seconds" are by car. Null where there is no road. */
 export type SavedPlace = {
   kind: string; name: string; address: string; openingHours: string | null; metres: number | null; seconds: number | null;
@@ -64,7 +66,8 @@ export type Stay = {
   /** Only set when a trip has several stays. */
   checkIn: string | null;
   checkOut: string | null;
-  weather: StayLookup<SavedDay> | null;
+  /** "days" rather than "data", because screens opened before an update to the app expect another shape there. */
+  weather: { state: StayLookup<unknown>["state"]; days: SavedDay[]; updatedAt: string | null } | null;
   places: StayLookup<SavedPlace> | null;
 };
 

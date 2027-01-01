@@ -45,13 +45,15 @@ export const shortDate = (date: string) => format(date, { day: "numeric", month:
 /** With the weekday, such as "Sun 3 Jan". */
 export const weekday = (date: string) => format(date, { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
 
+export const longWeekday = (date: string) => format(date, { weekday: "long" });
+
 export function addDays(date: string, days: number): string {
   const d = new Date(date);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
 
-/** The same date in an earlier year. 29 February becomes the 28th when that year doesn't have one. */
+/** The same date in an earlier year, or in a later one if "years" is negative. 29 February becomes the 28th when that year doesn't have one. */
 export function yearsBefore(date: string, years: number): string {
   const year = Number(date.slice(0, 4)) - years;
   const leap = new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1;

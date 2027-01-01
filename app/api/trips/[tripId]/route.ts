@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { json, route } from "@/lib/http";
-import { loadStaysWithLookups, lookUpLater } from "@/lib/lookups";
+import { lookUpLater, openStays } from "@/lib/lookups";
 import { saveStays, stayFields } from "@/lib/save-stays";
 import { requireAdmin, requireMember } from "@/lib/session";
 import { changeTrip } from "@/lib/trips";
@@ -34,7 +34,7 @@ export const GET = route(async (req: NextRequest, { params }: Context) => {
   const { askedAt, ...details } = trip.rows[0];
   const body: Trip = {
     ...details,
-    ...(await loadStaysWithLookups(tripId, askedAt)),
+    ...(await openStays(tripId, { ...details, askedAt })),
     inviteCode: me.isAdmin ? details.inviteCode : null,
     families: families.rows,
     me: { id: me.id, name: me.name, familyId: me.familyId, isAdmin: me.isAdmin },

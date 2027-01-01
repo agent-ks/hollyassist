@@ -1,57 +1,113 @@
 import { addDays, todayIn, yearsBefore } from "./dates";
 import { weatherProvider } from "./providers";
 import type { DayWeather, For, Point } from "./providers/types";
-import type { SavedDay } from "./types";
+import type { SavedDay, UsualDay } from "./types";
 
 const YEARS = 5;
-/** Recent days take a while to reach the historical records. */
-const RECORDS_DELAY = 10;
+/** Days either side of each date that count towards its usual weather. */
+const EITHER_SIDE = 3;
 /** This much rain, in millimetres, counts as a rainy day. */
 const RAINY = 1;
+/** The forecast is fetched again this many days before the trip starts. */
+const UPDATES = [14, 7, 1];
 
-/** The forecast for near days, and for days too far ahead, what was usual on that date in the last five years. */
-export async function lookUpWeather(point: Point, timeZone: string, days: string[], who: For, now = new Date()): Promise<SavedDay[]> {
+/** Whether an update's date has come since the weather was last asked for. Several dates still mean one update. */
+export const updateDue = (startDate: string, endDate: string, askedOn: string, today: string): boolean =>
+  today <= endDate &&
+  UPDATES.some((days) => {
+    const date = addDays(startDate, -days);
+    return askedOn < date && date <= today;
+  });
+
+/**
+ * Fetches the forecast for the days in range, and the usual weather for the days that don't have it yet.
+ * "days" is null if nothing new was found. If only one of the two fails, the other is still kept.
+ */
+export async function lookUpWeather(
+  point: Point, timeZone: string, dates: string[], saved: SavedDay[], who: For, now = new Date(),
+): Promise<{ days: SavedDay[] | null; failed: boolean }> {
   const today = todayIn(timeZone, now);
-  const first = addDays(today, -weatherProvider.daysBack);
-  const last = addDays(today, weatherProvider.daysAhead);
-  const [old, near, far] = [days.filter((d) => d < first), days.filter((d) => d >= first && d <= last), days.filter((d) => d > last)];
-  const span = (list: string[]) => [list[0], list.at(-1)!] as const;
-  const wanted = new Set(days);
-  const asSaved = (found: DayWeather[]): SavedDay[] =>
-    found.filter((d) => wanted.has(d.date)).map((d) => ({ ...d, source: d.date < today ? "past" : "forecast" }));
+  // The provider counts from today in UTC, which can be a day behind the stay.
+  const from = [today, todayIn("UTC", now)].sort()[0];
+  const near = dates.filter((d) => d >= today && d <= addDays(from, weatherProvider.daysAhead));
+  const before = new Map(saved.map((d) => [d.date, d]));
+  const without = dates.filter((d) => (before.get(d)?.usual?.humidity ?? null) === null);
 
-  const parts = await Promise.all([
-    old.length ? weatherProvider.past(point, timeZone, ...span(old), who).then(asSaved) : [],
-    near.length ? weatherProvider.forecast(point, timeZone, ...span(near), who).then(asSaved) : [],
-    far.length ? usual(point, timeZone, far, today, who) : [],
+  const [forecast, usual] = await Promise.allSettled([
+    near.length ? weatherProvider.forecast(point, timeZone, near[0], near.at(-1)!, who) : [],
+    without.length ? usualWeather(point, timeZone, without, today, who) : new Map<string, UsualDay>(),
   ]);
-  return parts.flat();
+  const failures = [forecast, usual].filter((r) => r.status === "rejected");
+  for (const { reason } of failures) console.error("A weather lookup failed.", (reason as Error).message);
+
+  const fetchedAt = now.toISOString();
+  const forecasts = new Map(forecast.status === "fulfilled" ? forecast.value.map((d) => [d.date, d]) : []);
+  const usuals = usual.status === "fulfilled" ? usual.value : new Map<string, UsualDay>();
+  const found = forecasts.size + usuals.size > 0;
+  return {
+    failed: failures.length > 0,
+    days: !found ? null : dates.map((date) => {
+      const fresh = forecasts.get(date);
+      return {
+        date,
+        usual: usuals.get(date) ?? before.get(date)?.usual ?? null,
+        forecast: fresh ? { ...fresh, fetchedAt } : before.get(date)?.forecast ?? null,
+      };
+    }),
+  };
 }
 
-async function usual(point: Point, timeZone: string, days: string[], today: string, who: For): Promise<SavedDay[]> {
-  // The latest five years that are already in the records for all of these dates.
-  let latest = 1;
-  while (yearsBefore(days.at(-1)!, latest) > addDays(today, -RECORDS_DELAY)) latest++;
-  const years = await Promise.all(
-    Array.from({ length: YEARS }, async (_, i) => {
-      const back = latest + i;
-      const found = await weatherProvider.past(point, timeZone, yearsBefore(days[0], back), yearsBefore(days.at(-1)!, back), who);
-      const byDate = new Map(found.map((d) => [d.date, d]));
-      return (day: string) => byDate.get(yearsBefore(day, back));
+/** From the same dates in the last five complete years, with a few days either side. */
+async function usualWeather(point: Point, timeZone: string, dates: string[], today: string, who: For) {
+  const yearOf = (date: string) => Number(date.slice(0, 4));
+  const lastYear = yearOf(today) - 1;
+  const past: DayWeather[][] = await Promise.all(
+    // A trip over New Year has dates in two years, and each part is looked up by itself.
+    [...new Set(dates.map(yearOf))].flatMap((year) => {
+      const part = dates.filter((d) => yearOf(d) === year);
+      return Array.from({ length: YEARS }, (_, i) => {
+        const back = year - lastYear + i;
+        const from = addDays(yearsBefore(part[0], back), -EITHER_SIDE);
+        const to = addDays(yearsBefore(part.at(-1)!, back), EITHER_SIDE);
+        const yesterday = addDays(today, -1);
+        return from > yesterday ? [] : weatherProvider.past(point, timeZone, from, to < yesterday ? to : yesterday, who);
+      });
     }),
   );
-  return days.flatMap((date): SavedDay[] => {
-    const found = years.map((year) => year(date)).filter((d) => d !== undefined);
-    if (found.length === 0) return [];
-    const average = (values: number[]) => Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) / 10;
-    return [{
-      date,
-      source: "usual",
-      high: average(found.map((d) => d.high)),
-      low: average(found.map((d) => d.low)),
-      rain: average(found.map((d) => d.rain ?? 0)),
-      rainChance: Math.round((found.filter((d) => (d.rain ?? 0) >= RAINY).length / found.length) * 100),
-      code: null,
-    }];
+  const byDate = new Map(past.flat().map((d) => [d.date, d]));
+  const usual = new Map<string, UsualDay>();
+  for (const date of dates) {
+    const days = Array.from({ length: YEARS }, (_, i) => yearsBefore(date, yearOf(date) - lastYear + i))
+      .flatMap((same) => Array.from({ length: 2 * EITHER_SIDE + 1 }, (_, i) => byDate.get(addDays(same, i - EITHER_SIDE))))
+      .filter((d) => d !== undefined);
+    const high = average(days.map((d) => d.high));
+    const low = average(days.map((d) => d.low));
+    if (high === null || low === null) continue;
+    const rain = days.map((d) => d.rain).filter((mm) => mm !== null);
+    usual.set(date, {
+      high,
+      low,
+      humidity: average(days.map((d) => d.humidity)),
+      wind: average(days.map((d) => d.wind)),
+      rainyDays: rain.length ? Math.round((rain.filter((mm) => mm >= RAINY).length / rain.length) * 100) : null,
+    });
+  }
+  return usual;
+}
+
+function average(values: (number | null)[]): number | null {
+  const known = values.filter((v) => v !== null);
+  return known.length ? Math.round((known.reduce((a, b) => a + b, 0) / known.length) * 10) / 10 : null;
+}
+
+/** Reads the saved days, including those saved before the usual weather and the forecast were kept apart. */
+export function savedDays(data: any[] | null, savedAt: Date | null): SavedDay[] {
+  return (data ?? []).flatMap((d): SavedDay[] => {
+    if (!("source" in d)) return [d];
+    const { date, high, low, rain, rainChance, code } = d;
+    const missing = { humidity: null, wind: null };
+    if (d.source === "usual") return [{ date, forecast: null, usual: { high, low, rainyDays: rainChance, ...missing } }];
+    if (d.source !== "forecast" || !savedAt) return [];
+    return [{ date, usual: null, forecast: { date, high, low, rain, rainChance, code, uv: null, ...missing, fetchedAt: savedAt.toISOString() } }];
   });
 }
