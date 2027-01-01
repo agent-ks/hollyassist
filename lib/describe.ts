@@ -20,3 +20,11 @@ export function balanceText(balance: number, extra: number) {
   if (extra) return `Owes −${formatAmount(extra)}`;
   return `${balance > 0 ? "Is owed" : "Owes"} ${formatAmount(Math.abs(balance))}`;
 }
+
+const DAY_NAMES: Record<string, string> = { Mo: "Mon", Tu: "Tue", We: "Wed", Th: "Thu", Fr: "Fri", Sa: "Sat", Su: "Sun", PH: "Public holidays", off: "closed" };
+
+/** OpenStreetMap writes "Mo-Fr 08:00-18:00; Su off". This makes it "Mon–Fri 08:00–18:00, Sun closed". */
+export const hoursText = (hours: string) =>
+  hours === "24/7"
+    ? "Open 24 hours"
+    : hours.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off)\b/g, (d) => DAY_NAMES[d]).replace(/\s*;\s*/g, ", ").replace(/-/g, "–");

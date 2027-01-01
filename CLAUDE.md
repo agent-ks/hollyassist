@@ -36,6 +36,13 @@ language and give click-by-click steps for anything they must do themselves.
 - `lib/options.ts`: `STARTER_ITEMS`, the one-tap common items. They are always added as private to the member's family.
 - Trip notes are saved with the text that person started from (`was`), and refused if someone else has changed them since.
 - `lib/share.ts`: the message that sends who pays whom. It only words the amounts that `lib/money.ts` worked out.
+- `lib/stays.ts`: which stay each day uses. `lib/save-stays.ts` saves stays and decides which lookups a change needs.
+- `lib/lookups.ts`: claims and runs lookups, and decides when the admin may update or try again. Never start one from a
+  GET or a screen opening: ask for it inside `changeTrip`, then call `lookUpLater` once the trip is saved.
+- `lib/providers`: one file for each outside service, chosen in `index.ts`. Every call goes through `callProvider`, which
+  records it. No Google services. Never send or record names, notes, wifi or safe details, and never log an address,
+  a search or a key.
+- Stays go only to joined members: never to an invite or to `/super`. Show the providers' linked credits beside their data.
 - `lib/money.ts`: every money calculation, in whole cents, with no screen, server or database code. Screens and server
   both use it; never repeat a calculation elsewhere.
 - `lib/trips.ts`: every change to a trip runs inside `changeTrip`, which refuses changes to a completed trip and lets
@@ -59,7 +66,7 @@ language and give click-by-click steps for anything they must do themselves.
   kind of session. Replacing the password replaces the key, which logs out every device. Never log or return passwords,
   codes or email addresses, and never send an email address to other members or to `/super`.
 - `scripts/check-settings.mjs` stops the production build when the email settings are missing or refused, because
-  otherwise nobody could sign up.
+  otherwise nobody could sign up. It only warns about a missing Geoapify key, because the app works without one.
 - `components/sheet.tsx`: the panel that slides over a screen, used by `Working` and the install steps.
 - `components/install.tsx`: the Add to Home Screen button. The icon is drawn in `app/icon.svg`; `app/apple-icon.png` and
   `public/icon-*.png` are the same drawing with square corners, because phones round the corners themselves.

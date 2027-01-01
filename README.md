@@ -3,6 +3,7 @@
 A small web app for families going on holiday together. It works mainly on phones, in the browser or from the home screen.
 
 - **Trips:** create one, add the families, and invite people with a link. Keep the address and booking details in the trip notes.
+- **Stays:** say where you are staying, and every family sees the weather and places nearby.
 - **Checklists:** shared with everyone or private to one family, for going and for returning, with a one-tap starter list and who is bringing what.
 - **Expenses:** split equally, per person, between the kids only, or paid in full for one person, with who owes whom worked out for you.
 - **Reports:** one simple summary to screenshot or send as a message, and the expenses behind every total.
@@ -19,6 +20,7 @@ A small web app for families going on holiday together. It works mainly on phone
 1. Install Node 22 and PostgreSQL, and create two empty databases: one for the app, and one for the tests.
 2. Copy `.env.example` to `.env.local` and set both database addresses.
 3. To create accounts, also set `EMAIL_ADDRESS` and `EMAIL_APP_PASSWORD`, because signing up needs an emailed code.
-4. Run `npm install`, `npm run db:migrate` and `npm run dev`, then open <http://localhost:3000>.
+4. To search for addresses and places, also set `GEOAPIFY_API_KEY`. It is optional.
+5. Run `npm install`, `npm run db:migrate` and `npm run dev`, then open <http://localhost:3000>.
 
-Run the tests with `npm test`. They use only the test database, and send no emails.
+Run the tests with `npm test`. They use only the test database, send no emails, and call no outside providers.

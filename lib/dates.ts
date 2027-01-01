@@ -41,3 +41,23 @@ export function returnFirst(endDate: string, day: string): boolean {
 }
 
 export const shortDate = (date: string) => format(date, { day: "numeric", month: "short" });
+
+/** With the weekday, such as "Sun 3 Jan". */
+export const weekday = (date: string) => format(date, { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+
+export function addDays(date: string, days: number): string {
+  const d = new Date(date);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The same date in an earlier year. 29 February becomes the 28th when that year doesn't have one. */
+export function yearsBefore(date: string, years: number): string {
+  const year = Number(date.slice(0, 4)) - years;
+  const leap = new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1;
+  return `${year}${!leap && date.endsWith("-02-29") ? "-02-28" : date.slice(4)}`;
+}
+
+/** Today's date at a stay, which can differ from the server's. */
+export const todayIn = (timeZone: string, now = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);

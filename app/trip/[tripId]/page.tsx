@@ -3,6 +3,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { CompleteTrip } from "@/components/complete-trip";
 import { DetailsForm, FamilyForm, TripForm } from "@/components/trip-forms";
+import { Stays } from "@/components/stays";
 import { TripNotes } from "@/components/trip-notes";
 import { Completed, headcountText, Page, ShareLink, Stale, TripTabs, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
@@ -39,6 +40,7 @@ export default function TripPage() {
         </div>
       )}
 
+      <Stays trip={trip} refresh={refresh} />
       <TripNotes trip={trip} refresh={refresh} editing={editing === "notes"} onEdit={() => setEditing("notes")} onDone={done} onCancel={close} />
 
       <h2>Families</h2>
