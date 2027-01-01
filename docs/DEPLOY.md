@@ -135,8 +135,8 @@ log:
 1. On your phone, open the address and tap **Create an account**. Enter your email address, then the code you are sent.
    If it isn't in your inbox, look in junk or spam.
 2. Create a trip, then tap **Add a family**.
-3. Tap **Edit trip**, type a few letters under **Where are you staying?**, tap the right address and save. **Weather** and
-   **Places nearby** fill in after a few seconds.
+3. Tap **Edit trip**, type a few letters under **Where are you staying?**, tap the right address and save. A line about
+   the weather and **Places nearby** fill in after a few seconds.
 4. Under **Invite people**, tap **Send** and send the link to a second phone.
 5. On the second phone, open the link, create an account, tap the other family, then **Join trip**.
 6. Open the app in another browser without using the link, tap **Log in**, and check that the trip is listed.

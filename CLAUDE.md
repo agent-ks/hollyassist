@@ -37,8 +37,12 @@ language and give click-by-click steps for anything they must do themselves.
 - Trip notes are saved with the text that person started from (`was`), and refused if someone else has changed them since.
 - `lib/share.ts`: the message that sends who pays whom. It only words the amounts that `lib/money.ts` worked out.
 - `lib/stays.ts`: which stay each day uses. `lib/save-stays.ts` saves stays and decides which lookups a change needs.
-- `lib/lookups.ts`: claims and runs lookups, and decides when the admin may update or try again. Never start one from a
-  GET or a screen opening: ask for it inside `changeTrip`, then call `lookUpLater` once the trip is saved.
+- `lib/lookups.ts`: claims and runs lookups, and decides when the admin may update or try again. Ask for
+  one inside `changeTrip`, then call `lookUpLater` once the trip is saved. Opening a screen must never cause one, except
+  the forecast updates in `askIfDue`.
+- `lib/weather.ts`: fetches the usual weather and the forecast, which are saved side by side for each day, and decides when
+  an update is due. `lib/weather-words.ts` works out the season and the one line. Never label usual weather as a forecast.
+- `tests/samples/open-meteo.json`: real responses, so the tests never call Open-Meteo.
 - `lib/providers`: one file for each outside service, chosen in `index.ts`. Every call goes through `callProvider`, which
   records it. No Google services. Never send or record names, notes, wifi or safe details, and never log an address,
   a search or a key.

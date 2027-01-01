@@ -1,10 +1,11 @@
 import { db, type Db } from "./db";
 import { AppError } from "./http";
+import { todayIn } from "./dates";
 import { later } from "./later";
 import { lookUpPlaces } from "./places";
 import { stayByDay } from "./stays";
-import type { SavedDay, Stay, StayLookup, Trip } from "./types";
-import { lookUpWeather } from "./weather";
+import type { Stay, StayLookup, Trip } from "./types";
+import { lookUpWeather, savedDays, updateDue } from "./weather";
 
 type Kind = "weather" | "places";
 const HOUR = 60 * 60 * 1000;
@@ -14,14 +15,14 @@ const CUT_OFF = 5 * 60 * 1000;
 
 /**
  * Asks for a lookup. The caller then uses lookUpLater once the trip is saved.
- * "new place" forgets the old answer, which belongs to another address. "missing days" keeps it, and adds to it.
+ * "new place" forgets the old answer, which belongs to another address. "more days" keeps it, and adds to it.
  */
-export const ask = (tx: Db, tripId: string, stayId: string, kind: Kind, why: "new place" | "missing days") =>
+export const ask = (tx: Db, tripId: string, stayId: string, kind: Kind, why: "new place" | "more days") =>
   tx.query(
     `insert into stay_lookups (stay_id, trip_id, kind, state) values ($1, $2, $3, 'waiting')
      on conflict (stay_id, kind) do update set
        state = 'waiting', version = stay_lookups.version + 1, retries = 0, changed_at = now(),
-       everything = stay_lookups.everything and not $4,
+       by_opening = false,
        data = case when $4 then null else stay_lookups.data end,
        data_at = case when $4 then null else stay_lookups.data_at end`,
     [stayId, tripId, kind, why === "new place"],
@@ -32,14 +33,14 @@ export const lookUpLater = (tripId: string) => later(() => lookUpNow(tripId));
 /** Does every lookup that is waiting. Claiming it first means that two phones cause one lookup. */
 export async function lookUpNow(tripId: string): Promise<void> {
   const { rows } = await db.query<{
-    stayId: string; kind: Kind; version: number; everything: boolean; data: SavedDay[] | null;
+    stayId: string; kind: Kind; version: number; data: any[] | null; dataAt: Date | null;
     latitude: number; longitude: number; timeZone: string; startDate: string; endDate: string;
   }>(
     `update stay_lookups l set state = 'running', changed_at = now()
      from stays s, trips t
      where l.trip_id = $1 and l.state = 'waiting' and s.id = l.stay_id and s.latitude is not null
        and t.id = l.trip_id and t.completed_at is null
-     returning l.stay_id as "stayId", l.kind, l.version, l.everything, l.data, s.latitude, s.longitude,
+     returning l.stay_id as "stayId", l.kind, l.version, l.data, l.data_at as "dataAt", s.latitude, s.longitude,
                s.time_zone as "timeZone", t.start_date as "startDate", t.end_date as "endDate"`,
     [tripId],
   );
@@ -49,39 +50,38 @@ export async function lookUpNow(tripId: string): Promise<void> {
   await Promise.all(
     rows.map(async (job) => {
       let data: unknown = null;
-      let keptSome = false;
+      let failed = false;
       try {
         if (job.kind === "places") {
           data = await lookUpPlaces(job, { tripId });
         } else {
           const mine = stayByDay(job.startDate, job.endDate, stays).filter((d) => d.stayId === job.stayId).map((d) => d.date);
-          const kept = job.everything ? [] : (job.data ?? []).filter((d) => mine.includes(d.date));
-          keptSome = kept.length > 0;
-          const missing = mine.filter((date) => !kept.some((d) => d.date === date));
-          const found = missing.length ? await lookUpWeather(job, job.timeZone, missing, { tripId }) : [];
-          data = [...kept, ...found].sort((a, b) => a.date.localeCompare(b.date));
+          ({ days: data, failed } = await lookUpWeather(job, job.timeZone, mine, savedDays(job.data, job.dataAt), { tripId }));
         }
       } catch (error) {
+        failed = true;
         console.error("A lookup failed.", (error as Error).message);
       }
-      // The date shown is that of the oldest answer, so days that were kept also keep their date.
       // Ignored if the address or the dates have changed meanwhile, because a newer lookup is then waiting.
       await db.query(
-        `update stay_lookups set state = case when $4::jsonb is null then 'failed' else 'done' end, changed_at = now(),
-                everything = everything and $4::jsonb is null,
-                data = coalesce($4::jsonb, data), data_at = case when $4::jsonb is null or $5 then data_at else now() end
+        `update stay_lookups set state = $5, changed_at = now(), asked_on = $6,
+                data = coalesce($4::jsonb, data), data_at = case when $4::jsonb is null then data_at else now() end
          where stay_id = $1 and kind = $2 and version = $3`,
-        [job.stayId, job.kind, job.version, data && JSON.stringify(data), keptSome],
+        [job.stayId, job.kind, job.version, data && JSON.stringify(data), failed ? "failed" : "done", todayIn(job.timeZone)],
       );
     }),
   );
 }
 
-type LookupRow = { stayId: string; kind: Kind; state: string; retries: number; changedAt: Date; data: any; dataAt: Date | null };
+type LookupRow = {
+  stayId: string; kind: Kind; state: string; retries: number; version: number; changedAt: Date; data: any; dataAt: Date | null;
+  askedOn: string | null; byOpening: boolean;
+};
 
 const loadLookups = async (on: Db, tripId: string) =>
   (await on.query<LookupRow>(
-    `select stay_id as "stayId", kind, state, retries, changed_at as "changedAt", data, data_at as "dataAt"
+    `select stay_id as "stayId", kind, state, retries, version, changed_at as "changedAt", data, data_at as "dataAt",
+            asked_on as "askedOn", by_opening as "byOpening"
      from stay_lookups where trip_id = $1`,
     [tripId],
   )).rows;
@@ -110,17 +110,56 @@ function nextUpdate(lookups: LookupRow[], askedAt: Date | null, now: number): { 
   return { retry: false, from: Math.max(afterFailure, askedAt ? askedAt.getTime() + 24 * HOUR : 0) };
 }
 
-/** The saved copies, as sent to every member. Never causes a lookup. */
-export async function loadStaysWithLookups(tripId: string, askedAt: Date | null): Promise<Pick<Trip, "stays" | "update">> {
+/**
+ * Opening a trip asks for a forecast update if one is due, and may retry one that failed. This is the only lookup that
+ * opening a screen can cause. Of two members opening together, only the first matches the version and asks.
+ */
+async function askIfDue(trip: Opened, stays: { id: string; timeZone: string | null }[], lookups: LookupRow[], now: number): Promise<boolean> {
+  let asked = false;
+  for (const row of lookups) {
+    const timeZone = stays.find((s) => s.id === row.stayId)?.timeZone;
+    const state = stateOf(row, now);
+    if (trip.completed || !timeZone || row.kind !== "weather" || state === "looking") continue;
+    if (state === "failed" && now - row.changedAt.getTime() < HOUR) continue;
+    const today = todayIn(timeZone, new Date(now));
+    const due = updateDue(trip.startDate, trip.endDate, row.askedOn ?? todayIn(timeZone, row.changedAt), today);
+    const retry = !due && state === "failed" && row.byOpening && row.retries < MAX_RETRIES && today <= trip.endDate;
+    if (!due && !retry) continue;
+    const retries = retry ? row.retries + 1 : 0;
+    const { rowCount } = await db.query(
+      `update stay_lookups set state = 'waiting', version = version + 1, retries = $4, by_opening = true, asked_on = $5, changed_at = now()
+       where stay_id = $1 and kind = $2 and version = $3`,
+      [row.stayId, row.kind, row.version, retries, today],
+    );
+    if (!rowCount) continue;
+    Object.assign(row, { state: "waiting", changedAt: new Date(now) });
+    asked = true;
+  }
+  return asked;
+}
+
+type Opened = { startDate: string; endDate: string; completed: boolean; askedAt: Date | null };
+
+/** The saved copies, as sent to every member. */
+export async function openStays(tripId: string, trip: Opened): Promise<Pick<Trip, "stays" | "update">> {
   const [stays, lookups] = await Promise.all([loadStays(db, tripId), loadLookups(db, tripId)]);
   const now = Date.now();
+  if (await askIfDue(trip, stays, lookups, now)) lookUpLater(tripId);
   const saved = (stayId: string, kind: Kind) => {
     const row = lookups.find((l) => l.stayId === stayId && l.kind === kind);
-    return row ? { state: stateOf(row, now), data: row.data, updatedAt: row.dataAt?.toISOString() ?? null } : null;
+    return row && { state: stateOf(row, now), updatedAt: row.dataAt?.toISOString() ?? null, row };
   };
-  const next = nextUpdate(lookups, askedAt, now);
+  const weather = (stayId: string): Stay["weather"] => {
+    const found = saved(stayId, "weather");
+    return found ? { state: found.state, updatedAt: found.updatedAt, days: savedDays(found.row.data, found.row.dataAt) } : null;
+  };
+  const places = (stayId: string): Stay["places"] => {
+    const found = saved(stayId, "places");
+    return found ? { state: found.state, updatedAt: found.updatedAt, data: found.row.data } : null;
+  };
+  const next = nextUpdate(lookups, trip.askedAt, now);
   return {
-    stays: stays.map((s) => ({ ...s, weather: saved(s.id, "weather"), places: saved(s.id, "places") })),
+    stays: stays.map((s) => ({ ...s, weather: weather(s.id), places: places(s.id) })),
     update: next && { retry: next.retry, from: next.from > now ? new Date(next.from).toISOString() : null },
   };
 }
@@ -141,7 +180,7 @@ export async function askAgain(tx: Db, tripId: string) {
   } else {
     await tx.query("update trips set lookups_asked_at = now() where id = $1", [tripId]);
     await tx.query(
-      `update stay_lookups set state = 'waiting', version = version + 1, retries = 0, everything = true, changed_at = now()
+      `update stay_lookups set state = 'waiting', version = version + 1, retries = 0, by_opening = false, changed_at = now()
        where trip_id = $1`,
       [tripId],
     );

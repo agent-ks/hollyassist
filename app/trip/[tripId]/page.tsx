@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CompleteTrip } from "@/components/complete-trip";
 import { DetailsForm, FamilyForm, TripForm } from "@/components/trip-forms";
 import { Stays } from "@/components/stays";
+import { Weather } from "@/components/weather";
 import { TripNotes } from "@/components/trip-notes";
 import { Completed, headcountText, Page, ShareLink, Stale, TripTabs, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
@@ -40,6 +41,7 @@ export default function TripPage() {
         </div>
       )}
 
+      <Weather trip={trip} />
       <Stays trip={trip} refresh={refresh} />
       <TripNotes trip={trip} refresh={refresh} editing={editing === "notes"} onEdit={() => setEditing("notes")} onDone={done} onCancel={close} />
 

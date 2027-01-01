@@ -6,7 +6,7 @@ This is the brief for Hollyassist, kept up to date with the app. Last updated Ja
 
 **Phase 1, built and online:** everything under Requirements. This includes signing in with an email address and a password (J1, J3, J6 to J8), which every screen needs.
 
-**Phase 2, under way:** stays and saved lookups are built. The details of P2-R1 to P2-R4 are still to be written down. **Not built yet:** those, and A5 onwards under Suggested additions.
+**Phase 2, under way:** stays, saved lookups and weather (P2-R1) are built. The details of P2-R2 to P2-R4 are still to be written down. **Not built yet:** those, and A5 onwards under Suggested additions.
 
 ## Choices made
 
@@ -30,8 +30,9 @@ The original list left these open. The app uses the choice shown. To change one,
 | Sign-in | Required, with a confirmed email address and a password. Anyone holding the invite link could join as any family, so share it only with people you trust | J1, J3, J6 to J8 |
 | Google for addresses, weather or places | Not used, because Google’s terms do not allow saving the data | Phase 2 |
 | Who looks up weather and places | The server, once. Every family sees the saved copy | Phase 2 |
-| Retrying a failed lookup | The admin taps “Try again”. Nothing on the free plan can wake the app every hour, and opening a screen must not cause a lookup | Phase 2 |
-| Weather for days too far ahead to forecast | The average for that date over five recent years, labelled “Usual” | Phase 2 |
+| Retrying a failed lookup | The admin taps “Try again”. A forecast update is also retried when a member opens the trip. Nothing on the free plan can wake the app every hour | Phase 2, P2-R1 |
+| When the weather line changes from usual to forecast | Once the forecast covers at least half of the days that are left. Until the whole trip is covered, it starts with “Until” and a date | P2-R1 |
+| When rain is mentioned in the line | When a day’s chance of rain is 50% or more | P2-R1 |
 
 ## Product brief
 
@@ -140,7 +141,7 @@ These are labelled P2 because R1 to R9 are already used for reports.
 | Label | Requirement | Status |
 | --- | --- | --- |
 | Foundation | Stays, providers and saved lookups, described below | Built |
-| P2-R1 | Weather, including updates to the forecast | Basic version built with the foundation. Details to come from the owner |
+| P2-R1 | Season, usual weather and forecast, described below | Built |
 | P2-R2 | To come from the owner | Not built |
 | P2-R3 | To come from the owner | Not built |
 | P2-R4 | To come from the owner | Not built |
@@ -169,10 +170,11 @@ These are labelled P2 because R1 to R9 are already used for reports.
 | What happened | Looked up |
 | --- | --- |
 | A stay is added, or its address changes | Weather and places, for that stay only |
-| A stay is removed | Weather only, for days that move to another stay |
-| Only dates change | Weather only, for days that are not saved yet |
+| A stay is removed | Weather only, for the stay that gains days |
+| Only dates change | Weather only |
+| A forecast update is due, and a member opens the trip | The forecast only (P2-R1) |
 | Families, headcounts, times, wifi or safes change | Nothing |
-| The admin taps “Update weather and places” | Both, at most once a day for each trip |
+| The admin taps “Update weather and places” | Both, at most once a day for each trip. Usual weather that is already saved is not looked up again |
 
 - The trip is saved first, and the lookup runs separately, so a slow provider never blocks saving.
 - Each lookup is claimed in the database first, so two phones cause one lookup.
@@ -180,7 +182,39 @@ These are labelled P2 because R1 to R9 are already used for reports.
 - Keys stay on the server. Providers are sent only the address search, or a location and dates. They are never sent names, wifi or safe details.
 - Every call is recorded with its trip, provider, time and result. What was searched for is not recorded. An address search while creating a trip has no trip yet, so it is recorded without one.
 - Address searches have a limit for each person and each day, so that they cannot use up the free plan.
-- Completed trips make no calls. Their saved weather and places can still be read.
+- Completed trips make no calls. Their saved places can still be read.
+
+### P2-R1. Season, usual weather and forecast
+
+**Season.** Worked out from the dates and latitude, with no outside call.
+
+- South of the equator: December to February is summer, March to May autumn, June to August winter, and September to November spring. North is the reverse.
+- A trip across two seasons uses the one with more days, or the first if equal.
+- Within 23.5 degrees of the equator, no season is named.
+
+**Usual weather.** Looked up once, when a stay or new days are added, and then kept.
+
+- It uses Open-Meteo’s history for the same dates in the last 5 complete years, plus 3 days either side.
+- For each trip day it saves the average high, low, humidity and maximum wind, and the share of past days with 1 mm of rain or more.
+- The trip is described by its average high: hot from 30°C, warm from 23, mild from 16, cool from 8, otherwise cold.
+- It is humid at 70% humidity or more with an average high of 23°C or more, often rainy when 40% or more of past days had rain, and usually dry at 15% or less.
+
+**Forecast.** It reaches 16 days at most, counting today.
+
+- Trip days already in range are fetched at setup.
+- It is updated from 14 days, 7 days and 1 day before the start. The first member to open the trip on or after each date triggers it for everyone. If several dates have come, that is one update, with one call for each stay.
+- Dates that had already come at the last lookup are skipped. A trip that has ended is not updated.
+- If an update fails, the old forecast stays. Opening the trip tries again at most once an hour, up to 3 times.
+- For each day it saves the weather code, high, low, humidity, rain chance and amount, maximum wind, maximum UV and when it was fetched.
+- A forecast replaces the usual weather for that day only. The usual figures stay saved.
+
+**Display.**
+
+- One slim line near the top of the trip screen, such as “Summer. Usually hot and humid, 22 to 31°C, often rainy.” and later “Mostly sunny, 19 to 28°C. Rain likely Tuesday.”
+- Tapping it opens one row for each day, labelled “Usual” or “Forecast”, with the high, low, rain and humidity. Rows are grouped by stay if there are several, with when they were updated.
+- Usual weather is never presented as a forecast.
+- The line is hidden once the trip is completed or its last day has passed.
+- There is no weather tab, hourly data, map or large card.
 
 ### Credits
 
@@ -258,7 +292,8 @@ A1 to A4 are built, and are now requirements above. The rest are not built yet.
 | Prompt 5 | Starter checklist, who is bringing it, sending who pays whom, and trip notes (A1 to A4) | Done |
 | Asked for later | Kids only and direct expenses (E2), settling a different amount (R5), and one simple summary in place of the charts (R6, R7) | Done |
 | Phase 2 | Stays, providers and saved lookups | Done |
-| Phase 2 | P2-R1 to P2-R4 | Waiting for their details |
+| Phase 2 | Season, usual weather and forecast (P2-R1) | Done |
+| Phase 2 | P2-R2 to P2-R4 | Waiting for their details |
 
 All the prompts are kept below as a record of what was asked at the time. The requirements above have changed since, so follow those where they differ.
 

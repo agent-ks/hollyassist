@@ -10,13 +10,12 @@ import * as families from "@/app/api/trips/[tripId]/families/route";
 import * as lookups from "@/app/api/trips/[tripId]/lookups/route";
 import * as notes from "@/app/api/trips/[tripId]/notes/route";
 import * as trip from "@/app/api/trips/[tripId]/route";
-import { addDays, todayIn, yearsBefore } from "@/lib/dates";
+import { addDays, todayIn } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { hoursText } from "@/lib/describe";
 import { lookUpNow } from "@/lib/lookups";
 import { stayByDay } from "@/lib/stays";
 import type { Trip } from "@/lib/types";
-import { lookUpWeather } from "@/lib/weather";
 import { newMember, NEW_TRIP, Phone, tripWithTwoPhones } from "./helpers";
 
 // Lookups start after the answer is sent, which only a real server can do. Here they are kept, and run by "settle".
@@ -56,18 +55,19 @@ beforeEach(() => {
     const year = Number(from.slice(0, 4));
     return Response.json({ daily: {
       time, temperature_2m_max: all(url.host.startsWith("archive") ? 20 + (year % 2) : 25), temperature_2m_min: all(10),
-      precipitation_sum: all(year % 2 ? 5 : 0), precipitation_probability_max: all(30), weather_code: all(1),
+      precipitation_sum: all(year % 2 ? 5 : 0), precipitation_probability_max: all(30), weather_code: all(1), relative_humidity_2m_mean: all(60),
     } });
   });
 });
 
-/** Which services were called, such as { weather: 1, places: 4, driving: 1 }. */
+/** Which services were called, such as { forecast: 1, places: 4 }. History is one call for each past year, counted as one. */
 function counted() {
   const names = calls.splice(0).map(({ url }) =>
-    url.host.includes("open-meteo") ? "weather" : url.pathname.includes("routematrix") ? "driving" : url.pathname.includes("v2/places") ? "places" : "search",
+    url.host.startsWith("archive") ? "history" : url.host.includes("open-meteo") ? "forecast" : url.pathname.includes("routematrix") ? "driving" : url.pathname.includes("v2/places") ? "places" : "search",
   );
-  return names.reduce<Record<string, number>>((all, n) => ({ ...all, [n]: (all[n] ?? 0) + 1 }), {});
+  return names.reduce<Record<string, number>>((all, n) => ({ ...all, [n]: n === "history" ? 1 : (all[n] ?? 0) + 1 }), {});
 }
+const WEATHER = { forecast: 1, history: 1 };
 const PLACES = { places: 4, driving: 1 };
 
 const stay = (change: object = {}) => ({
@@ -98,29 +98,13 @@ test("each day uses the stay where the group sleeps that night", () => {
   expect(stayByDay("2020-01-01", "2099-01-01", [{ id: "a", checkIn: null, checkOut: null }])).toHaveLength(366);
 });
 
-test("weather is the forecast for near days, and the average of five recorded years for later ones", async () => {
-  const who = { tripId: null };
-  const now = new Date("2027-01-01T14:00:00Z"); // Already 2 January in Melbourne.
-  const point = { latitude: 1, longitude: 2 };
-  const near = await lookUpWeather(point, ZONE, ["2027-01-01", "2027-01-02", "2027-01-17"], who, now);
-  expect(near.map((d) => d.source)).toEqual(["past", "forecast", "forecast"]);
-  expect(near[1]).toMatchObject({ high: 25, low: 10, rainChance: 30 });
-  expect(calls.splice(0)).toHaveLength(1);
-
-  const far = await lookUpWeather(point, ZONE, ["2028-02-29"], who, now);
-  expect(calls.map((c) => c.url.searchParams.get("start_date")).sort()).toEqual(
-    ["2022-02-28", "2023-02-28", "2024-02-29", "2025-02-28", "2026-02-28"],
-  );
-  expect(far).toEqual([{ date: "2028-02-29", source: "usual", high: 20.4, low: 10, rain: 2, rainChance: 40, code: null }]);
-  expect(yearsBefore("2028-02-29", 4)).toBe("2024-02-29");
-});
-
 test("adding a stay looks up both once, every family sees the saved copy, and looking at it makes no calls", async () => {
   const { see, tripId, code, admin } = await tripWith(stay());
-  expect(counted()).toEqual({ weather: 1, ...PLACES });
+  const made = calls.length;
+  expect(counted()).toEqual({ ...WEATHER, ...PLACES });
   const seen = await see();
   expect(seen.stays).toMatchObject([{ address: "Lorne VIC, Australia", checkIn: null, weather: { state: "done" }, places: { state: "done" } }]);
-  expect(seen.stays[0].weather!.data).toHaveLength(6);
+  expect(seen.stays[0].weather!.days).toHaveLength(6);
   expect(seen.stays[0].places!.data).toHaveLength(12);
   expect(seen.stays[0].places!.data!.slice(0, 2)).toMatchObject([
     { kind: "Supermarkets", name: "One", metres: null }, { kind: "Supermarkets", name: "Two", metres: 1500, seconds: 120 },
@@ -130,7 +114,7 @@ test("adding a stay looks up both once, every family sees the saved copy, and lo
   expect(calls).toEqual([]);
 
   const { rows } = await db.query("select provider, purpose, worked, result from provider_calls where trip_id = $1", [tripId]);
-  expect(rows).toHaveLength(6);
+  expect(rows).toHaveLength(made);
   expect(rows).toContainEqual({ provider: "Open-Meteo", purpose: "forecast", worked: true, result: "OK" });
   // Nothing about the stay reaches people who haven't joined, or the super admin.
   vi.stubEnv("SUPER_ADMIN_PASSCODE", "a-long-passcode-here");
@@ -149,7 +133,7 @@ test("a stay can be given while creating the trip, and saving never waits for th
   expect(made.status).toBe(201);
   expect(calls).toEqual([]);
   const see = async () => (await ana.call(trip.GET, { tripId: made.data.tripId })).data as Trip;
-  expect(await see()).toMatchObject({ stays: [{ weather: { state: "looking", data: null } }], update: null });
+  expect(await see()).toMatchObject({ stays: [{ weather: { state: "looking", days: [] } }], update: null });
   await settle();
   expect((await see()).stays[0].weather!.state).toBe("done");
 });
@@ -171,22 +155,26 @@ test("only changes that need a lookup cause one", async () => {
   await settle();
   expect(counted()).toEqual({});
 
-  expect(await after({ endDate: day(7), stays: [home] })).toEqual({ weather: 1 });
-  expect((await see()).stays[0].weather!.data).toHaveLength(8);
-  expect(await after({ stays: [{ ...home, address: "Apollo Bay", latitude: -38.75 }] })).toEqual({ weather: 1, ...PLACES });
+  expect(await after({ endDate: day(7), stays: [home] })).toEqual(WEATHER);
+  expect((await see()).stays[0].weather!.days).toHaveLength(8);
+  expect(await after({ stays: [{ ...home, address: "Apollo Bay", latitude: -38.75 }] })).toEqual({ ...WEATHER, ...PLACES });
 
   // A second stay: both lookups for the new one only.
   const first = { ...home, address: "Apollo Bay", latitude: -38.75, checkIn: day(0), checkOut: day(3) };
   const second = stay({ latitude: -37, checkIn: day(3), checkOut: day(5) });
-  expect(await after({ stays: [second, first] })).toEqual({ weather: 1, ...PLACES });
+  expect(await after({ stays: [second, first] })).toEqual({ ...WEATHER, ...PLACES });
   expect((await see()).stays.map((s) => s.id)).toEqual([first.id, second.id]);
 
   // Removing one: weather for the days that move to the other, and nothing else.
   expect(await save({ stays: [first] })).toBe(200);
   await settle();
-  expect(calls.map((c) => [c.url.searchParams.get("start_date"), c.url.searchParams.get("latitude")])).toEqual([[day(3), "-38.75"]]);
+  // The forecast is one call for the whole stay. The usual weather is only looked up for the days that moved.
+  const asked = calls.map(({ url }) => ({ past: url.host.startsWith("archive"), from: url.searchParams.get("start_date")!, at: url.searchParams.get("latitude") }));
+  expect(asked.filter((c) => !c.past)).toEqual([{ past: false, from: day(0), at: "-38.75" }]);
+  expect(asked.filter((c) => c.past).map((c) => c.from.slice(5))).toContain(day(0).slice(5));
+  expect(asked.every((c) => c.at === "-38.75")).toBe(true);
   counted();
-  expect((await see()).stays[0].weather!.data).toHaveLength(6);
+  expect((await see()).stays[0].weather!.days).toHaveLength(6);
   expect(await after({ stays: [] })).toEqual({});
   expect(await see()).toMatchObject({ stays: [], update: null });
 });
@@ -203,7 +191,7 @@ test("two phones cause one lookup", async () => {
   const { save, tripId } = await tripWith();
   await save({ stays: [stay()] });
   await Promise.all([settle(), lookUpNow(tripId), lookUpNow(tripId), lookUpNow(tripId)]);
-  expect(counted()).toEqual({ weather: 1, ...PLACES });
+  expect(counted()).toEqual({ ...WEATHER, ...PLACES });
 });
 
 test("an address that changes during a lookup keeps only the newer answer", async () => {
@@ -214,7 +202,7 @@ test("an address that changes during a lookup keeps only the newer answer", asyn
   await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
   await save({ stays: [{ ...home, latitude: -30 }] });
   await slow;
-  expect((await see()).stays[0].weather).toMatchObject({ state: "looking", data: null });
+  expect((await see()).stays[0].weather).toMatchObject({ state: "looking", days: [] });
   await settle();
   expect((await see()).stays[0].weather!.state).toBe("done");
 });
@@ -227,7 +215,7 @@ test("the admin can update once a day, and nobody else can", async () => {
   const both = await Promise.all([admin.call(lookups.POST, { tripId }, {}), admin.call(lookups.POST, { tripId }, {})]);
   expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
   await settle();
-  expect(counted()).toEqual({ weather: 1, ...PLACES });
+  expect(counted()).toEqual({ forecast: 1, ...PLACES });
   expect((await admin.call(lookups.POST, { tripId }, {})).data.error).toContain("once a day");
   await db.query("update trips set lookups_asked_at = now() - interval '25 hours' where id = $1", [tripId]);
   expect((await admin.call(lookups.POST, { tripId }, {})).status).toBe(200);
@@ -236,12 +224,12 @@ test("the admin can update once a day, and nobody else can", async () => {
 test("a failure keeps the old copy, and can be tried again hourly, up to three times", async () => {
   const { admin, tripId, see } = await tripWith(stay());
   const before = (await see()).stays[0];
-  broken = "open-meteo";
+  broken = "//api.open-meteo";
   await admin.call(lookups.POST, { tripId }, {});
   await settle();
   counted();
   const failed = await see();
-  expect(failed.stays[0]).toMatchObject({ weather: { state: "failed", data: before.weather!.data, updatedAt: before.weather!.updatedAt }, places: { state: "done" } });
+  expect(failed.stays[0]).toMatchObject({ weather: { state: "failed", days: before.weather!.days, updatedAt: before.weather!.updatedAt }, places: { state: "done" } });
   expect(failed.update).toMatchObject({ retry: true, from: expect.any(String) });
 
   const again = async () => {
@@ -253,14 +241,14 @@ test("a failure keeps the old copy, and can be tried again hourly, up to three t
   expect(await again()).toEqual([409, {}]);
   for (let i = 0; i < 3; i++) {
     await anHourPasses();
-    expect(await again()).toEqual([200, { weather: 1 }]);
+    expect(await again()).toEqual([200, { forecast: 1 }]);
   }
   await anHourPasses();
   expect(await again()).toEqual([409, {}]);
   // The next daily update starts afresh.
   broken = "";
   await db.query("update trips set lookups_asked_at = now() - interval '25 hours' where id = $1", [tripId]);
-  expect(await again()).toEqual([200, { weather: 1, ...PLACES }]);
+  expect(await again()).toEqual([200, { forecast: 1, ...PLACES }]);
   expect((await see()).stays[0].weather!.state).toBe("done");
 });
 

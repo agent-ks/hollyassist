@@ -94,7 +94,7 @@ export async function saveStays(tx: Db, tripId: string, before: Dates | null, af
       await ask(tx, tripId, stay.id, "places", "new place");
       asked = true;
     } else if (days.some((d) => d.stayId === stay.id && !had.has(d.stayId + d.date))) {
-      await ask(tx, tripId, stay.id, "weather", "missing days");
+      await ask(tx, tripId, stay.id, "weather", "more days");
       asked = true;
     }
   }
