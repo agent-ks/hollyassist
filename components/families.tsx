@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { FamilyForm } from "@/components/trip-forms";
-import { headcountText } from "@/components/ui";
+import { headcountText } from "@/lib/describe";
 import type { Trip } from "@/lib/types";
 
 /** Every family and who has joined. The trip admin can add and edit them here. */

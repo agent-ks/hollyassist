@@ -1,7 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { DateFields, Defaults, Form, headcountText, Page, Steppers, TextField, Waiting } from "@/components/ui";
+import { DateFields, Defaults, Form, Page, Steppers, TextField, Waiting } from "@/components/ui";
+import { headcountText } from "@/lib/describe";
 import { LogIn } from "@/components/account";
 import { StayFields, staysToSave } from "@/components/stay-fields";
 import { CurrencyField } from "@/components/currency";

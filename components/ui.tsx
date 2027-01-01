@@ -137,9 +137,6 @@ export function Steppers({ value, onChange }: { value: Headcount; onChange: (val
   );
 }
 
-export const headcountText = ({ adults, children }: Headcount) =>
-  `${adults} ${adults === 1 ? "adult" : "adults"}, ${children} ${children === 1 ? "child" : "children"}`;
-
 /** Defaults as one short line (F2). Tapping it shows the controls. */
 export function Defaults({ summary, children }: { summary: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);

@@ -1,5 +1,6 @@
 "use client";
 import { useParams } from "next/navigation";
+import { TripSummary } from "@/components/summary";
 import { FamilyCost } from "@/components/family-cost";
 import { Reports } from "@/components/reports";
 import { Settle } from "@/components/settle";
@@ -42,6 +43,7 @@ export default function ReportsPage() {
       {error && <p className="error" role="alert">{error}</p>}
       <Reports report={money} />
       {money.expenses.length > 0 && <ShareMessage label="Send as a text message" message={settlementMessage(money, today())} />}
+      <TripSummary tripId={tripId} />
 
       {toSettle.length > 0 && (
         <section className="card report-card" aria-label="Settle up">

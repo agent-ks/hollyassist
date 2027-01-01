@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // The summary PDF: a library that reads its own files, and the fonts it puts in the document.
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: { "/api/trips/*/summary": ["./assets/fonts/*.ttf"] },
   async headers() {
     return [
       {

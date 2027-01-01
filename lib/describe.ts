@@ -18,6 +18,9 @@ export function expenseSplitText(expense: Expense, families: Report["families"])
   return splitText(expense.split, sharing, sharing.length === families.length, expense.paidForName);
 }
 
+export const headcountText = ({ adults, children }: { adults: number; children: number }) =>
+  `${adults} ${adults === 1 ? "adult" : "adults"}, ${children} ${children === 1 ? "child" : "children"}`;
+
 /** "Owes 220.00", "Is owed 520.00", "Settled", or "Owes −20.00" for a family that paid too much. */
 export function balanceText(balance: number, extra: number) {
   if (balance === 0) return "Settled";
