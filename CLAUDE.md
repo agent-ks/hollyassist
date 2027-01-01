@@ -82,6 +82,10 @@ language and give click-by-click steps for anything they must do themselves.
   both use it; never repeat a calculation elsewhere.
 - Custom splits are saved as `percent` or `amount` in `expenses.split`. The phone sends the typed numbers (`custom`), and
   `customShares` in `lib/money.ts` works out the shares on both sides. `expense_shares.percent` is in hundredths.
+- Personal expenses have their own table, `personal_expenses`, and only `loadPersonal` in `lib/expenses.ts` reads them, for
+  the member's own family. Never add them to `loadMoney`, `loadReport` or a `Report`, because every family and `/super` get
+  those. `findExpense` decides who may change either kind, and `putExpense` moves one between shared and personal.
+- `components/family-cost.tsx`: "My family's trip cost", kept off the summary card because that is shared as a screenshot.
 - `lib/trips.ts`: every change to a trip runs inside `changeTrip`, which refuses changes to a completed trip and lets
   one change happen at a time. A test checks that every route that changes a trip uses it.
 - `lib/describe.ts`: the words for how an expense was split, used wherever a split is shown.
@@ -93,7 +97,7 @@ language and give click-by-click steps for anything they must do themselves.
   to screenshot for people without the app: no charts, no per-person figures, no buttons on the card, and nothing that
   depends on who is looking. Sending and settling go below it. The total and each family open `Working`.
 - `lib/super-admin.ts`: `/super` is read only, and opens with `SUPER_ADMIN_PASSCODE` from the server settings. Never send
-  it private checklist items, trip notes, stay details, invite links, email addresses or personal keys.
+  it private checklist items, personal expenses, trip notes, stay details, invite links, email addresses or personal keys.
 - A person is remembered by a private key in an httpOnly cookie. The database stores only its hash.
 - Everything about trips needs an account: `requireAccount` in `lib/session.ts`, which `requireMember` uses. A test tries
   every trip route without one. People without an account can only see an invite, and the names of trips that this device
@@ -119,6 +123,7 @@ language and give click-by-click steps for anything they must do themselves.
 | `trips`, `families`, `members` | A trip with its notes and `completed_at`, its families, and who joined as which family |
 | `checklist_items`, `checklist_ticks`, `suggestion_answers` | Items (`family_id` is null when shared), one tick for each list, and answers to suggestions |
 | `expenses`, `expense_shares`, `settlements` | Whole cents, with each family's share saved |
+| `personal_expenses` | What a family spent only on itself |
 | `stays`, `stay_lookups`, `provider_calls` | Stays with their details, the saved weather and places, and a record of calls |
 | `super_admin_attempts` | Tries at the `/super` passcode |
 

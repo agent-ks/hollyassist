@@ -51,7 +51,7 @@ function Balance({ report, familyId }: { report: Report; familyId: string }) {
   );
 }
 
-function Sum({ lines, total }: { lines: [string, string][]; total?: boolean }) {
+export function Sum({ lines, total }: { lines: [string, string][]; total?: boolean }) {
   return (
     <table className={total ? "shares sum" : "shares"}>
       <tbody>
@@ -61,7 +61,7 @@ function Sum({ lines, total }: { lines: [string, string][]; total?: boolean }) {
   );
 }
 
-function Expenses({ report, expenses, shareOf }: { report: Report; expenses: Expense[]; shareOf: string[] }) {
+export function Expenses({ report, expenses, shareOf }: { report: Report; expenses: Expense[]; shareOf: string[] }) {
   const name = (id: string) => report.families.find((f) => f.id === id)?.name;
   if (expenses.length === 0) return <p className="quiet">No expenses.</p>;
   return (
