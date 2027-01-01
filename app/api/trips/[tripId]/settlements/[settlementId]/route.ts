@@ -14,7 +14,7 @@ export const DELETE = route(
         id, tripId,
       ]);
       if (rows[0] && !me.isAdmin && me.familyId !== rows[0].from_family && me.familyId !== rows[0].to_family) {
-        throw new AppError(403, "Only the two families in a payment, or the trip admin, can undo it.");
+        throw new AppError(403, "Only the two families in a payment, or the organiser, can undo it.");
       }
       await tx.query("delete from settlements where id = $1 and trip_id = $2", [id, tripId]);
     });

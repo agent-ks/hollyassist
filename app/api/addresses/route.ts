@@ -24,7 +24,7 @@ export const POST = route(async (req: NextRequest) => {
      from provider_calls where called_at > now() - interval '1 day' and purpose = 'address search'`,
     [tripId, person.id],
   );
-  if (rows[0].completed) throw new AppError(409, "This trip is complete, so it can’t be changed. The trip admin can reopen it.");
+  if (rows[0].completed) throw new AppError(409, "This trip is complete, so it can’t be changed. The organiser can reopen it.");
   if (rows[0].mine >= HOURLY_EACH || rows[0].all >= DAILY_TOTAL) throw new AppError(429, "Too many searches. Try again later.");
   try {
     return json({ results: await placesProvider.findAddress(text, { tripId, personId: person.id }) });

@@ -27,7 +27,7 @@ export default function Join() {
     return (
       <Page title={invite.name}>
         <p>{dateRange(invite.startDate, invite.endDate)}</p>
-        {invite.completed && <p>This trip is complete, so nobody new can join. Ask the trip admin to reopen it.</p>}
+        {invite.completed && <p>This trip is complete, so nobody new can join. Ask the organiser to reopen it.</p>}
         {!invite.loggedIn && (
           <>
             <p>{invite.completed ? "Joined before? Log in to see it." : "You’re invited. Create an account to join, or log in if you have one."}</p>
@@ -54,7 +54,7 @@ export default function Join() {
       <Form button="Join trip" saving={saving} error={error} disabled={!familyId} onSave={join}>
         <TextField label="Your name" value={name} onChange={setName} autoFocus autoComplete="given-name" />
         <FamilyPicker families={invite.families} value={familyId} onChange={setPicked} />
-        <p className="quiet">Family not listed? Ask the trip admin to add it.</p>
+        <p className="quiet">Family not listed? Ask the organiser to add it.</p>
       </Form>
     </Page>
   );

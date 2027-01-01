@@ -8,8 +8,8 @@ language and give click-by-click steps for anything they must do themselves.
 
 - Prompts 1 to 5 and all of phase 2 are built, merged and online at
   <https://hollyassist-umber.vercel.app>. The owner is testing by hand, so expect corrections and small features.
-- Phase 3 is under way: P3-R1 to P3-R6 in `REQUIREMENTS.md`, in order, with one pull request each. **Stop after each one
-  and ask the owner to approve and merge it before starting the next.** Update its status in the same pull request.
+- Phase 3 (P3-R1 to P3-R6 in `REQUIREMENTS.md`) is built too. Nothing else has been asked for. For new requirements, use
+  one pull request each: **stop after each one and ask the owner to approve and merge it before starting the next.**
 - The owner shouldn't have to repeat anything. Before asking them, look in `REQUIREMENTS.md`: "Where everything is" turns
   the words on a screen into a place, "Choices made" says what was already decided and why, and "Known gaps" lists what
   was never asked for.
@@ -98,6 +98,11 @@ language and give click-by-click steps for anything they must do themselves.
 - Templates: `lib/templates.ts` saves and uses them. One row holds the whole copy, with IDs of its own, so nothing in it points
   at a trip. Every query is limited to `person_id`. When a trip gets a new setting or kind of item, decide whether a template
   should copy it. Saving one doesn't use `changeTrip`, because it only reads the trip and must work on a completed one.
+- "My year": `app/api/year/route.ts` reads each trip's figures for the person's own family, and adds them up with `familyCost`.
+  `lib/year.ts` puts trips into years and keeps currencies apart. Its chart is the only one the owner asked for.
+- `canCreateTrip` in `lib/plan.ts` is the only place that decides who may create a trip. Joining, expenses and reports must
+  never ask it. Don't build payments or subscriptions until the owner asks.
+- Screens and messages say "organiser" for the trip admin. The code says `isAdmin`. It is a role on one trip.
 - `components/family-cost.tsx`: "My family's trip cost", kept off the summary card because that is shared as a screenshot.
 - `lib/trips.ts`: every change to a trip runs inside `changeTrip`, which refuses changes to a completed trip and lets
   one change happen at a time. A test checks that every route that changes a trip uses it.

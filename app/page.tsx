@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { AccountSection, Welcome } from "@/components/account";
 import { InstallButton } from "@/components/install";
-import { Page, Stale, Waiting } from "@/components/ui";
+import { Page, Role, Stale, Waiting } from "@/components/ui";
 import { useLive } from "@/lib/client";
 import { dateRange, today, tripPhase, tripStatus, type TripPhase } from "@/lib/dates";
 import type { Me } from "@/lib/types";
@@ -51,7 +51,7 @@ export default function Home() {
                   <li key={t.id}>
                     <Link className="card" href={`/trip/${t.id}`}>
                       <strong>{t.name}</strong>
-                      <p className="quiet">{dateRange(t.startDate, t.endDate)} · {t.familyName}{phase === "completed" && ` · ${tripStatus(t, day)}`}</p>
+                      <p className="quiet">{dateRange(t.startDate, t.endDate)} · {t.familyName}{phase === "completed" && ` · ${tripStatus(t, day)}`} <Role organiser={t.organiser} /></p>
                     </Link>
                   </li>
                 ))}
@@ -61,6 +61,7 @@ export default function Home() {
         );
       })}
       <Link className="button main" href="/new">Create a trip</Link>
+      <Link className="button wide" href="/year">My year</Link>
       <InstallButton />
 
       {account}
