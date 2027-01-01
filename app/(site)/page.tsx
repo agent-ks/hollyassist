@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Headline } from "@/site/components/headline";
 import { Icon } from "@/site/components/icons";
 import { Facts, Questions, Start } from "@/site/components/parts";
 import { Phone } from "@/site/components/phone";
@@ -52,12 +53,12 @@ export default function Home() {
         { "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })) },
       ] }} />
 
-      <section className="hero">
+      <section className="hero" data-pointer>
         <Scene />
         <div className="wrap">
           <div className="hero-text">
-            <h1>Plan family trips together. Split the costs fairly.</h1>
-            <p className="lead">One shared place for the packing list, the stay details and the expenses. At the end, Hollyassist tells every family exactly who owes whom.</p>
+            <Headline />
+            <p className="lead">Plan together, share the checklist and split costs fairly between families. We keep track of who owes what, so you can enjoy the time together.</p>
             <div className="actions"><a className="button" href="/signup">Start a trip free</a><a className="button light" href="#how">See how it works</a></div>
             <p className="fine">Free. No card, no ads, nothing to install.</p>
           </div>

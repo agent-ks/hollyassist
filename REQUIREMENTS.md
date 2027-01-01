@@ -72,7 +72,7 @@ Asked for on Jan 1, 2027, after phase 3. The code is in `site/`, apart from the 
 
 - **W1. Pages.** `/` is the front page. `/features`, `/pricing`, `/help` with one page for each article, `/about`, `/contact`, `/privacy` and `/terms`. All are ready-made pages that don’t use the database. Only sending a contact message runs on the server.
 - **W2. Getting into the app.** “Log in” and “Sign up free” are at the top right, and “Sign up free” is repeated on the page and in the menu’s place on a phone as the main button. My trips moved from `/` to `/trips`. Somebody the device remembers who opens `/` goes straight to My trips, also from an older home screen icon. From there, a link to `/` on our own pages still shows the website.
-- **W3. Look.** A sticky header, a footer with every page, and gentle movement. Nothing moves for people whose phone asks for less motion. Everything can be read without scripts. The screens shown are real ones, with made-up details.
+- **W3. Look.** A sticky header, a footer with every page, and movement: the headline’s words rise in and its last part changes twice, then rests on the real sentence, “Enjoy the holiday. Skip the awkward money talk.” Parts ease in on scrolling, and phones, cards, icons and buttons answer to the mouse. Nothing moves for people whose phone asks for less motion. Everything can be read without scripts. The screens shown are real ones, with made-up details.
 - **W4. Logo.** An H made of two people joined by a smile, one of them the sun. It is also the app’s icon.
 - **W5. Try the split.** A small calculator on the front page that uses the app’s own sums.
 - **W6. Help centre.** Short articles with a search that runs on the reader’s device. Nothing typed there is sent anywhere.

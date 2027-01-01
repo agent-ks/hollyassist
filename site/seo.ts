@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { NAME, SITE_URL } from "./config";
 
-const PICTURE = { url: "/site/share.png", width: 1200, height: 630, alt: "Hollyassist: plan family trips together and split the costs fairly" };
+const PICTURE = { url: "/site/share.png", width: 1200, height: 630, alt: "Hollyassist: enjoy the holiday, skip the awkward money talk" };
 
 /** What search engines and shared links show for a page. */
 export function seo(path: string, title: string, description: string): Metadata {

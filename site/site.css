@@ -72,7 +72,28 @@ a:has(> .logo) { display: inline-flex; align-items: center; min-height: 44px; }
 .hero-text { padding-top: clamp(28px, 8vh, 84px); }
 .hero-text .lead { margin: 22px 0 28px; max-width: 33em; color: #24433a; }
 .hero-text .fine { margin-top: 16px; color: #24433a; font-weight: 600; }
-.scene { position: absolute; inset: auto 0 0; width: 100%; height: 74%; max-width: none; }
+/* Three lines, whichever ending shows, so the page below never moves. */
+.headline { font-size: clamp(1.6rem, min(8.7vw, 4.5vw + 1rem), 3.7rem); }
+@media (min-width: 761px) { .headline { font-size: 4.3vw; } }
+@media (min-width: 1021px) { .headline { font-size: clamp(2.9rem, 4.6vw, 3.7rem); } }
+.swap > span { white-space: nowrap; }
+.headline .word { display: inline-block; overflow: clip; overflow-clip-margin: 0.14em; }
+.headline .word > span { display: inline-block; animation: word 0.7s var(--ease) backwards; }
+.skip-line { display: block; }
+.swap { display: grid; }
+.swap > span { grid-area: 1 / 1; }
+.swap .second, .swap .third { opacity: 0; }
+.swap .first { animation: first 11s 1.4s var(--ease); }
+.swap .second { animation: second 11s 1.4s var(--ease); }
+.swap .third { animation: third 11s 1.4s var(--ease); }
+.smile { display: block; width: min(240px, 60%); margin-top: 4px; fill: none; stroke: var(--coral); stroke-width: 9; stroke-linecap: round; }
+.smile path { stroke-dasharray: 1; animation: smile 0.9s 0.9s ease-out backwards; }
+@keyframes word { from { transform: translateY(105%) rotate(5deg); } }
+@keyframes smile { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } }
+@keyframes first { 0%, 22% { opacity: 1; transform: none; } 26% { opacity: 0; transform: translateY(-45%); } 27%, 88% { opacity: 0; transform: translateY(45%); } 94%, 100% { opacity: 1; transform: none; } }
+@keyframes second { 0%, 25% { opacity: 0; transform: translateY(45%); } 31%, 53% { opacity: 1; transform: none; } 57%, 100% { opacity: 0; transform: translateY(-45%); } }
+@keyframes third { 0%, 56% { opacity: 0; transform: translateY(45%); } 62%, 84% { opacity: 1; transform: none; } 88%, 100% { opacity: 0; transform: translateY(-45%); } }
+.scene { position: absolute; inset: auto 0 0; width: 100%; height: 74%; max-width: none; overflow: visible; }
 .hero-phones { position: relative; height: min(760px, 88svh); min-height: 600px; margin-top: 44px; }
 .hero-phones .phone { position: absolute; top: 64px; left: 2%; width: 52%; max-width: 262px; }
 .hero-phones .phone + .phone { top: 0; left: auto; right: 0; width: 58%; max-width: 292px; }
@@ -80,10 +101,12 @@ a:has(> .logo) { display: inline-flex; align-items: center; min-height: 44px; }
 .phone img { display: block; width: 100%; height: auto; border-radius: 34px; background: #f3f6f4; }
 .cloud.one { animation: drift 38s ease-in-out infinite alternate; }
 .cloud.two { animation: drift 52s ease-in-out infinite alternate-reverse; }
+/* Moved on its own group, because each cloud already has an animation. */
+.sky { transform: translate(calc(var(--x, 0) * -34px), var(--sky, 0)); }
 .boat { animation: sail 26s ease-in-out infinite alternate; }
 .van { animation: arrive 2.6s var(--ease) both; }
 .sun-disc { animation: rise 1.8s var(--ease) both; }
-.hero-phones .phone { animation: rise 0.9s var(--ease) both; }
+.hero-phones .phone { animation: rise 0.9s var(--ease) backwards; }
 .hero-phones .phone + .phone { animation-delay: 0.12s; }
 @keyframes drift { from { transform: translateX(-60px); } to { transform: translateX(70px); } }
 @keyframes sail { from { transform: translateX(-90px); } to { transform: translateX(200px); } }
@@ -278,8 +301,57 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 5px s
 .sent > * { max-width: 100%; overflow-wrap: anywhere; }
 .sent .icon { width: 56px; height: 56px; color: #1d8a68; }
 
+/* What a mouse does. Phones have none of this, so a tap never leaves anything stuck. */
+@media (hover: hover) and (pointer: fine) {
+  .hero-phones { perspective: 1100px; }
+  .hero-phones .phone { --tilt: 9deg; transform: rotateY(calc(var(--x, 0) * var(--tilt))) rotateX(calc(var(--y, 0) * -6deg)); translate: calc(var(--x, 0) * -10px) calc(var(--y, 0) * -6px); transition: transform 0.35s ease-out, translate 0.35s ease-out; }
+  .hero-phones .phone + .phone { --tilt: 12deg; translate: calc(var(--x, 0) * 16px) calc(var(--y, 0) * 10px); }
+  .sun-disc { translate: calc(var(--x, 0) * 26px) calc(var(--y, 0) * 14px); transition: translate 0.6s ease-out; }
+  .sky { transition: transform 0.8s ease-out; }
+
+  /* A band of light crosses a button. */
+  .button { position: relative; overflow: hidden; }
+  .button::before { content: ""; position: absolute; inset: 0 auto 0 -60%; width: 40%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.38), transparent); transform: skewX(-20deg); }
+  .button:hover::before { left: 125%; transition: left 0.65s ease-out; }
+  .button.light::before { background: linear-gradient(90deg, transparent, rgb(31 130 99 / 0.2), transparent); }
+
+  .logo circle { transition: translate 0.35s cubic-bezier(0.3, 1.9, 0.5, 1); }
+  a:hover > .logo circle { translate: 0 -38px; }
+  a:hover > .logo circle:last-child { transition-delay: 0.08s; }
+
+  .story-picture .phone { transition: transform 0.55s var(--ease); }
+  .story-picture:hover .phone { transform: translateY(-16px) rotate(-1.6deg); }
+  .lists li, .lists .icon, .features .icon, .promises .icon { transition: transform 0.3s var(--ease); }
+  .lists li:hover { transform: translateX(7px); }
+  .lists li:hover .icon { transform: scale(1.2) rotate(-8deg); }
+  .features li:hover .icon { transform: translateY(-5px) scale(1.15) rotate(-6deg); }
+  .promises li:hover .icon { transform: rotate(-9deg) scale(1.09); }
+  .route li::before { transition: transform 0.4s cubic-bezier(0.3, 1.9, 0.5, 1); }
+  .route li:hover::before { transform: translateY(-9px) scale(1.1); }
+  .home-screen i { transition: transform 0.3s var(--ease), opacity 0.3s; }
+  .home-screen i:hover { transform: scale(1.12) rotate(4deg); opacity: 1; }
+  .badge { transition: transform 0.25s var(--ease); }
+  .badge:hover { transform: translateY(-3px); }
+  .faq summary { transition: padding 0.25s var(--ease), color 0.2s; }
+  .faq summary:hover { padding-left: 8px; color: var(--green); }
+  .results li a, .topics li a { transition: transform 0.25s var(--ease); }
+  .results li a:hover, .topics li a:hover { transform: translateX(6px); }
+
+  /* The plans lift, and a soft light follows the mouse across them. */
+  .plan { transition: opacity 0.7s var(--ease), translate 0.7s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s; }
+  .plan:hover { transform: translateY(-7px); box-shadow: inset 0 0 0 1.5px var(--green), 0 26px 44px -26px rgb(11 59 47 / 0.6); background-image: radial-gradient(circle 260px at calc(50% + var(--x, 0) * 50%) calc(50% + var(--y, 0) * 50%), #e0f3ec, transparent); }
+  .plan.pro:hover { background-image: radial-gradient(circle 300px at calc(50% + var(--x, 0) * 50%) calc(50% + var(--y, 0) * 50%), #1f7a5e, transparent); }
+}
+/* The phones beside the words drift a little as the page is scrolled, where the browser can do it by itself. */
+@supports (animation-timeline: view()) {
+  .story-picture .phone { animation: glide linear both; animation-timeline: view(); }
+  @keyframes glide { from { translate: 0 56px; } 60%, to { translate: 0 0; } }
+}
+
 /* Clear of the words, which reach further down the picture on a wide screen. */
-@media (min-width: 1380px) { .boat { translate: 640px 0; } }
+@media (min-width: 1380px) { .boat-place { transform: translateX(640px); } .hero { --sky: 90px; } }
+@media (min-width: 1021px) and (max-height: 800px) { .scene .left { display: none; } }
+@media (min-width: 1021px) and (max-width: 1379px) { .boat-place { display: none; } }
 @media (max-width: 1020px) {
   .burger { display: block; }
   .header nav { position: fixed; inset: 72px 0 0; display: grid; align-content: start; gap: 0; margin: 0; padding: 12px 20px 40px; background: #fff; overflow-y: auto; visibility: hidden; opacity: 0; transform: translateY(-12px); transition: opacity 0.25s, transform 0.3s var(--ease), visibility 0.3s; }
@@ -303,7 +375,7 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 5px s
   .hero .actions .button { flex: 1 1 200px; }
   .hero-phones { width: 100%; max-width: 400px; height: 500px; min-height: 0; margin: 40px auto 0; }
   .scene { height: 560px; }
-  .van { translate: 300px 2px; }
+  .van-place { transform: translate(300px, 2px); }
   .cloud.one { display: none; }
   .story { gap: 30px; }
   .story:nth-child(even) > :first-child { order: 0; }

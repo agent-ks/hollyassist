@@ -12,14 +12,14 @@ export function Plans() {
   const [yearly, setYearly] = useState(true);
   return (
     <div className="plans">
-      <section className="plan" data-reveal>
+      <section className="plan" data-reveal data-pointer>
         <h3>Free</h3>
         <p className="price"><b>A$0</b></p>
         <p>Everything Hollyassist does today.</p>
         <a className="button wide" href="/signup">Sign up free</a>
         <List items={FREE} />
       </section>
-      <section className="plan pro" data-reveal>
+      <section className="plan pro" data-reveal data-pointer>
         <h3>Pro <span className="soon-tag">Coming soon</span></h3>
         <p className="price" aria-live="polite">
           <b key={String(yearly)}>{PRO_PRICE.currency}{yearly ? PRO_PRICE.yearAsMonth : PRO_PRICE.month}</b> a month

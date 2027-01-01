@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Footer } from "./components/footer";
 import { Header } from "./components/header";
 import { Motion } from "./components/motion";
+import { Pointer } from "./components/pointer";
 import "./site.css";
 
 // Kept with the site, so that no visitor's phone has to ask another company for it.
@@ -16,6 +17,7 @@ export const Shell = ({ children }: { children: ReactNode }) => (
       <main id="main">{children}</main>
       <Footer />
       <Motion />
+      <Pointer />
     </body>
   </html>
 );
