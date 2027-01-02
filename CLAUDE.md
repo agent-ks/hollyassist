@@ -188,6 +188,7 @@ language and give click-by-click steps for anything they must do themselves.
 
 - `tests` has one file for each part, and runs against a real PostgreSQL database. `tests/helpers.ts` has `Phone`, which
   acts as one person's device, and ready-made trips with one or two families. Add to the file for that part.
+- The test files share one database. One with a pretend photo storage must call `takeTurnsWithPhotos`, or it can clear another file's photos.
 - Two tests cover every trip route: one tries it without an account, and one checks that changes use `changeTrip`. A new
   route must pass both.
 - Also try the change in a real browser (Playwright), as an admin and as a second family, and once as somebody outside the

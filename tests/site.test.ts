@@ -102,7 +102,7 @@ test("the privacy page explains analytics, and nothing still says there is none"
   const files = ["site", "app/(site)"].flatMap((dir) => readdirSync(dir, { recursive: true, encoding: "utf8" }).map((f) => `${dir}/${f}`)).filter((f) => /\.tsx?$/.test(f));
   expect(files.map((f) => readFileSync(f, "utf8")).join("\n")).not.toMatch(/no tracking|one cookie\b(?! that)|that’s the only one/i);
   const privacy = readFileSync("app/(site)/privacy/page.tsx", "utf8");
-  for (const needed of ["PostHog", "Google Analytics", "https://posthog.com/privacy", "https://policies.google.com/privacy", "https://policies.google.com/technologies/partner-sites", "outside Australia", "<AnalyticsSettings"]) {
+  for (const needed of ["PostHog", "Google Analytics", "https://posthog.com/privacy", "https://policies.google.com/privacy", "https://policies.google.com/technologies/partner-sites", "outside Australia", "for about a year", "for two months", "<AnalyticsSettings"]) {
     expect(privacy).toContain(needed);
   }
   for (const file of ["components/account.tsx", "components/consent.tsx"]) expect(readFileSync(file, "utf8")).toContain('href="/privacy"');
