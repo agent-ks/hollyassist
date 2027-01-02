@@ -160,9 +160,10 @@ Optional. It shows how many people use the app and where they stop. Nothing is s
 
 1. At <https://analytics.google.com>, create an account and a property with the Brisbane time zone and Australian dollars.
 2. Add a **Web** data stream for the address of the live site, with **Enhanced measurement** turned off.
-3. Leave **Google signals** and ads personalisation off. Copy the **Measurement ID**, which starts with `G-`.
+3. Leave **Google signals**, ads personalisation, and **granular location and device data** off. Copy the **Measurement ID**, which starts with `G-`.
 
-**In Vercel**, open the **hollyassist** project, then **Settings → Environment Variables**. Add these for **Production** only:
+**In Vercel**, open the **hollyassist** project, then **Settings → Environment Variables**. Add these for **Production** only, as
+**Config** and not Secret, because Vercel refuses a Secret whose name starts with `NEXT_PUBLIC_`:
 
 | Name | Value |
 | --- | --- |

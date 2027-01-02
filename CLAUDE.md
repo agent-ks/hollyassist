@@ -9,8 +9,8 @@ language and give click-by-click steps for anything they must do themselves.
 - Prompts 1 to 5 and all of phase 2 are built, merged and online at
   <https://hollyassist-umber.vercel.app>. The owner is testing by hand, so expect corrections and small features.
 - The public website (W1 to W11, “Public website” in `REQUIREMENTS.md`) is at `/`, and the app starts at `/trips`.
-- Phase 3 (P3-R1 to P3-R7 in `REQUIREMENTS.md`) is built too. **P3-R8 is next:** the consent message and privacy page, then helping the
-  owner check analytics and build a PostHog dashboard. Guide them one step at a time and wait for "done". For new requirements, use
+- Phase 3 (P3-R1 to P3-R8 in `REQUIREMENTS.md`) is built too. **Next:** help the owner check analytics on the live site and build a PostHog
+  dashboard (the end of P3-R8). Guide them one step at a time and wait for "done". For new requirements, use
   one pull request each: **stop after each one and ask the owner to approve and merge it before starting the next.**
 - The owner shouldn't have to repeat anything. Before asking them, look in `REQUIREMENTS.md`: "Where everything is" turns
   the words on a screen into a place, "Choices made" says what was already decided and why, and "Known gaps" lists what
@@ -150,7 +150,8 @@ language and give click-by-click steps for anything they must do themselves.
   code for a later phone app. Anything not on it is dropped, so never add free text, an ID, an amount or an address to it. A new screen
   needs its pattern in `pageOf`. PostHog is sent plain messages, without its script. Google's script loads only where `isPublicPage`
   allows, so leaving `/signup` must stay a full page load (`<a>` or `location.assign`, never `<Link>` or the router). Nothing is sent
-  until `chooseAnalytics("yes")`, which only the consent message of P3-R8 calls. The three `NEXT_PUBLIC_` settings are public, and are
+  until `chooseAnalytics("yes")`, which only `components/consent.tsx` calls: the bar, and the "Analytics settings" button that opens it again. Both stylesheets have
+  their own `.consent` rules. The three `NEXT_PUBLIC_` settings are public, and are
   put in during the build. Call `personChanged` after logging in, and `forgetPerson` after logging out.
 - `scripts/check-settings.mjs` stops the production build when the email settings are missing or refused, because
   otherwise nobody could sign up. It also stops it when a private PostHog key was pasted, because that would become public. It only warns about a

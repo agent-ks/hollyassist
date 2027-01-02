@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AnalyticsSettings } from "@/components/consent";
 import { Logo } from "./logo";
 import { StoreBadges } from "./store-badges";
 
@@ -20,7 +21,7 @@ export const Footer = () => (
         {COLUMNS.map(([title, links]) => (
           <nav key={title} aria-label={title}>
             <h2>{title}</h2>
-            <ul>{links.map(([name, href]) => <li key={href}><Link href={href}>{name}</Link></li>)}</ul>
+            <ul>{links.map(([name, href]) => <li key={href}><Link href={href}>{name}</Link></li>)}{title === "Hollyassist" && <li><AnalyticsSettings /></li>}</ul>
           </nav>
         ))}
         <nav aria-label="Your account">

@@ -83,6 +83,18 @@ test("declining later stops both at once and clears what they kept", async () =>
   expect(new Set(cleared.map((c) => c.split("=")[0]))).toEqual(new Set(["_ga", "_ga_TEST123"]));
 });
 
+test("answering the same again doesn't count the screen again, and there is no question without a tool", () => {
+  let changes = 0;
+  window.addEventListener(analytics.CHOICE_CHANGED, () => changes++);
+  for (const choice of ["yes", "yes", "no", "no"] as const) analytics.chooseAnalytics(choice);
+  expect(changes).toBe(2);
+  expect(analytics.analyticsOn()).toBe(true);
+  vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "");
+  expect(analytics.analyticsOn()).toBe(true);
+  vi.stubEnv("NEXT_PUBLIC_GA_MEASUREMENT_ID", "");
+  expect(analytics.analyticsOn()).toBe(false);
+});
+
 test("an invite or a trip's address never appears in anything that is sent", async () => {
   analytics.chooseAnalytics("yes");
   for (const path of [`/join/${SECRET}`, `/me/${SECRET}`, `/trip/${SECRET}`, `/trip/${SECRET}/expenses`, `/${SECRET}`, "/super", `/super/${SECRET}`]) analytics.trackPage(path, true);

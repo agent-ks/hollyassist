@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
+import { AnalyticsSettings } from "@/components/consent";
 import { InstallButton } from "@/components/install";
 import { Form, Page, ShareLink, TextField, Waiting } from "@/components/ui";
 import { forgetPerson, personChanged, trackSignUp } from "@/lib/analytics";
@@ -352,6 +353,7 @@ export function AccountSection({ me, refresh }: { me: Me; refresh: () => Promise
       >
         Log out
       </button>
+      <AnalyticsSettings className="wide" />
       <p><Link className="tap-link" href="/delete-account">Delete account</Link></p>
     </section>
   );

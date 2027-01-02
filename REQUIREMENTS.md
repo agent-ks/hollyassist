@@ -8,7 +8,7 @@ This is the brief for Hollyassist, kept up to date with the app. Last updated Ja
 
 **Phase 2, built and merged:** stays, saved lookups, weather (P2-R1), places nearby (P2-R2), checklist suggestions (P2-R3) and stay details (P2-R4).
 
-**Phase 3, built:** six requirements, built one at a time. The custom expense split (P3-R1), personal expenses (P3-R2), receipt photos (P3-R3), the trip summary (P3-R4), trip templates (P3-R5), and “My year” with roles on each trip (P3-R6) are all built. Analytics (P3-R7) is built but off, until the consent message (P3-R8) is added.
+**Phase 3, built:** six requirements, built one at a time. The custom expense split (P3-R1), personal expenses (P3-R2), receipt photos (P3-R3), the trip summary (P3-R4), trip templates (P3-R5), and “My year” with roles on each trip (P3-R6) are all built. Analytics (P3-R7), and the consent message and privacy page that go with it (P3-R8), were added later.
 
 **Not asked for yet:** A5 onwards under Suggested additions, except A6, A8 and A9, which became P3-R5, P3-R3 and P3-R1.
 
@@ -71,6 +71,8 @@ The original list left these open. The app uses the choice shown. To change one,
 | When a family counts as invited | When the organiser copies or sends the invite link, because there is one link for everybody | P3-R7 |
 | Signing up from an invite | Counted in PostHog and not in Google Analytics, because the address holds the invite | P3-R7 |
 | How PostHog is reached | With our own short messages, not its script, so that nothing private can be picked up by accident | P3-R7 |
+| Analytics after an account is deleted | What was already counted stays with PostHog and Google under a random ID until it expires, and the privacy page says so | P3-R8 |
+| The name on the privacy page | “Hollyassist”, spelled as everywhere else. It isn’t a registered business, and the page doesn’t claim that it is | P3-R8 |
 | Price of Pro | Planned at A$4.99 a month or A$39 a year. Similar travel and bill-splitting apps ask about US$40 to US$50 a year. Marked as a plan that may change | W8 |
 | Who would pay for Pro | Only the organiser. The website says that joining, adding expenses and seeing reports won’t need it, as P3-R6 requires | W8 |
 | What Pro would add | Ideas, not promises: more room for photos, a second organiser, spreadsheet export, budgets and priority support. None is built | W8 |
@@ -89,7 +91,7 @@ Asked for on Jan 1, 2027, after phase 3. The code is in `site/`, apart from the 
 - **W4. Logo.** An H made of two people joined by a smile, one of them the sun. It is also the app’s icon.
 - **W5. Try the split.** A small calculator on the front page that uses the app’s own sums.
 - **W6. Help centre.** Short articles with a search that runs on the reader’s device. Nothing typed there is sent anywhere.
-- **W7. Contact form.** Name, email address, topic and message, emailed to the mailbox that sends the codes. Answering the email answers the person. Messages are never saved. The mailbox’s address is never shown.
+- **W7. Contact form.** Name, email address, topic and message, emailed to the mailbox that sends the codes. Answering the email answers the person. Messages are never saved. The form never shows the mailbox’s address. The privacy page shows a contact address that the owner chose.
 - **W8. Plans.** Free has everything today. Pro is “Coming soon” and cannot be bought. Nothing in the app checks for a plan (P3-R6).
 - **W9. App stores.** Badges that say “Coming soon”, until the addresses are added in `site/config.ts`.
 - **W10. Search engines.** Each public page has its own title, description, address and picture for shared links. There is a site map and facts in the form search engines read. Every screen of the app says “noindex”, so trips and invite links stay out of search results.
@@ -112,7 +114,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Screen | What is on it |
 | --- | --- |
 | The website | `/` and the pages listed under “Public website” |
-| My trips (the app’s main screen, `/trips`) | Current, upcoming and completed trips, “Create a trip”, “Add to Home Screen”, and the account: change password, log out and delete account |
+| My trips (the app’s main screen, `/trips`) | Current, upcoming and completed trips, “Create a trip”, “Add to Home Screen”, and the account: change password, log out, analytics settings and delete account |
 | Create an account, Log in, Forgot password | Email address, emailed code and password |
 | Delete your account | Opened from My trips: what is deleted, what is kept on each trip, and the password |
 | My year | Opened from My trips: a year picker, the totals, a chart and a table of the year’s trips |
@@ -444,8 +446,8 @@ Given by the owner on Jan 1, 2027. They are built in this order, **one pull requ
 | P3-R4 | Trip summary on the screen and as a PDF | Built |
 | P3-R5 | Trip templates | Built |
 | P3-R6 | “My year” report, and roles on each trip | Built |
-| P3-R7 | Analytics, sending nothing until P3-R8 | Built |
-| P3-R8 | Privacy page and consent message | Next |
+| P3-R7 | Analytics | Built |
+| P3-R8 | Privacy page and consent message | Built |
 
 ### P3-R1. Custom expense split
 
@@ -544,7 +546,7 @@ First asked for as a PDF and by email. The owner then chose no emailing: the sum
 
 ### P3-R7. Analytics
 
-Asked for on Jan 2, 2027. Shows how the app is used, without learning anything about the people or their trips. Built, and **it sends nothing until P3-R8 is built**, because only the consent message can turn it on.
+Asked for on Jan 2, 2027. Shows how the app is used, without learning anything about the people or their trips. Built. Only the consent message (P3-R8) can turn it on.
 
 - **PostHog:** the public pages and the signed-in app, on its free plan. **Google Analytics:** the public website and signing up only. It never loads on signed-in, log-in or invite pages, nor on the sign-up page when somebody came from an invite, because that address holds the invite.
 - Going from a public page into the app is always a fresh page load, so Google’s script isn’t there any more.
@@ -571,13 +573,15 @@ Asked for on Jan 2, 2027. Shows how the app is used, without learning anything a
 
 ### P3-R8. Privacy page and consent message
 
-Asked for on Jan 2, 2027. **Not built yet: the next one to build, once P3-R7 is merged.** Reuse the current styling. The owner’s request:
+Asked for on Jan 2, 2027. Built.
 
-- **Privacy page.** Update `/privacy`, and link it from the footer, the sign-up page and the consent message. Describe only what the app really does: what is collected, why, where it is stored, who can see it, how long it is kept, and how to ask for access, correction or deletion. Name PostHog and Google Analytics, what each receives, that they use cookies or similar browser storage, and that data may be processed outside Australia. Link to both companies’ privacy policies and to Google’s page “How Google uses information from sites or apps that use our services”. Ask the owner for the business name, contact email and PostHog data region. Never invent these or a legal claim, and list anything unsure for the owner to check.
-- **Consent message.** A small bar at the bottom, on phones and laptops: “We use analytics to see how the app is used and improve it. We never send your expenses, names or trip details.” Buttons “Accept” and “No thanks”, equally easy to see, and a Privacy link. It must not block the page. Remember the choice. “Analytics settings” in the footer and in the account section change it later. Declining later stops both tools at once and clears their cookies and stored data.
-- Also change what the website says now: “No ads and no tracking” and “One cookie” on the front page and in the privacy policy stop being true.
+- **Consent message.** A small bar at the bottom of the website and the app, on phones and laptops: “We use analytics to see how the app is used and improve it. We never send your expenses, names or trip details.” It has “No thanks” and “Accept”, which look the same, and a Privacy link. It never blocks the page or hides its end, and never takes the keyboard’s focus by itself. It doesn’t appear on `/super`, or where neither tool is set up.
+- The answer is remembered on that device. “Analytics settings” in the website’s footer, on the privacy page and under “Your account” opens the bar again and shows the current answer.
+- Saying no later stops both tools at once, also in other open tabs, and clears Google’s cookies and the random ID.
+- **Privacy page.** `/privacy` is linked from the footer, the sign-up page and the consent message. It says only what the app really does: what is kept, why, where, who sees it, for how long, and how to ask for access, correction or deletion. It names PostHog and Google Analytics, what each receives, and links to their policies. **When the app starts to store or send something new, change this page in the same pull request.**
+- The owner chose these details for it: the name Hollyassist, which isn’t a registered business or a trademark; the address in `site/config.ts`; and PostHog’s **EU** region. In Google Analytics, enhanced measurement, Google signals, ad personalisation, and granular location and device data are all off.
 - **Test:** accept, decline and change of mind, at phone width, with keyboard and screen reader.
-- **Afterwards,** guide the owner one step at a time through checking the live site in PostHog’s Activity page and Google Analytics’ Realtime report. Then one PostHog dashboard: a funnel of `signed_up`, `trip_created`, `family_invited`, `expense_added` and `trip_settled`; new trips each week; people who create a second trip; and invited people who later create their own trip (`invite_accepted`, then `trip_created`). Finish by explaining in plain language how to read each chart.
+- **Next, with the owner,** one step at a time: check the live site in PostHog’s Activity page and Google Analytics’ Realtime report. Then one PostHog dashboard: a funnel of `signed_up`, `trip_created`, `family_invited`, `expense_added` and `trip_settled`; new trips each week; people who create a second trip; and invited people who later create their own trip (`invite_accepted`, then `trip_created`). Finish by explaining in plain language how to read each chart.
 
 ## Calculation rules
 
@@ -695,8 +699,8 @@ A1 to A4, A6, A8, A9 and A11 are built, and are now requirements above. The rest
 | Phase 3 | “My year” and roles on each trip (P3-R6) | Done |
 | Asked for later | Public website (W1 to W11) | Done |
 | Asked for later | Deleting an account (J11, A11) | Done |
-| Phase 3 | Analytics, off until P3-R8 (P3-R7) | Done |
-| Phase 3 | Privacy page and consent message (P3-R8) | Next |
+| Phase 3 | Analytics (P3-R7) | Done |
+| Phase 3 | Privacy page and consent message (P3-R8) | Done |
 
 The first five prompts are kept below as a record of what was asked at the time. Later requests, including phases 2 and 3, were written straight into the requirements above. The requirements above have changed since, so follow those where they differ.
 

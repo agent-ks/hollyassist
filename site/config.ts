@@ -10,5 +10,8 @@ export const STORES = { apple: "", google: "" };
 /** Planned, and not for sale. Nothing in the app charges anyone. */
 export const PRO_PRICE = { currency: "A$", month: "4.99", year: "39", yearAsMonth: "3.25", saving: "35%" };
 
+/** Shown on the privacy page, by the owner's choice. */
+export const CONTACT_EMAIL = "yourhollyassist@gmail.com";
+
 /** When the privacy policy or the terms last changed. */
 export const LEGAL_DATE = "2 January 2027";
