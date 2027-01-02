@@ -116,6 +116,18 @@ section > a.button, .button.wide, button.wide { display: block; width: 100%; mar
 .days small { display: block; color: var(--quiet); }
 .days small strong { color: var(--ink); }
 .days li a { display: inline-block; padding: 12px 0; }
+.weather { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.weather th, .weather td { padding: 8px 0; text-align: right; white-space: nowrap; font-weight: 400; }
+.weather th:first-child { text-align: left; }
+.weather th:nth-child(2) { width: 5rem; }
+.weather th:nth-child(3) { width: 6.9rem; }
+.weather thead th { font-size: 0.85rem; color: var(--quiet); }
+.weather thead th:first-child { font-size: 1rem; font-weight: 600; color: var(--ink); }
+.weather tbody tr { border-top: 1px solid var(--line); }
+.day { display: flex; align-items: center; gap: 6px; }
+.day > span { min-width: 4.1rem; }
+.weather svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--green); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.weather-note { font-size: 0.85rem; margin-bottom: 0; }
 .credits { font-size: 0.85rem; color: var(--quiet); }
 .credits a { display: inline-block; padding: 14px 0; }
 .stay input { font-weight: 400; }

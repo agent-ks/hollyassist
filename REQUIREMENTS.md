@@ -314,7 +314,7 @@ These are labelled P2 because R1 to R9 are already used for reports.
 **Display.**
 
 - One row at the top of the trip screen with a single line, such as “Summer. Usually hot and humid, 22 to 31°C, often rainy.” and later “Mostly sunny, 19 to 28°C. Rain likely Tuesday.”
-- Tapping it opens a panel with one row for each day, labelled “Usual” or “Forecast”, with the high, low, rain and humidity. Rows are grouped by stay if there are several, with when they were updated.
+- Tapping it opens a compact panel with one line for each day: the date, a small picture of the sky for a forecast, the chance of rain or share of rainy days, and the high and low. The days sit under one “Forecast” and one “Usual” heading, grouped by stay if there are several, with when they were updated. Humidity and millimetres are left out to keep it short, and humidity still counts in the one line and the suggestions.
 - Usual weather is never presented as a forecast.
 - The row is hidden once the trip is completed or its last day has passed.
 - There is no weather tab, hourly data, map or large card.

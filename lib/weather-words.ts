@@ -65,8 +65,10 @@ type Forecast = NonNullable<SavedDay["forecast"]>;
 const isWet = (d: Forecast) => (d.rainChance === null ? (d.rain ?? 0) >= 1 : d.rainChance >= RAIN_LIKELY);
 export const isSnow = (code: number) => (code >= 71 && code <= 77) || code === 85 || code === 86;
 
+export type Sky = "sunny" | "partly cloudy" | "cloudy" | "foggy" | "rainy" | "snowy" | "stormy";
+
 /** The code is for the worst moment of the day, so an unlikely shower counts as partly cloudy. */
-function sky(d: Forecast): string | null {
+export function skyOf(d: Forecast): Sky | null {
   if (d.code === null) return null;
   if (d.code <= 1) return "sunny";
   if (d.code === 2) return "partly cloudy";
@@ -81,7 +83,7 @@ export const dayName = (date: string, today: string) => (date < addDays(today, 7
 
 /** Such as "Mostly sunny, 19 to 28°C. Rain likely Tuesday." Says how far it reaches unless that is the last day. */
 function forecastLine(days: { date: string; forecast: Forecast }[], untilTheEnd: boolean, today: string): string {
-  const words = mostCommon(days.map((d) => sky(d.forecast)).filter((s) => s !== null));
+  const words = mostCommon(days.map((d) => skyOf(d.forecast)).filter((s) => s !== null));
   const main = `${words ? `${words === "partly cloudy" ? "" : "mostly "}${words}, ` : ""}${range(days.map((d) => d.forecast))}.`;
   const start = untilTheEnd ? main[0].toUpperCase() + main.slice(1) : `Until ${weekday(days.at(-1)!.date)}: ${main}`;
   const wet = days.filter((d) => isWet(d.forecast));
