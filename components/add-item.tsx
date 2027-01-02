@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { Choice, Defaults, Switch } from "@/components/ui";
+import { track } from "@/lib/analytics";
 import { request } from "@/lib/client";
 import { MAX_NAME } from "@/lib/options";
 import type { Leg } from "@/lib/types";
@@ -22,6 +23,7 @@ export function AddItem(props: { url: string; leg: Leg; familyName: string; onAd
     setWaiting((w) => [...w.filter((i) => i.id !== item.id), { ...item, error: "" }]);
     try {
       await request(url, "POST", item);
+      track("checklist_item_added", { visibility: item.shared ? "shared" : "personal" });
       await onAdded();
       drop(item.id);
     } catch (e) {

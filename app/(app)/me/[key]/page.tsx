@@ -3,6 +3,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { LooseTrips } from "@/components/account";
 import { Page, ShareLink, Waiting } from "@/components/ui";
+import { personChanged } from "@/lib/analytics";
 import { request, RequestError, useSave } from "@/lib/client";
 import type { LinkResult } from "@/lib/types";
 
@@ -17,8 +18,9 @@ export default function PersonalLink() {
   const open = useCallback(
     async (agreed: boolean) => {
       const result = await request<LinkResult>("/api/personal-link", "POST", { key, agreed });
-      if (result.opened) router.replace("/trips");
-      else setClash(result);
+      if (!result.opened) return setClash(result);
+      personChanged();
+      router.replace("/trips");
     },
     [key, router],
   );

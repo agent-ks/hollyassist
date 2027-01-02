@@ -5,6 +5,7 @@ import { FamilyCost } from "@/components/family-cost";
 import { Reports } from "@/components/reports";
 import { Settle } from "@/components/settle";
 import { Completed, Page, ShareMessage, Stale, TripTabs, Waiting } from "@/components/ui";
+import { track } from "@/lib/analytics";
 import { request, useLive, useSave } from "@/lib/client";
 import { shortDate, today } from "@/lib/dates";
 import { formatAmount, overpaid } from "@/lib/money";
@@ -62,7 +63,10 @@ export default function ReportsPage() {
                 from={name(t.fromFamilyId) ?? ""}
                 to={name(t.toFamilyId) ?? ""}
                 currency={money.currency}
-                pay={(owed, paid) => send(() => request(url, "POST", { ...owed, paid, date: today() }))}
+                pay={(owed, paid) => send(async () => {
+                  const { settled } = await request<{ settled: boolean }>(url, "POST", { ...owed, paid, date: today() });
+                  if (settled) track("trip_settled", { families: families.length });
+                })}
               />
             </div>
           ))}

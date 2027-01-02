@@ -31,7 +31,25 @@ async function checkWeather() {
   else console.warn("Visual Crossing couldn't be reached to check its key:", status);
 }
 
+/** These three are public by design: every visitor's browser gets them. So it does stop the build if a private key was pasted. */
+function checkAnalytics() {
+  const help = "See “Set up analytics” in docs/DEPLOY.md.";
+  const key = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim() ?? "";
+  const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim() ?? "";
+  const google = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "";
+  if (/^ph[xs]_/.test(key)) {
+    console.error(`NEXT_PUBLIC_POSTHOG_KEY holds a private PostHog key, which would become public. Use the project key, which starts with phc_. ${help}`);
+    process.exit(1);
+  }
+  const posthogWorks = key.startsWith("phc_") && /^https:\/\/(us|eu)\.i\.posthog\.com\/*$/.test(host);
+  if (posthogWorks) console.log("PostHog settings look right.");
+  else console.warn(`PostHog is off: ${key || host ? "its key or address doesn't look right" : "it isn't set up"}. ${help}`);
+  if (/^G-[A-Z0-9]+$/.test(google)) console.log("Google Analytics setting looks right.");
+  else console.warn(`Google Analytics is off: ${google ? "its ID should start with G-" : "it isn't set up"}. ${help}`);
+}
+
 if (process.env.VERCEL_ENV === "production") {
+  checkAnalytics();
   const box = mailbox();
   if (!box) stop("EMAIL_ADDRESS and EMAIL_APP_PASSWORD must both be set.");
   try {

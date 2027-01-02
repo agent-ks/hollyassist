@@ -6,7 +6,7 @@ import type { Me, TripSummary } from "@/lib/types";
 
 export const GET = route(async (req: NextRequest) => {
   const person = await currentPerson(req);
-  if (!person) return json({ email: null, lastName: "", lastFamilyName: "", trips: [] } satisfies Me);
+  if (!person) return json({ id: null, email: null, lastName: "", lastFamilyName: "", trips: [] } satisfies Me);
 
   const { rows } = await db.query<TripSummary & { memberName: string }>(
     `select t.id, t.name, t.start_date as "startDate", t.end_date as "endDate",
@@ -16,6 +16,7 @@ export const GET = route(async (req: NextRequest) => {
     [person.id],
   );
   const me: Me = {
+    id: person.email ? person.id : null,
     email: person.email,
     lastName: rows[0]?.memberName ?? person.name ?? "",
     lastFamilyName: rows[0]?.familyName ?? "",

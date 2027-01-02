@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useReceipts } from "@/components/receipts";
 import { AmountField, Choice, Defaults, Form, TextField } from "@/components/ui";
+import { track } from "@/lib/analytics";
+import { splitKind } from "@/lib/analytics-events";
 import { request, useSave } from "@/lib/client";
 import { shortDate, today } from "@/lib/dates";
 import { splitText } from "@/lib/describe";
@@ -53,8 +55,9 @@ export function ExpenseForm(props: {
   const receipts = useReceipts(url, id, money.receipts.byExpense[id] ?? []);
   // Why the photos failed, once the expense itself is saved.
   const [photoError, setPhotoError] = useState("");
-  const sendPhotos = async () => {
+  const sendPhotos = async (sent?: (receipt: boolean) => void) => {
     const why = await receipts.send();
+    sent?.(receipts.waiting > 0 && !why);
     setPhotoError(why);
     if (!why) await onDone();
   };
@@ -103,7 +106,7 @@ export function ExpenseForm(props: {
         if (expense && !window.confirm(`Make “${expense.description}” personal? It will disappear for the other families, and what everyone owes will change.`)) return;
         const body = { id, amount, description, date, personal };
         await (saved ? request(`${url}/${id}`, "PATCH", body) : request(url, "POST", body));
-        await sendPhotos();
+        await sendPhotos((receipt) => !saved && track("expense_added", { visibility: "personal", receipt, families: families.length }));
         return;
       }
       if (!paidBy) throw new Error("Choose who paid.");
@@ -116,7 +119,9 @@ export function ExpenseForm(props: {
         familyIds: direct || custom || allFamilies ? null : sharing.map((f) => f.id),
       };
       await (saved ? request(`${url}/${id}`, "PATCH", body) : request(url, "POST", body));
-      await sendPhotos();
+      await sendPhotos((receipt) =>
+        !saved && track("expense_added", { visibility: "shared", split: splitKind(split, allFamilies), receipt, families: families.length }),
+      );
     });
   const remove = () => {
     if (!window.confirm(`Delete “${saved?.description}”?`)) return;
@@ -132,7 +137,7 @@ export function ExpenseForm(props: {
       <section className="card" aria-label="Photos not saved">
         <p role="alert"><strong>“{description}” is saved, but {count}.</strong></p>
         <p className="quiet">{photoError}</p>
-        <button type="button" className="main" disabled={saving} onClick={() => save(sendPhotos)}>{saving ? "Sending…" : "Try again"}</button>
+        <button type="button" className="main" disabled={saving} onClick={() => save(() => sendPhotos())}>{saving ? "Sending…" : "Try again"}</button>
         <button type="button" className="wide" disabled={saving} onClick={() => save(onDone)}>{receipts.waiting ? (receipts.waiting === 1 ? "Finish without it" : "Finish without them") : "Finish"}</button>
       </section>
     );

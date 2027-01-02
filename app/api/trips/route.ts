@@ -20,7 +20,10 @@ export const POST = route(async (req: NextRequest) => {
   const stays = stayFields(body.stays);
   const template = templateChoice(body);
 
-  const { tripId, asked } = await transaction(async (tx) => {
+  const { asked, ...created } = await transaction(async (tx) => {
+    const before = await tx.query<{ isAdmin: boolean }>(
+      'select is_admin as "isAdmin" from members where person_id = $1 order by created_at limit 1', [person.id],
+    );
     const t = await tx.query(
       "insert into trips (name, start_date, end_date, currency, invite_code) values ($1, $2, $3, $4, $5) returning id",
       [trip.name, trip.startDate, trip.endDate, trip.currency, newSecret()],
@@ -35,8 +38,12 @@ export const POST = route(async (req: NextRequest) => {
       [tripId, person.id, f.rows[0].id, memberName],
     );
     if (template) await applyTemplate(tx, person.id, { id: m.rows[0].id, tripId, familyId: f.rows[0].id }, template);
-    return { tripId, asked: await saveStays(tx, tripId, null, trip, stays) };
+    const { rows } = await tx.query<{ families: number }>("select count(*) as families from families where trip_id = $1", [tripId]);
+    return {
+      tripId, families: rows[0].families, firstTrip: !before.rows[0], cameByInvite: before.rows[0]?.isAdmin === false,
+      asked: await saveStays(tx, tripId, null, trip, stays),
+    };
   });
-  if (asked) lookUpLater(tripId);
-  return json({ tripId }, 201);
+  if (asked) lookUpLater(created.tripId);
+  return json(created, 201);
 });

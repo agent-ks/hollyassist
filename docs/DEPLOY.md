@@ -144,6 +144,35 @@ the **Attach receipt** button is hidden.
 
 Vercel sometimes renames its buttons. If yours look different, send Claude a screenshot.
 
+## Set up analytics
+
+Optional. It shows how many people use the app and where they stop. Nothing is sent until a visitor accepts it.
+
+**PostHog** (the website and the app)
+
+1. Create a free account at <https://posthog.com>. Don't add a card. Choose the data region with care: an account belongs to
+   one region, and moving later means a new account.
+2. Create one project. In its settings, turn **session recordings**, **autocapture**, **heatmaps** and **surveys** off, and turn
+   **Discard client IP data** on.
+3. In the project's settings, copy the **project key** (it starts with `phc_`). Never use a *personal* API key (`phx_`).
+
+**Google Analytics** (public pages only)
+
+1. At <https://analytics.google.com>, create an account and a property with the Brisbane time zone and Australian dollars.
+2. Add a **Web** data stream for the address of the live site, with **Enhanced measurement** turned off.
+3. Leave **Google signals** and ads personalisation off. Copy the **Measurement ID**, which starts with `G-`.
+
+**In Vercel**, open the **hollyassist** project, then **Settings → Environment Variables**. Add these for **Production** only:
+
+| Name | Value |
+| --- | --- |
+| `NEXT_PUBLIC_POSTHOG_KEY` | The project key |
+| `NEXT_PUBLIC_POSTHOG_HOST` | `https://us.i.posthog.com` or `https://eu.i.posthog.com`, for your region |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | The Measurement ID |
+
+These three are not secrets: every visitor's browser receives them. Deploy again (step 8) for them to start working. The log
+should say "PostHog settings look right." and "Google Analytics setting looks right."
+
 ## 8. Deploy again
 
 1. Open **Deployments**, click the **…** menu beside the newest one, then **Redeploy**.
@@ -166,6 +195,8 @@ log:
 | "VISUAL_CROSSING_API_KEY is not set", or "Visual Crossing refused VISUAL_CROSSING_API_KEY" | This doesn't stop the build. Follow "Set up the weather" in step 6, and deploy again |
 | "GEOAPIFY_API_KEY is not set", or "Geoapify refused GEOAPIFY_API_KEY" | This doesn't stop the build. Add or correct the key, as in step 6, and deploy again |
 | "No storage is connected, so receipt photos are off" | This doesn't stop the build. Connect the storage, as in step 7, and deploy again |
+| "NEXT_PUBLIC_POSTHOG_KEY holds a private PostHog key" | Delete that key in PostHog, because it was pasted in the wrong place. Save the project key, which starts with `phc_`, instead |
+| "PostHog is off", or "Google Analytics is off" | This doesn't stop the build. Check the values in "Set up analytics" |
 | "DATABASE_URL is not set" | Connect the database, as in step 3 |
 
 ## 9. Check that it works

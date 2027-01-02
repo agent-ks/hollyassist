@@ -19,7 +19,7 @@ export const POST = route(
     if (!me.isAdmin && me.familyId !== from && me.familyId !== to) {
       throw new AppError(403, "Only the two families in a payment, or the organiser, can mark it.");
     }
-    await changeTrip(tripId, async (tx) => {
+    const settled = await changeTrip(tripId, async (tx) => {
       // Both families may tap at once, or an expense may have just changed. Only a transfer still owed can be paid.
       const { transfers } = await loadMoney(tx, tripId);
       if (!transfers.some((t) => t.fromFamilyId === from && t.toFamilyId === to && t.amount === owed)) {
@@ -30,7 +30,8 @@ export const POST = route(
          values ($1, $2, $3, $4, $5, $6)`,
         [tripId, from, to, paid, on, me.id],
       );
+      return (await loadMoney(tx, tripId)).transfers.length === 0;
     });
-    return json({ ok: true }, 201);
+    return json({ ok: true, settled }, 201);
   },
 );

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FamilyPicker, Form, Page, Stale, TextField, Waiting } from "@/components/ui";
+import { track } from "@/lib/analytics";
 import { request, useLive, useSave } from "@/lib/client";
 import { dateRange } from "@/lib/dates";
 import type { Invite } from "@/lib/types";
@@ -44,6 +45,7 @@ export default function Join() {
   const join = () =>
     save(async () => {
       const { tripId } = await request<{ tripId: string }>(`/api/invites/${code}`, "POST", { name, familyId });
+      track("invite_accepted", { families: invite.families.length });
       router.replace(`/trip/${tripId}`);
     });
 

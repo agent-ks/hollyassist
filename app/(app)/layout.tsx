@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { PageViews } from "@/components/page-views";
 import { KEEP_INSTALL_PROMPT } from "@/components/install-prompt";
 import "./globals.css";
 
@@ -17,6 +18,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <body>
         <script dangerouslySetInnerHTML={{ __html: KEEP_INSTALL_PROMPT }} />
         {children}
+        <PageViews app />
       </body>
     </html>
   );

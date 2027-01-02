@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { request, useSave } from "@/lib/client";
 import { STARTER_ITEMS } from "@/lib/options";
 
@@ -8,6 +9,7 @@ export function StarterList({ url, familyName, onAdded }: { url: string; familyN
   const add = () =>
     save(async () => {
       await request(`${url}/starter`, "POST", {});
+      track("checklist_item_added", { visibility: "personal" });
       await onAdded();
     });
   return (

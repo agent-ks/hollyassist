@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { InstallButton } from "@/components/install";
 import { Form, Page, ShareLink, TextField, Waiting } from "@/components/ui";
+import { forgetPerson, personChanged, trackSignUp } from "@/lib/analytics";
 import { request, useLive, useSave } from "@/lib/client";
 import { MIN_PASSWORD } from "@/lib/options";
 import type { Leaving, LoginResult, LooseTrip, Me } from "@/lib/types";
@@ -82,8 +83,9 @@ function useLogIn(next: string) {
   async function logIn(email: string, password: string, trips?: "add" | "leave") {
     typed.current = { email, password };
     const result = await request<LoginResult>("/api/session", "POST", { email, password, trips });
-    if (result.opened) router.replace(next);
-    else setFound(result);
+    if (!result.opened) return setFound(result);
+    personChanged();
+    router.replace(next);
   }
   const answer = (trips: "add" | "leave") => save(() => logIn(typed.current.email, typed.current.password, trips));
 
@@ -108,7 +110,7 @@ function AlreadyIn({ email, next }: { email: string; next: string }) {
   return (
     <Page title="You’re logged in">
       <p>This device is logged in as {email}.</p>
-      <Link className="button main" href={next}>Continue</Link>
+      <a className="button main" href={next}>Continue</a>
     </Page>
   );
 }
@@ -257,7 +259,6 @@ function EmailSteps(props: {
 
 export function SignUp({ next }: { next: string }) {
   const { me, waiting } = useStart();
-  const router = useRouter();
   const [typedName, setName] = useState<string | null>(null);
   if (!me) return waiting;
   if (me.email) return <AlreadyIn email={me.email} next={next} />;
@@ -271,11 +272,14 @@ export function SignUp({ next }: { next: string }) {
       passwordLabel="Choose a password"
       onDone={async (sent) => {
         await request("/api/account", "POST", { ...sent, name });
-        router.replace(next);
+        await trackSignUp(next.startsWith("/join/"));
+        // A fresh page, so that nothing loaded for this public page goes with them into the app (P3-R7).
+        window.location.assign(next);
       }}
       footer={
         <>
-          <p>Already have one? <Link className="tap-link" href={withNext("/login", next)}>Log in</Link></p>
+          {/* A plain link, for the same reason as above. */}
+          <p>Already have one? <a className="tap-link" href={withNext("/login", next)}>Log in</a></p>
           <p className="quiet">By creating an account you agree to the <a className="tap-link" href="/terms">terms of use</a> and <a className="tap-link" href="/privacy">privacy policy</a>.</p>
         </>
       }
@@ -341,6 +345,7 @@ export function AccountSection({ me, refresh }: { me: Me; refresh: () => Promise
         onClick={() =>
           save(async () => {
             await request("/api/session", "DELETE");
+            void forgetPerson();
             await refresh();
           })
         }
@@ -396,6 +401,7 @@ function ConfirmDelete({ onDone }: { onDone: () => void }) {
         button="Delete my account" busy="Deleting…" danger saving={saving} error={error}
         onSave={() => save(async () => {
           await request("/api/account", "DELETE", { password });
+          void forgetPerson();
           onDone();
         })}
       >

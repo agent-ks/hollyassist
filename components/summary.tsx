@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Sheet } from "@/components/sheet";
 import { Choice } from "@/components/ui";
+import { track } from "@/lib/analytics";
 import { fetchFile, isIphone, request } from "@/lib/client";
 import { today } from "@/lib/dates";
 import type { Section, Summary } from "@/lib/summary";
@@ -85,6 +86,7 @@ const Part = ({ title, note, rows }: Section) => (
 async function send(file: File) {
   try {
     await navigator.share({ files: [file] });
+    track("trip_summary_downloaded");
   } catch (e) {
     if ((e as Error).name !== "AbortError") save(file); // Closing the menu without choosing isn't a failure.
   }
@@ -96,6 +98,7 @@ function save(file: File) {
   document.body.append(link);
   link.click();
   link.remove();
+  track("trip_summary_downloaded");
   // Some phones read the file only after a moment.
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
