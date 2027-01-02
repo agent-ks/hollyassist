@@ -61,6 +61,7 @@ The original list left these open. The app uses the choice shown. To change one,
 | How often the forecast is updated | At most every 6 hours while people open the trip, instead of 14, 7 and 1 days before it. Visual Crossing’s terms say that an older forecast may not be shown as current | P2-R1 |
 | Whether to keep the weather | Kept, on the free plan only. Ask the owner before any paid one | P2-R1 |
 | The Weather panel | One line for each day, because the owner asked for a more compact screen. Daily humidity and millimetres of rain are left out | P2-R1 |
+| Collecting reviews | Only with the App Store’s and Google Play’s own rating pop-ups, once the apps are published (A14). The owner wants no reviews kept or managed in Hollyassist, now or later. There is no reward for a review, because the stores don’t allow it | A14 |
 | Price of Pro | Planned at A$4.99 a month or A$39 a year. Similar travel and bill-splitting apps ask about US$40 to US$50 a year. Marked as a plan that may change | W8 |
 | Who would pay for Pro | Only the organiser. The website says that joining, adding expenses and seeing reports won’t need it, as P3-R6 requires | W8 |
 | What Pro would add | Ideas, not promises: more room for photos, a second organiser, spreadsheet export, budgets and priority support. None is built | W8 |
@@ -611,6 +612,7 @@ A1 to A4, A6, A8 and A9 are built, and are now requirements above. The rest are 
 | A11 | Account deletion and privacy controls | Needed before any commercial launch, and by the app stores | Before going commercial |
 | A12 | Sign in with Google or Facebook | One tap, with no password to remember | Later |
 | A13 | Apple and Android app store versions, by wrapping this app | People can find and install it from the stores | Later, after A11 |
+| A14 | The stores’ own rating pop-up (`requestReview` from Apple, the In-App Review API from Google). Ask once a trip is settled up, at most once for each trip and about 4 months apart. Never ask first whether the person is happy, never open it from a button, never offer a reward, and never say that someone has or hasn’t rated, because the stores don’t tell the app. A “Rate Hollyassist” link may open the store page instead | Ratings help people find and trust the app. The stores decide whether the pop-up really appears, and Apple shows it at most 3 times in 365 days | With A13, because the pop-up doesn’t work on a website |
 
 ## Build order
 
