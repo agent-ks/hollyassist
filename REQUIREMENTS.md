@@ -582,7 +582,8 @@ Asked for on Jan 2, 2027. Built.
 - The owner chose these details for it: the name Hollyassist, which isn’t a registered business or a trademark; the address in `site/config.ts`; and PostHog’s **EU** region. In Google Analytics, enhanced measurement, Google signals, ad personalisation, and granular location and device data are all off.
 - Analytics details are kept for no longer than about a year, by the owner’s choice: PostHog’s free plan keeps them for one year, which can’t be changed, and Google Analytics is set to **2 months**, because its only other choice is 14. The privacy page says both, so change it if either changes.
 - **Test:** accept, decline and change of mind, at phone width, with keyboard and screen reader.
-- **Next, with the owner,** one step at a time: check the live site in PostHog’s Activity page and Google Analytics’ Realtime report. Then one PostHog dashboard: a funnel of `signed_up`, `trip_created`, `family_invited`, `expense_added` and `trip_settled`; new trips each week; people who create a second trip; and invited people who later create their own trip (`invite_accepted`, then `trip_created`). Finish by explaining in plain language how to read each chart.
+- **Checked on the live site** with the owner in January 2027: events arrive in PostHog and page views in Google Analytics.
+- **Put off by the owner:** one PostHog dashboard with a funnel from signing up to settling, new trips each week, people who create a second trip, and invited people who later create their own. `docs/DASHBOARD.md` says how to make it and how to read each chart.
 
 ## Calculation rules
 
