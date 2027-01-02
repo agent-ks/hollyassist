@@ -1,8 +1,11 @@
 import type { NextRequest } from "next/server";
-import { transaction } from "@/lib/db";
+import { db, transaction } from "@/lib/db";
+import { deleteAccount, whatLeavingDoes } from "@/lib/delete-account";
 import { AppError, json, route } from "@/lib/http";
-import { checkCode, emailField, forgetWrongTries, newPassword, seal, spendCode } from "@/lib/login";
-import { createPerson, currentPerson, remember, replaceKey } from "@/lib/session";
+import { later } from "@/lib/later";
+import { checkCode, emailField, forgetWrongTries, logIn, newPassword, seal, spendCode } from "@/lib/login";
+import { clearReceipts } from "@/lib/receipts";
+import { createPerson, currentPerson, forget, remember, replaceKey, requireAccount } from "@/lib/session";
 import { readBody, text } from "@/lib/validate";
 
 /** Creates an account, once the code proves the email address is theirs. Trips already on this device join it. */
@@ -46,4 +49,21 @@ export const PATCH = route(async (req: NextRequest) => {
   });
   await forgetWrongTries(email);
   return json({ ok: true });
+});
+
+/** What deleting the account would do. */
+export const GET = route(async (req: NextRequest) => json(await whatLeavingDoes(db, (await requireAccount(req)).id)));
+
+/** Deletes the account for good. Needs the password, because a phone may be lying around logged in. */
+export const DELETE = route(async (req: NextRequest) => {
+  const me = await requireAccount(req);
+  const { password } = await readBody(req);
+  const checked = await logIn(req, me.email!, password).catch((error) => {
+    throw error instanceof AppError && error.status === 403 ? new AppError(403, "That password isn’t right.") : error;
+  });
+  if (checked.id !== me.id) throw new AppError(403, "That password isn’t right.");
+  await deleteAccount(me.id, me.email!);
+  // Afterwards, so that slow storage never leaves the person unsure whether it worked.
+  later(clearReceipts);
+  return forget(json({ ok: true }));
 });

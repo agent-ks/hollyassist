@@ -25,6 +25,14 @@ export type Me = {
   trips: TripSummary[];
 };
 
+/** What deleting the account would do to each trip. */
+export type Leaving = {
+  /** Trips that nobody else has joined, which are deleted completely. */
+  deleted: string[];
+  /** "organiser" is who takes over, if this person organises it. "owing" when their family still has money to settle. */
+  kept: { name: string; organiser: string | null; owing: boolean }[];
+};
+
 /** A trip that isn't in an account. */
 export type LooseTrip = { name: string; memberName: string };
 

@@ -36,7 +36,7 @@ export default function Terms() {
         <h2>If something goes wrong</h2>
         <p>We work to keep Hollyassist accurate and available, but we can’t promise that it will always be either. Check the figures before you pay anyone, and keep your own copy of anything you can’t afford to lose. As far as the law allows, we aren’t responsible for losses that come from using a free service. Nothing here takes away rights that consumer law gives you.</p>
         <h2>Changes and ending</h2>
-        <p>We may change the service or these terms, and will update this page when we do. You can stop using Hollyassist at any time, and <Link href="/contact">ask us to delete your account</Link>.</p>
+        <p>We may change the service or these terms, and will update this page when we do. You can stop using Hollyassist at any time, and <Link href="/help/delete-account">delete your account</Link>.</p>
       </div>
     </>
   );

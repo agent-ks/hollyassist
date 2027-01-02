@@ -53,6 +53,7 @@ button.main, .button.main {
 }
 button.plain { white-space: nowrap; border-color: transparent; background: none; padding-inline: 8px; }
 button.danger { color: var(--red); }
+button.main.danger { color: #fff; background: var(--red); border-color: var(--red); }
 form .plain { display: block; margin: 4px auto 0; }
 :focus-visible { outline: 3px solid #d8931a; outline-offset: 2px; }
 

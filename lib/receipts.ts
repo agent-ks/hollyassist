@@ -93,7 +93,7 @@ export const removeReceipts = (tx: Db, me: Member, expenseId: string, id: string
     [me.tripId, expenseId, id],
   );
 
-/** Deletes removed photos, and uploads that never finished, from the storage. Any that fail are tried again next time. */
+/** Deletes removed photos, and uploads that never finished, from the storage, 50 at a time. Any that fail are tried again next time. */
 export async function clearReceipts() {
   if (!receiptsOn()) return;
   const { rows } = await db.query<{ id: string }>(
@@ -105,6 +105,7 @@ export async function clearReceipts() {
   try {
     await del(rows.map((r) => pathOf(r.id)), { abortSignal: soon() });
     await db.query("update receipts set gone_at = now() where id = any($1::uuid[]) and (removed_at is not null or saved_at is null)", [rows.map((r) => r.id)]);
+    if (rows.length === 50) await clearReceipts();
   } catch (error) {
     console.error("Receipt photos not deleted yet:", (error as Error).name);
   }

@@ -226,6 +226,32 @@ export const ARTICLES: Article[] = [
     ],
   },
   {
+    slug: "delete-account", category: "Account and privacy", title: "Delete your account",
+    summary: "How to delete your account, what goes and what stays.",
+    keywords: "remove erase close cancel leave data gdpr unsubscribe",
+    body: [
+      { steps: [
+        "On **My trips**, scroll down to **Your account** and tap **Delete account**.",
+        "Read what will happen to each of your trips.",
+        "Enter your password and tap **Delete my account**.",
+      ] },
+      "It happens at once and can’t be undone. You’re logged out on every device.",
+      { heading: "Deleted for good" },
+      { list: [
+        "Your login, email address, name and templates.",
+        "Any trip that nobody else has joined, with everything in it and its receipt photos.",
+        "Your private checklist and personal expenses on other trips, unless someone else in your family still uses the trip.",
+      ] },
+      { heading: "Kept for the others on your trips" },
+      { list: [
+        "Shared expenses, receipts, payments, checklist items, notes and stay details, so that everyone’s totals stay right. Your own name is replaced with “Former member”. Your family’s name stays.",
+        "Trips you organise. The person who joined first after you becomes the organiser.",
+      ] },
+      { tip: "Settle up first, and save any trip summary you want to keep." },
+      "Can’t log in? [Set a new password](/help/password-and-codes), or [send us a message](/contact) from the email address on your account and we’ll delete it for you.",
+    ],
+  },
+  {
     slug: "who-can-see-what", category: "Account and privacy", title: "Who can see what on a trip",
     summary: "What’s shared with everyone, and what stays in your family.",
     keywords: "privacy private security data visible organiser permissions safe",

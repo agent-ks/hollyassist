@@ -43,7 +43,7 @@ export const STARTER_ITEMS = [
 
 /** Where to go after logging in: the screen they wanted, or My trips. Never to another website. */
 export const safeNext = (next: unknown) =>
-  typeof next === "string" && /^\/(new|join\/[\w-]+|trip\/[\w-]+(\/[a-z]+)?)$/.test(next) ? next : "/trips";
+  typeof next === "string" && /^\/(new|delete-account|join\/[\w-]+|trip\/[\w-]+(\/[a-z]+)?)$/.test(next) ? next : "/trips";
 
 /** Only currencies with two decimal places, so amounts are always whole cents or pence. */
 export const CURRENCIES = [

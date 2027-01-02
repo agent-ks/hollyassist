@@ -6,7 +6,7 @@ import { InstallButton } from "@/components/install";
 import { Form, Page, ShareLink, TextField, Waiting } from "@/components/ui";
 import { request, useLive, useSave } from "@/lib/client";
 import { MIN_PASSWORD } from "@/lib/options";
-import type { LoginResult, LooseTrip, Me } from "@/lib/types";
+import type { Leaving, LoginResult, LooseTrip, Me } from "@/lib/types";
 
 function EmailField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
@@ -347,6 +347,62 @@ export function AccountSection({ me, refresh }: { me: Me; refresh: () => Promise
       >
         Log out
       </button>
+      <p><Link className="tap-link" href="/delete-account">Delete account</Link></p>
     </section>
+  );
+}
+
+export function DeleteAccount() {
+  const [done, setDone] = useState(false);
+  if (!done) return <ConfirmDelete onDone={() => setDone(true)} />;
+  return (
+    <Page title="Your account is deleted" brand>
+      <p>You’re logged out everywhere. Thank you for using Hollyassist.</p>
+      <p className="quiet">You can create a new account at any time. It will start empty.</p>
+    </Page>
+  );
+}
+
+const names = (list: string[]) => new Intl.ListFormat("en-GB").format(list);
+
+/** Says what will happen to this person's own trips, and asks for the password. */
+function ConfirmDelete({ onDone }: { onDone: () => void }) {
+  const { data, error: failed, refresh } = useLive<Leaving>("/api/account");
+  const [password, setPassword] = useState("");
+  const { saving, error, save } = useSave();
+  if (!data) return <Waiting error={failed} retry={refresh} />;
+  const { deleted, kept } = data;
+  const owing = kept.filter((t) => t.owing).map((t) => t.name);
+  return (
+    <Page title="Delete your account" back>
+      <p><b>This can’t be undone.</b></p>
+      {owing.length > 0 && <p className="notice">Your family still has money to settle on {names(owing)}.</p>}
+      <h2>Deleted for good</h2>
+      <ul>
+        <li>Your login, email address, name and templates</li>
+        {deleted.length > 0 && <li>Trips that nobody else has joined: {names(deleted)}</li>}
+        {kept.length > 0 && <li>Your private checklist and personal expenses, unless someone else in your family still uses the trip</li>}
+      </ul>
+      {kept.length > 0 && (
+        <>
+          <h2>Kept for the others</h2>
+          <ul>
+            <li>What was shared on {names(kept.map((t) => t.name))}, without your own name, so that everyone’s totals stay right</li>
+            {kept.filter((t) => t.organiser).map((t, i) => <li key={i}>{t.organiser} becomes the organiser of {t.name}</li>)}
+          </ul>
+        </>
+      )}
+      <Form
+        button="Delete my account" busy="Deleting…" danger saving={saving} error={error}
+        onSave={() => save(async () => {
+          await request("/api/account", "DELETE", { password });
+          onDone();
+        })}
+      >
+        <PasswordField label="Your password" value={password} onChange={setPassword} />
+      </Form>
+      <p><Link className="tap-link" href={withNext("/forgot", "/delete-account")}>Forgot password?</Link></p>
+      <Link className="button wide" href="/trips">Keep my account</Link>
+    </Page>
   );
 }
