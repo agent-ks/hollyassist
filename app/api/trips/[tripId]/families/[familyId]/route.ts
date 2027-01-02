@@ -23,7 +23,7 @@ export const PATCH = route(async (req: NextRequest, { params }: Context) => {
 
 export const DELETE = route(async (req: NextRequest, { params }: Context) => {
   const { tripId, familyId } = await params;
-  await requireAdmin(req, tripId);
+  const me = await requireAdmin(req, tripId);
   const family = [requireId(familyId, GONE), tripId];
   try {
     await changeTrip(tripId, async (tx) => {
@@ -35,6 +35,8 @@ export const DELETE = route(async (req: NextRequest, { params }: Context) => {
         "update checklist_items set bringing_family_id = null where bringing_family_id = $1 and trip_id = $2",
         family,
       );
+      // What people who deleted their accounts left behind shouldn't stop this. Their name is already gone.
+      await tx.query("update members set family_id = $3 where family_id = $1 and trip_id = $2 and person_id is null", [...family, me.familyId]);
       await tx.query("delete from families where id = $1 and trip_id = $2", family);
     });
   } catch (error) {

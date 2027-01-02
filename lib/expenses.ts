@@ -10,7 +10,7 @@ export async function loadFamilies(db: Db, tripId: string): Promise<Money["famil
     `select f.id, f.name, f.adults, f.children,
             coalesce(json_agg(json_build_object('id', m.id, 'name', m.name) order by m.created_at)
                      filter (where m.id is not null), '[]') as members
-     from families f left join members m on m.family_id = f.id
+     from families f left join members m on m.family_id = f.id and m.person_id is not null
      where f.trip_id = $1 group by f.id order by f.added_order`,
     [tripId],
   );

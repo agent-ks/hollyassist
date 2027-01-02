@@ -44,9 +44,14 @@ export default function Privacy() {
         <h2>Cookies</h2>
         <p>We use one cookie, which keeps you logged in. This website sets none of its own.</p>
         <h2>How long we keep it</h2>
-        <p>We keep your account and trips until you ask us to delete them. A trip is shared, so after you leave, the other families still need the expenses you added to keep their totals right. We can remove your name from them.</p>
+        <p>We keep your account and trips until you delete your account, which you can do yourself in the app. <Link href="/help/delete-account">See how</Link>.</p>
+        <ul>
+          <li><b>Deleted for good:</b> your login, email address, name and templates, and any trip that nobody else has joined, with its receipt photos. Your family’s private checklist and personal expenses go too, unless someone else in your family still uses that trip.</li>
+          <li><b>Kept for the other people on a trip:</b> what you shared there, such as expenses, receipts, payments, notes and stay details, because their totals depend on it. Your own name is replaced with “Former member”. Your family’s name stays, and so does anything you typed into shared notes.</li>
+        </ul>
+        <p>Deleted information can stay in our hosting companies’ backups for a short time before it is gone from there too.</p>
         <h2>Your choices</h2>
-        <p>You can ask for a copy of your information, have it corrected, or have your account deleted. <Link href="/contact">Send us a message</Link> from the email address on your account and choose “My account or data”. We’ll reply within 30 days. If you’re unhappy with our answer, you can complain to the privacy regulator where you live. In Australia, that is the Office of the Australian Information Commissioner.</p>
+        <p>You can delete your account in the app at any time. You can also ask for a copy of your information, have it corrected, or have us delete your account for you. <Link href="/contact">Send us a message</Link> from the email address on your account and choose “My account or data”. We’ll reply within 30 days. If you’re unhappy with our answer, you can complain to the privacy regulator where you live. In Australia, that is the Office of the Australian Information Commissioner.</p>
         <h2>Children</h2>
         <p>Accounts are for adults, and for teenagers aged 16 or over. We store how many children a family has, and no details about them unless somebody types them in.</p>
         <h2>Changes</h2>

@@ -139,6 +139,11 @@ language and give click-by-click steps for anything they must do themselves.
   replaced. The password locks a copy of the private key (`sealed_key`), and logging in unlocks it, so there is no second
   kind of session. Replacing the password replaces the key, which logs out every device. Never log or return passwords,
   codes or email addresses, and never send an email address to other members or to `/super`.
+- Deleting an account: `lib/delete-account.ts` (J11). Shared records stay, so no total changes. The `members` row stays as
+  "Former member" with an empty `person_id` while anything still refers to it, so **every list of who is on a trip must ask for
+  `person_id is not null`**. Trips nobody else has joined are deleted whole. A new table that mentions a trip, a member or a
+  person must be added there: `tests/delete-account.test.ts` checks every table with a `trip_id` or `person_id`. It doesn't use
+  `changeTrip`, because a completed trip must not stop anybody from leaving. `/help/delete-account` is the page for the app stores.
 - `scripts/check-settings.mjs` stops the production build when the email settings are missing or refused, because
   otherwise nobody could sign up. It only warns about a missing Geoapify or weather key, or photo storage, because the app works without
   them.

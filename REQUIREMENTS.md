@@ -62,6 +62,11 @@ The original list left these open. The app uses the choice shown. To change one,
 | Whether to keep the weather | Kept, on the free plan only. Ask the owner before any paid one | P2-R1 |
 | The Weather panel | One line for each day, because the owner asked for a more compact screen. Daily humidity and millimetres of rain are left out | P2-R1 |
 | Collecting reviews | Only with the App Store’s and Google Play’s own rating pop-ups, once the apps are published (A14). The owner wants no reviews kept or managed in Hollyassist, now or later. There is no reward for a review, because the stores don’t allow it | A14 |
+| Shared expenses of somebody who deletes their account | Kept without their name, because the other families’ totals depend on them | J11 |
+| Who organises a trip after the organiser deletes their account | Whoever joined first, without asking them, so that no trip is left without one. The screen names them before the account is deleted | J11 |
+| Deleting an account while money is still owed | Allowed after a warning, because people have a right to leave. The family’s balance stays on the trip | J11 |
+| Confirming that an account should be deleted | The password, and not an emailed code. “Forgot password?” is beside it | J11 |
+| A copy of somebody’s information, and corrections | Still asked for with the contact form | A11 |
 | Price of Pro | Planned at A$4.99 a month or A$39 a year. Similar travel and bill-splitting apps ask about US$40 to US$50 a year. Marked as a plan that may change | W8 |
 | Who would pay for Pro | Only the organiser. The website says that joining, adding expenses and seeing reports won’t need it, as P3-R6 requires | W8 |
 | What Pro would add | Ideas, not promises: more room for photos, a second organiser, spreadsheet export, budgets and priority support. None is built | W8 |
@@ -103,8 +108,9 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Screen | What is on it |
 | --- | --- |
 | The website | `/` and the pages listed under “Public website” |
-| My trips (the app’s main screen, `/trips`) | Current, upcoming and completed trips, “Create a trip”, “Add to Home Screen”, and the account: change password and log out |
+| My trips (the app’s main screen, `/trips`) | Current, upcoming and completed trips, “Create a trip”, “Add to Home Screen”, and the account: change password, log out and delete account |
 | Create an account, Log in, Forgot password | Email address, emailed code and password |
+| Delete your account | Opened from My trips: what is deleted, what is kept on each trip, and the password |
 | My year | Opened from My trips: a year picker, the totals, a chart and a table of the year’s trips |
 | Create a trip | “Start from a template” (once there is one, and where templates are renamed or deleted), then the trip’s name, dates, stay and family |
 | Invite link | The trip’s name and dates, then “Your name”, the family to tap and “Join trip” |
@@ -120,6 +126,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | --- | --- |
 | Create a trip | Anyone with an account |
 | Create a trip | Anyone with an account, including somebody who first joined through an invite |
+| Delete an account | The signed-in person only, with their password |
 | See “My year” | The signed-in person only, with their own family’s figures |
 | Save a trip as a template, also when it is complete | The trip admin |
 | See, use, rename or delete a template | Only the person who saved it |
@@ -153,6 +160,7 @@ Hollyassist is a small web app for families going on holiday together. They shar
 | Create an account | Their email address; then the emailed code, their name and a password | Name, if they joined a trip before accounts existed |
 | Log in | Email address, password | Nothing |
 | Replace a password | Their email address; then the emailed code and a new password | Email address, if they are logged in |
+| Delete an account | Password | Nothing |
 | Add a checklist item | Item name | Shared with all families, not marked for return |
 | Add a return item | Item name | Shared with all families, return only |
 | Add an expense | Amount, what it was for | Paid by them, today, split equally between all families |
@@ -190,6 +198,10 @@ Hollyassist is a small web app for families going on holiday together. They shar
 - **J9. Add to Home Screen.** A button on the main screen puts the app on a phone’s home screen, with its own icon and no browser bars. Android opens its own install window. iPhones do not allow that, so the button shows the steps instead. It is hidden once the app is open from the home screen.
 
 - **J10. Your details.** A member can correct their name on a trip, or the family they tapped when joining. They then see the new family’s private list and not the old one’s. Expenses they already added, shared or personal, stay with the old family.
+- **J11. Delete the account.** “Delete account” on the main screen shows what will happen to each trip, warns if the family still has money to settle, and asks for the password. It happens at once, cannot be undone and logs out every device.
+  - **Deleted:** the login, email address, name and templates. Also every trip that nobody else has joined, with its photos, and the family’s private checklist and personal expenses on other trips when nobody else in the family uses them.
+  - **Kept:** everything shared on a trip that others have joined, so no total changes. The person’s name becomes “Former member”, and expenses they paid show only the family. The family’s own name stays.
+  - **Organiser:** the role passes to whoever joined first among the people left, choosing those with an account first. This also works on a completed trip.
 
 ### Checklists (all members)
 
@@ -584,10 +596,10 @@ The trip costs 1,200.00. The transfers are C pays A 300.00, then B pays A 220.00
 
 These are not mistakes. Nobody has asked for them, and the app cannot do them yet.
 
-- A member cannot leave a trip or be removed from it, and a trip cannot be deleted.
-- The trip admin cannot hand the role to someone else, and there is one admin for each trip.
+- A member cannot leave one trip or be removed from it, and a trip cannot be deleted. Deleting the whole account does both (J11).
+- The trip admin cannot hand the role to someone else, except by deleting their account (J11), and there is one admin for each trip.
 - The invite link cannot be replaced with a new one.
-- An account’s email address cannot be changed, and an account cannot be deleted in the app (A11). The privacy policy says that people can ask for it with the contact form, so until A11 is built the owner has to do it by hand when asked.
+- An account’s email address cannot be changed. Somebody who can’t log in may ask for their account to be deleted with the contact form, and the owner then needs help to do it, because `/super` is read only.
 - Shop hours use the 24-hour clock, such as 08:00–18:00, while check-in and check-out times use am and pm.
 - The summary PDF can show names in Latin, Greek, Cyrillic and Devanagari (Hindi) letters. Other alphabets, such as Chinese and Arabic, show as empty boxes, and emoji are left out.
 - Nothing is saved without a signal. What was typed stays on the screen to try again.
@@ -595,7 +607,7 @@ These are not mistakes. Nobody has asked for them, and the app cannot do them ye
 
 ## Suggested additions
 
-A1 to A4, A6, A8 and A9 are built, and are now requirements above. The rest are not built yet.
+A1 to A4, A6, A8, A9 and A11 are built, and are now requirements above. The rest are not built yet.
 
 | ID | Addition | Why it helps | When |
 | --- | --- | --- | --- |
@@ -609,9 +621,9 @@ A1 to A4, A6, A8 and A9 are built, and are now requirements above. The rest are 
 | A8 | Receipt photos | Helps when an amount is questioned | Built: P3-R3 |
 | A9 | Uneven splits by exact amount or percentage | Covers unusual expenses | Built: P3-R1 |
 | A10 | Several currencies, notifications, offline use | Useful abroad, but slow to build well | Later |
-| A11 | Account deletion and privacy controls | Needed before any commercial launch, and by the app stores | Before going commercial |
+| A11 | Account deletion and privacy controls | Needed before any commercial launch, and by the app stores. Google Play also asks for a web page about it, which is `/help/delete-account` | Built: J11 |
 | A12 | Sign in with Google or Facebook | One tap, with no password to remember | Later |
-| A13 | Apple and Android app store versions, by wrapping this app | People can find and install it from the stores | Later, after A11 |
+| A13 | Apple and Android app store versions, by wrapping this app | People can find and install it from the stores | Later |
 | A14 | The stores’ own rating pop-up (`requestReview` from Apple, the In-App Review API from Google). Ask once a trip is settled up, at most once for each trip and about 4 months apart. Never ask first whether the person is happy, never open it from a button, never offer a reward, and never say that someone has or hasn’t rated, because the stores don’t tell the app. A “Rate Hollyassist” link may open the store page instead | Ratings help people find and trust the app. The stores decide whether the pop-up really appears, and Apple shows it at most 3 times in 365 days | With A13, because the pop-up doesn’t work on a website |
 
 ## Build order
@@ -638,6 +650,8 @@ A1 to A4, A6, A8 and A9 are built, and are now requirements above. The rest are 
 | Phase 3 | Trip summary on the screen and as a PDF (P3-R4) | Done |
 | Phase 3 | Trip templates (P3-R5) | Done |
 | Phase 3 | “My year” and roles on each trip (P3-R6) | Done |
+| Asked for later | Public website (W1 to W11) | Done |
+| Asked for later | Deleting an account (J11, A11) | Done |
 
 The first five prompts are kept below as a record of what was asked at the time. Later requests, including phases 2 and 3, were written straight into the requirements above. The requirements above have changed since, so follow those where they differ.
 

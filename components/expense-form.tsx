@@ -59,11 +59,13 @@ export function ExpenseForm(props: {
     if (!why) await onDone();
   };
 
-  // Each member can pay, and so can a family with nobody using the app.
+  // Each member can pay, and so can a family with nobody using the app. An expense that is already saved for a whole family
+  // keeps that choice, such as after whoever paid deleted their account.
   const payers = families.flatMap((f): (Payer & { id: string; label: string })[] =>
-    f.members.length
-      ? f.members.map((m) => ({ id: m.id, familyId: f.id, memberId: m.id, label: m.id === me.id ? "you" : `${m.name} (${f.name})` }))
-      : [{ id: f.id, familyId: f.id, memberId: null, label: f.name }],
+    [
+      ...f.members.map((m) => ({ id: m.id, familyId: f.id, memberId: m.id, label: m.id === me.id ? "you" : `${m.name} (${f.name})` })),
+      ...(f.members.length && (f.id !== expense?.paidByFamilyId || expense.paidByMemberId) ? [] : [{ id: f.id, familyId: f.id, memberId: null, label: f.name }]),
+    ],
   );
   const paidBy = payers.find((p) => p.id === payer);
   const amount = parseAmount(typed);
