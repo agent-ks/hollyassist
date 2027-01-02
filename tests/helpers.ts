@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { expect } from "vitest";
+import pg from "pg";
+import { afterAll, beforeAll, expect } from "vitest";
 import { NextRequest, type NextResponse } from "next/server";
 import * as invites from "@/app/api/invites/[code]/route";
 import * as trips from "@/app/api/trips/route";
@@ -93,4 +94,18 @@ export async function workedExample() {
     expect((await admin.call(expenses.POST, { tripId }, e)).status).toBe(201);
   }
   return { admin, bo, tripId, code, A, B, C };
+}
+
+/**
+ * For test files with a pretend photo storage of their own. They share one database, and clearing photos isn't limited to a trip,
+ * so one file could otherwise mark the other's photos as deleted. Call it at the top of the file: such files then take turns.
+ */
+export function takeTurnsWithPhotos() {
+  let client: pg.Client;
+  beforeAll(async () => {
+    client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+    await client.connect();
+    await client.query("select pg_advisory_lock(727001)");
+  }, 90_000);
+  afterAll(() => client.end());
 }

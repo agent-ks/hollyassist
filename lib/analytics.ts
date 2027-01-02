@@ -5,7 +5,7 @@ import { allowed, isPublicPage, pageOf, type EventName, type Properties } from "
 
 const CHOICE = "hollyassist_analytics";
 const WHO = "hollyassist_analytics_id";
-/** Tells the page that the choice has changed. */
+/** Tells the page that the choice has changed. Other open tabs hear it through the browser's own "storage" event. */
 export const CHOICE_CHANGED = "hollyassist-analytics-choice";
 
 type Who = { id: string; known: boolean };
@@ -39,6 +39,9 @@ function keep(name: string, value: string | null) {
   }
 }
 
+/** Whether there is anything to ask about. Previews and development have no keys. */
+export const analyticsOn = () => !!(settings().posthog || settings().google);
+
 export function analyticsChoice(): "yes" | "no" | null {
   const choice = kept(CHOICE);
   return choice === "yes" || choice === "no" ? choice : null;
@@ -47,6 +50,7 @@ const accepted = () => analyticsChoice() === "yes";
 
 /** Saying no stops both at once, and removes what they kept on this device. */
 export function chooseAnalytics(choice: "yes" | "no") {
+  const changed = analyticsChoice() !== choice;
   keep(CHOICE, choice);
   if (choice === "no") {
     stopGoogle();
@@ -54,7 +58,7 @@ export function chooseAnalytics(choice: "yes" | "no") {
     person = null;
     clearGoogleCookies();
   }
-  window.dispatchEvent(new Event(CHOICE_CHANGED));
+  if (changed) window.dispatchEvent(new Event(CHOICE_CHANGED));
 }
 
 // ---- PostHog ----

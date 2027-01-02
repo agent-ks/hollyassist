@@ -155,7 +155,7 @@ export default function Home() {
           </div>
           <ul className="promises" data-reveal>
             <li><Icon name="lock" /><div><h3>Private where it matters</h3><p>Your family’s own list and personal spending are never sent to other families.</p></div></li>
-            <li><Icon name="done" /><div><h3>No ads and no tracking</h3><p>One cookie keeps you logged in. That’s the only one.</p></div></li>
+            <li><Icon name="done" /><div><h3>No ads, and analytics only if you agree</h3><p>We never send your expenses, names or trip details to an analytics company.</p></div></li>
             <li><Icon name="coin" /><div><h3>Right to the cent</h3><p>Every total opens to show the expenses behind it.</p></div></li>
           </ul>
         </div>

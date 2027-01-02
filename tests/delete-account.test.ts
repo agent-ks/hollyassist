@@ -15,7 +15,9 @@ import * as summary from "@/app/api/trips/[tripId]/summary/route";
 import * as templates from "@/app/api/templates/route";
 import { db } from "@/lib/db";
 import { seal } from "@/lib/login";
-import { body, NEW_TRIP, newMember, oldPhone, Phone, read, tripWithTwoPhones, workedExample } from "./helpers";
+import { body, NEW_TRIP, newMember, oldPhone, Phone, read, takeTurnsWithPhotos, tripWithTwoPhones, workedExample } from "./helpers";
+
+takeTurnsWithPhotos();
 
 // Scrambling passwords is slow on purpose.
 vi.setConfig({ testTimeout: 20_000 });

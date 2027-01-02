@@ -10,7 +10,7 @@ import { db } from "@/lib/db";
 import { cleanJpeg } from "@/lib/jpeg";
 import { MAX_RECEIPT_BYTES } from "@/lib/options";
 import { MONTHLY_UPLOADS } from "@/lib/receipts";
-import { body, newMember, Phone, read, tripWithTwoPhones } from "./helpers";
+import { body, newMember, Phone, read, takeTurnsWithPhotos, tripWithTwoPhones } from "./helpers";
 
 // Stands in for the real storage, which tests never call.
 const store = vi.hoisted(() => ({ files: new Map<string, Uint8Array>(), down: false, access: new Set<string>() }));
@@ -26,6 +26,8 @@ vi.mock("@vercel/blob", () => ({
     for (const path of [paths].flat()) store.files.delete(path);
   },
 }));
+
+takeTurnsWithPhotos();
 
 const PHOTO = new Uint8Array(readFileSync("tests/samples/photo.jpg"));
 const stored = (id: string) => store.files.has(`receipts/${id}.jpg`);
