@@ -1,5 +1,6 @@
 import path from "node:path";
 import PDFDocument from "pdfkit";
+import { SITE_URL } from "@/site/config";
 import type { Row, Summary } from "./summary";
 
 const font = (weight: string) => path.join(process.cwd(), "assets/fonts", `NotoSans-${weight}.ttf`);
@@ -8,6 +9,9 @@ const QUIET = "#55625d";
 const GREEN = "#17513f";
 const LINE = "#d3dbd7";
 const MARGIN = 48;
+/** The green of the app's icon. */
+const BRAND = "#0f5a45";
+const BAND = 64;
 
 /**
  * Draws a summary as an A4 document. One column of large text, so that it can also be read on a phone without moving it
@@ -30,7 +34,7 @@ export async function summaryPdf(summary: Summary): Promise<Buffer> {
   const width = doc.page.width - MARGIN * 2;
   // Room for the page number below it.
   const bottom = doc.page.height - MARGIN - 16;
-  let y = MARGIN;
+  let y = BAND + 28;
   const set = (weight: "normal" | "bold", size: number, color = INK) => doc.font(weight).fontSize(size).fillColor(color);
   const newPage = () => {
     doc.addPage();
@@ -66,6 +70,12 @@ export async function summaryPdf(summary: Summary): Promise<Buffer> {
     doc.moveTo(MARGIN, y).lineTo(MARGIN + width, y).lineWidth(0.5).strokeColor(LINE).stroke();
   };
 
+  // The app's name across the top of the first page.
+  doc.rect(0, 0, doc.page.width, BAND).fill(BRAND);
+  drawLogo(doc, MARGIN, 16, 32, "#fff", "#ffc233");
+  set("bold", 19, "#fff").text("Hollyassist", MARGIN + 41, 19, { lineBreak: false, link: SITE_URL });
+  set("normal", 12, "#fff").text("Trip summary", MARGIN, 24, { width, align: "right", lineBreak: false });
+
   set("bold", 24, GREEN);
   write(printable(summary.title), 4);
   set("normal", 13, QUIET);
@@ -98,10 +108,24 @@ export async function summaryPdf(summary: Summary): Promise<Buffer> {
     doc.switchToPage(page);
     // Otherwise writing this low would start another page.
     doc.page.margins.bottom = 0;
-    set("normal", 9.5, QUIET).text(`Page ${page + 1} of ${count}`, MARGIN, doc.page.height - MARGIN, { width, align: "center", lineBreak: false });
+    const top = doc.page.height - MARGIN;
+    drawLogo(doc, MARGIN, top, 13, BRAND, "#ffb21f");
+    set("normal", 9.5, QUIET).text("Made with Hollyassist", MARGIN + 18, top, { lineBreak: false, link: SITE_URL });
+    doc.text(`Page ${page + 1} of ${count}`, MARGIN, top, { width, align: "right", lineBreak: false });
   }
   doc.end();
   return done;
+}
+
+/** The drawing in app/icon.svg without its square. Its sun is on the right. */
+function drawLogo(doc: PDFKit.PDFDocument, x: number, y: number, height: number, colour: string, sun: string) {
+  doc.save().translate(x, y).scale(height / 664).translate(-232, -208);
+  doc.lineCap("round").strokeColor(colour);
+  doc.path("M300 800V520M724 800V520").lineWidth(136).stroke();
+  doc.path("M300 560C370 690 654 690 724 560").lineWidth(112).stroke();
+  doc.circle(300, 302, 92).fill(colour);
+  doc.circle(724, 302, 92).fill(sun);
+  doc.restore();
 }
 
 /** The fonts have Latin, Greek, Cyrillic and Devanagari letters. Emoji are left out, rather than shown as empty boxes. */

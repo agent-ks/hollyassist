@@ -484,6 +484,7 @@ First asked for as a PDF and by email. The owner then chose no emailing: the sum
 - Expenses that have a receipt are marked, without the photos.
 - Never wifi passwords, safe or key notes, trip notes or checklists.
 - If balances are not settled, it is marked “Not final: some payments are outstanding”.
+- The PDF carries the app’s branding, which the owner asked for: the logo and name in a green band at the top of the first page, and “Made with Hollyassist” with a small logo at the bottom of every page. Both link to the public website. The copy on the screen has none, because it is already inside the app.
 - Clean and readable on a phone and when printed on A4.
 - **Test:** the PDF matches the app’s reports, no family’s copy contains another family’s personal expenses, and the copy for everyone contains nobody’s.
 
