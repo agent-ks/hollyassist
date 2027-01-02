@@ -109,6 +109,7 @@ language and give click-by-click steps for anything they must do themselves.
   the same on the screen. Without `own`, `loadSummary` reads no personal expenses; with it, only the member's own family's.
   It never reads the wifi, safes, notes or checklist. The owner chose not to email it. A new route that makes the
   PDF must be added to `outputFileTracingIncludes` in `next.config.ts`, or the fonts in `assets/fonts` are missing online.
+- `drawLogo` in `lib/summary-pdf.ts` repeats the drawing in `app/icon.svg`, as `site/components/logo.tsx` does. Change all three together.
 - Templates: `lib/templates.ts` saves and uses them. One row holds the whole copy, with IDs of its own, so nothing in it points
   at a trip. Every query is limited to `person_id`. When a trip gets a new setting or kind of item, decide whether a template
   should copy it. Saving one doesn't use `changeTrip`, because it only reads the trip and must work on a completed one.

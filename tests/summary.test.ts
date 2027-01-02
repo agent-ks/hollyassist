@@ -11,6 +11,7 @@ import { db } from "@/lib/db";
 import { balanceText } from "@/lib/describe";
 import { familyCost, formatAmount } from "@/lib/money";
 import { summaryFileName } from "@/lib/summary";
+import { SITE_URL } from "@/site/config";
 import { body, newMember, Phone, read, tripWithTwoPhones, workedExample } from "./helpers";
 
 async function download(phone: Phone, tripId: string, whose = "family", on = "2027-01-08", as = "pdf") {
@@ -122,6 +123,21 @@ test("a receipt is marked, names in other alphabets work, and a long trip gets m
   for (let i = 0; i < 40; i++) expect(text).toContain(`Expense ${i} 100.00`);
   expect(text.match(/Receipt saved in the app/g)).toHaveLength(1);
   expect(text).toMatch(/Café.*Ёлка 100\.00/);
+});
+
+test("every page carries the app's name and a link to its website, and only the first has the heading", async () => {
+  const { admin, tripId, chen } = await tripWithTwoPhones();
+  for (let i = 0; i < 12; i++) await admin.call(expenses.POST, { tripId }, body(chen, { description: `Expense ${i}` }));
+  const pdf = await getDocumentProxy(new Uint8Array(await (await download(admin, tripId)).arrayBuffer()));
+  expect(pdf.numPages).toBeGreaterThan(1);
+  const { text } = await extractText(pdf);
+  expect(text[0]).toMatch(/^Hollyassist\s+Trip summary/);
+  for (const [i, page] of text.entries()) {
+    expect(page.match(/Made with Hollyassist/g)).toHaveLength(1);
+    if (i > 0) expect(page).not.toContain("Trip summary");
+    const links = (await (await pdf.getPage(i + 1)).getAnnotations()).map((a) => a.url);
+    expect(links).toEqual(Array(i === 0 ? 2 : 1).fill(`${SITE_URL}/`));
+  }
 });
 
 test("the file name works on every phone and computer", () => {
