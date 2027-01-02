@@ -18,6 +18,8 @@ export type TripSummary = {
 export type YearTrip = TripSummary & { currency: string; tripTotal: number; shared: number; personal: number; total: number };
 
 export type Me = {
+  /** The account's random ID, for its owner only. Null when not logged in. */
+  id: string | null;
   /** Null when not logged in. Trips are then those joined on this device before accounts existed. */
   email: string | null;
   lastName: string;

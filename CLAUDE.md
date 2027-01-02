@@ -9,7 +9,8 @@ language and give click-by-click steps for anything they must do themselves.
 - Prompts 1 to 5 and all of phase 2 are built, merged and online at
   <https://hollyassist-umber.vercel.app>. The owner is testing by hand, so expect corrections and small features.
 - The public website (W1 to W11, “Public website” in `REQUIREMENTS.md`) is at `/`, and the app starts at `/trips`.
-- Phase 3 (P3-R1 to P3-R6 in `REQUIREMENTS.md`) is built too. Nothing else has been asked for. For new requirements, use
+- Phase 3 (P3-R1 to P3-R7 in `REQUIREMENTS.md`) is built too. **P3-R8 is next:** the consent message and privacy page, then helping the
+  owner check analytics and build a PostHog dashboard. Guide them one step at a time and wait for "done". For new requirements, use
   one pull request each: **stop after each one and ask the owner to approve and merge it before starting the next.**
 - The owner shouldn't have to repeat anything. Before asking them, look in `REQUIREMENTS.md`: "Where everything is" turns
   the words on a screen into a place, "Choices made" says what was already decided and why, and "Known gaps" lists what
@@ -25,7 +26,7 @@ language and give click-by-click steps for anything they must do themselves.
 - Simple, uncrowded screens and short forms. No charts, no squeezed or cut-off labels, and details in panels.
 - Reports that make sense as a screenshot, to people without the app.
 - Plain language, and pictures of changed screens with made-up details.
-- Free services only. No Google services, text messages, or Google and Facebook sign-in for now.
+- Free services only. No Google services except Google Analytics on public pages (P3-R7), text messages, or Google and Facebook sign-in for now.
 
 ## Hosting and code rules (set by the owner)
 
@@ -144,9 +145,16 @@ language and give click-by-click steps for anything they must do themselves.
   `person_id is not null`**. Trips nobody else has joined are deleted whole. A new table that mentions a trip, a member or a
   person must be added there: `tests/delete-account.test.ts` checks every table with a `trip_id` or `person_id`. It doesn't use
   `changeTrip`, because a completed trip must not stop anybody from leaving. `/help/delete-account` is the page for the app stores.
+- Analytics (P3-R7): `lib/analytics.ts` is the only file that talks to PostHog or Google Analytics, and a test checks that. Screens call
+  `track`, after saving has worked. `lib/analytics-events.ts` is the list of events, properties and page patterns, kept free of browser
+  code for a later phone app. Anything not on it is dropped, so never add free text, an ID, an amount or an address to it. A new screen
+  needs its pattern in `pageOf`. PostHog is sent plain messages, without its script. Google's script loads only where `isPublicPage`
+  allows, so leaving `/signup` must stay a full page load (`<a>` or `location.assign`, never `<Link>` or the router). Nothing is sent
+  until `chooseAnalytics("yes")`, which only the consent message of P3-R8 calls. The three `NEXT_PUBLIC_` settings are public, and are
+  put in during the build. Call `personChanged` after logging in, and `forgetPerson` after logging out.
 - `scripts/check-settings.mjs` stops the production build when the email settings are missing or refused, because
-  otherwise nobody could sign up. It only warns about a missing Geoapify or weather key, or photo storage, because the app works without
-  them.
+  otherwise nobody could sign up. It also stops it when a private PostHog key was pasted, because that would become public. It only warns about a
+  missing Geoapify or weather key, photo storage or analytics, because the app works without them.
 - `app/(app)/trip/[tripId]/page.tsx`: a short list of rows, each with one line, that open their details or form in a panel. The
   owner found the earlier sections crowded, so add a row and a panel rather than a section.
 - `components/sheet.tsx`: the panel that slides over a screen. A tap outside doesn't close it while it holds a form.
@@ -184,7 +192,8 @@ language and give click-by-click steps for anything they must do themselves.
 - Also try the change in a real browser (Playwright), as an admin and as a second family, and once as somebody outside the
   trip. Build first, then use `next start`. Check at 320px and 390px wide: no sideways scrolling, nothing cut off, and
   every button at least 44px tall.
-- The browser scripts aren't kept in the repository. To run without real services, replace `fetch` for
+- The browser scripts aren't kept in the repository. For analytics, build with made-up values for the three settings, and answer
+  `*.i.posthog.com`, `googletagmanager.com` and `google-analytics.com` in Playwright's `route`. Never send test visits to the real ones. To run without real services, replace `fetch` for
   `api.geoapify.com` and `weather.visualcrossing.com`, and for `vercel.com` and `*.blob.vercel-storage.com`, in a file loaded with `NODE_OPTIONS=--require`, and point `EMAIL_SERVER` at a small local mail server
   (`smtp://localhost:2525`). Repeated runs reach the app's own limit on tries: clear `login_attempts` in the local
   database only.

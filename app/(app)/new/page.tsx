@@ -7,6 +7,7 @@ import { LogIn } from "@/components/account";
 import { StayFields, staysToSave } from "@/components/stay-fields";
 import { TemplatePicker } from "@/components/templates";
 import { CurrencyField } from "@/components/currency";
+import { track } from "@/lib/analytics";
 import { request, useLive, useSave } from "@/lib/client";
 import type { StayDraft } from "@/lib/stays";
 import type { Me, Template } from "@/lib/types";
@@ -59,8 +60,9 @@ function NewTripForm({ me }: { me: Me }) {
           shared: !without.includes("shared"), own: !without.includes("own"),
         },
       };
-      const { tripId } = await request<{ tripId: string }>("/api/trips", "POST", body);
-      router.replace(`/trip/${tripId}`);
+      const made = await request<{ tripId: string; families: number; firstTrip: boolean; cameByInvite: boolean }>("/api/trips", "POST", body);
+      track("trip_created", { families: made.families, first_trip: made.firstTrip, came_by_invite: made.cameByInvite });
+      router.replace(`/trip/${made.tripId}`);
     });
 
   return (

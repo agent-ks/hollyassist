@@ -11,6 +11,7 @@ import { DetailsForm, TripForm } from "@/components/trip-forms";
 import { TripNotes } from "@/components/trip-notes";
 import { Completed, Page, ShareLink, Stale, TripTabs, Waiting } from "@/components/ui";
 import { WeatherDays, weatherSummary } from "@/components/weather";
+import { track } from "@/lib/analytics";
 import { useLive } from "@/lib/client";
 import { dateRange } from "@/lib/dates";
 import { stayLine } from "@/lib/stays";
@@ -79,7 +80,7 @@ export default function TripPage() {
           <p className="quiet">
             Add every family first. Each person opens this link and taps their family. Share it only with people you trust.
           </p>
-          <ShareLink label="Invite link" path={`/join/${trip.inviteCode}`} message={`Join our trip: ${trip.name}`} />
+          <ShareLink label="Invite link" path={`/join/${trip.inviteCode}`} message={`Join our trip: ${trip.name}`} onShared={() => track("family_invited", { families: trip.families.length })} />
         </>
       ),
     },

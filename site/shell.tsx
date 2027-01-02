@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { PageViews } from "@/components/page-views";
 import { Footer } from "./components/footer";
 import { Header } from "./components/header";
 import { Motion } from "./components/motion";
@@ -18,6 +19,7 @@ export const Shell = ({ children }: { children: ReactNode }) => (
       <Footer />
       <Motion />
       <Pointer />
+      <PageViews />
     </body>
   </html>
 );

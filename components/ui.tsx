@@ -278,16 +278,19 @@ export function ShareMessage({ label, message }: { label: string; message: strin
 }
 
 /** A link with a copy button and, on phones that have one, the share menu. */
-export function ShareLink({ path, message, label }: { path: string; message: string; label: string }) {
+export function ShareLink({ path, message, label, onShared }: { path: string; message: string; label: string; onShared?: () => void }) {
   const [status, setStatus] = useState("");
   const url = window.location.origin + path;
 
   async function copy() {
-    setStatus((await copyText(url)) ? "Copied" : "Couldn’t copy. Press and hold the link to copy it.");
+    const copied = await copyText(url);
+    setStatus(copied ? "Copied" : "Couldn’t copy. Press and hold the link to copy it.");
+    if (copied) onShared?.();
   }
   async function share() {
     try {
       await navigator.share({ text: message, url });
+      onShared?.();
     } catch (e) {
       if ((e as Error).name !== "AbortError") await copy();
     }

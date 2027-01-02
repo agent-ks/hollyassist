@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { PlacesCredits, WeatherCredits } from "@/components/credits";
+import { track } from "@/lib/analytics";
 import { request, useSave } from "@/lib/client";
 import type { Suggestion } from "@/lib/suggestions";
 import type { ChecklistItem } from "@/lib/types";
@@ -18,6 +19,7 @@ export function Suggestions({ url, suggestions, refresh }: { url: string; sugges
     save(async () => {
       try {
         await request(`${url}/suggestions`, "POST", { key, forecast, answer: choice });
+        if (choice !== "declined") track("checklist_item_added", { visibility: choice === "shared" ? "shared" : "personal" });
       } finally {
         await refresh();
       }
