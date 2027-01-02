@@ -266,10 +266,10 @@ These are labelled P2 because R1 to R9 are already used for reports.
 
 - **Geoapify:** address search, places, place details, opening hours and driving distance. It needs a free key, kept in the server setting `GEOAPIFY_API_KEY`. Without it, addresses are saved as typed and everything else works.
 - **Visual Crossing:** forecast and historical weather, with a free key kept in `VISUAL_CROSSING_API_KEY`. Its free plan allows commercial use, saving the data, and 1,000 records a day. A forecast of up to 15 days is 1 record, and so is each past day, so a new week-long stay uses about 65. Past the limit it refuses calls for a while, and saved weather stays on the screen. The paid “Metered” plan, which nobody has chosen, was US$0.0001 a record after the first 1,000 each day, in January 2027.
-- **Open-Meteo:** used only while there is no Visual Crossing key. It needs no key, but is for non-commercial use only, and it can refuse calls from addresses that many sites share, such as Vercel’s.
+- **Open-Meteo:** the earlier provider. The live app never uses it, and has no weather if the Visual Crossing key is missing. It is kept only for development without a key. Weather it gave to older trips keeps its credit, because its licence requires that.
 - No Google services, because Google’s terms do not allow saving this data.
 - Each provider is behind a small interface, so it can be replaced. Ask the owner before adding any paid service.
-- **Before the app sells anything or shows ads:** the Visual Crossing key must be set, so that Open-Meteo is no longer used.
+- **Before the app sells anything or shows ads:** nothing more to do for the weather, because Visual Crossing’s free plan allows it.
 
 ### When the server looks things up
 

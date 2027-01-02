@@ -85,8 +85,8 @@ language and give click-by-click steps for anything they must do themselves.
   listed and answered. Every query on `suggestion_answers` is limited to the member's family and the shared list.
 - `tests/samples/open-meteo.json`: real responses, so the tests never call Open-Meteo. Never commit recorded responses from
   Visual Crossing: its terms forbid publishing the data, and this repository is public.
-- Weather comes from Visual Crossing when `VISUAL_CROSSING_API_KEY` is set, and otherwise from Open-Meteo, which must not be used
-  once the app sells anything. Each saved day says who it came from (`by`), so that the right credit is shown.
+- Weather comes from Visual Crossing, with `VISUAL_CROSSING_API_KEY`. Open-Meteo is only for development without the key, and the live
+  app must never use it, because the privacy policy no longer names it. Each saved day says who it came from (`by`), so that the right credit is shown.
 - `lib/providers`: one file for each outside service, chosen in `index.ts`. Every call goes through `callProvider`, which
   records it. No Google services: the
   "Check on Google Maps" link is a plain web address. Never send or record names, notes, wifi or safe details, and never log an address,

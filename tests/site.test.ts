@@ -97,3 +97,10 @@ test("the front page opens My trips for somebody this device remembers, unless t
   expect(visit({ cookie: "hollyassist_key=x" })).toBe("http://localhost/trips");
   expect(visit({ cookie: "hollyassist_key=x", "sec-fetch-site": "same-origin" })).toBeNull();
 });
+
+test("the public website names only the weather provider that the live app uses", () => {
+  const files = ["site", "app/(site)"].flatMap((dir) => readdirSync(dir, { recursive: true, encoding: "utf8" }).map((f) => `${dir}/${f}`)).filter((f) => /\.tsx?$/.test(f));
+  const text = files.map((f) => readFileSync(f, "utf8")).join("\n");
+  expect(text).toContain("Visual Crossing");
+  expect(text).not.toMatch(/open-?meteo/i);
+});

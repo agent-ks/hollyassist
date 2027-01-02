@@ -38,9 +38,9 @@ export default function Privacy() {
           <li><b>Neon</b> hosts the database.</li>
           <li><b>Gmail</b> sends the codes for signing up, and receives messages from our contact form.</li>
           <li><b>Geoapify</b> receives an address you search for, and the location of your stay, to find it and the places nearby.</li>
-          <li><b>Visual Crossing</b> or <b>Open-Meteo</b> receives the location and dates of your stay, to look up the weather.</li>
+          <li><b>Visual Crossing</b> receives the location and dates of your stay, to look up the weather.</li>
         </ul>
-        <p>Geoapify, Visual Crossing and Open-Meteo are never sent your name, your notes, or any wifi or key details. These companies may process information outside your country. “Check on Google Maps” is an ordinary link, and Google learns about it only if you tap it.</p>
+        <p>Geoapify and Visual Crossing are never sent your name, your notes, or any wifi or key details. These companies may process information outside your country. “Check on Google Maps” is an ordinary link, and Google learns about it only if you tap it.</p>
         <h2>Cookies</h2>
         <p>We use one cookie, which keeps you logged in. This website sets none of its own.</p>
         <h2>How long we keep it</h2>

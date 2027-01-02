@@ -50,7 +50,8 @@ function code(icon: unknown, cloud: number | null): number | null {
 }
 
 async function days(purpose: string, point: Point, from: string, to: string, who: For): Promise<DayWeather[]> {
-  const params = new URLSearchParams({ unitGroup: "metric", include: "days", iconSet: "icons2", elements: ELEMENTS.join(","), key: key() ?? "" });
+  const params = new URLSearchParams({ unitGroup: "metric", include: "days", iconSet: "icons2", elements: ELEMENTS.join(","), key: key()! });
+  if (!key()) throw new ProviderError("VISUAL_CROSSING_API_KEY is not set");
   // The days are in the place's own time zone.
   const url = `${API}/${point.latitude},${point.longitude}/${from}/${to}?${params}`;
   const data = await inTurn(() => patiently(() => callProvider("Visual Crossing", purpose, who, url)));

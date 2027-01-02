@@ -332,3 +332,12 @@ test("a forecast older than six hours says which day it is from, and each source
   expect(line("2027-01-02T12:00:00Z")).toBe("Mostly sunny, 19 to 28°C. Forecast from Sat 2 Jan.");
   expect(weatherSources([day("", "Visual Crossing").saved!, day("").saved!, { date: "2027-01-06", usual: null, forecast: null }])).toEqual(["Visual Crossing", "Open-Meteo"]);
 });
+
+test("the live app never asks Open-Meteo, even without a key", async () => {
+  vi.stubEnv("VERCEL_ENV", "production");
+  const asked = vi.fn();
+  vi.stubGlobal("fetch", asked);
+  const { days, failed } = await look("sydney", "2027-01-02", "2027-01-03");
+  expect([failed, asked.mock.calls.length]).toEqual([true, 0]);
+  expect((days ?? []).some((d) => d.usual || d.forecast)).toBe(false);
+});

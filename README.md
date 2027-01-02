@@ -28,7 +28,7 @@ The public website is at `/` and its code is in [`site`](site). The app starts a
 2. Copy `.env.example` to `.env.local` and set both database addresses.
 3. To create accounts, also set `EMAIL_ADDRESS` and `EMAIL_APP_PASSWORD`, because signing up needs an emailed code.
 4. To search for addresses and places, also set `GEOAPIFY_API_KEY`. It is optional.
-   Weather works without a key, from Open-Meteo. To get it from Visual Crossing, set `VISUAL_CROSSING_API_KEY`.
+   Weather works without a key, from Open-Meteo. The live app uses only Visual Crossing, with `VISUAL_CROSSING_API_KEY`.
    Receipt photos need `BLOB_READ_WRITE_TOKEN`, from a private Vercel Blob store, and are off without it.
 5. Run `npm install`, `npm run db:migrate` and `npm run dev`, then open <http://localhost:3000>.
 
