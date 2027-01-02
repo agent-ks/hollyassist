@@ -77,6 +77,7 @@ language and give click-by-click steps for anything they must do themselves.
   the forecast updates in `askIfDue`.
 - `lib/weather.ts`: fetches the usual weather and the forecast, which are saved side by side for each day, and decides when
   an update is due. `lib/weather-words.ts` works out the season and the one line. Never label usual weather as a forecast.
+- `components/weather.tsx`: the one line and the compact Weather panel, which the owner asked to keep to one line for each day.
 - `lib/places.ts`: looks up the places near a stay. `lib/hours.ts` reads their opening hours, and gives null for anything it
   can't read for certain. Never guess hours. `PLACE_KINDS` in `lib/options.ts` holds the types.
 - `lib/suggestions.ts`: every checklist suggestion rule, with no screen, server or database code. A rule gives "unknown" when

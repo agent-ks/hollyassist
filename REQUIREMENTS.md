@@ -59,6 +59,8 @@ The original list left these open. The app uses the choice shown. To change one,
 | Checklist items that came from a suggestion | Not copied to a template, because they were for that trip’s weather and places. The new trip makes its own suggestions | P3-R5 |
 | “Who is bringing it” in a template | Copied, and left empty if that family is unticked | P3-R5 |
 | How often the forecast is updated | At most every 6 hours while people open the trip, instead of 14, 7 and 1 days before it. Visual Crossing’s terms say that an older forecast may not be shown as current | P2-R1 |
+| Whether to keep the weather | Kept, on the free plan only. Ask the owner before any paid one | P2-R1 |
+| The Weather panel | One line for each day, because the owner asked for a more compact screen. Daily humidity and millimetres of rain are left out | P2-R1 |
 | Price of Pro | Planned at A$4.99 a month or A$39 a year. Similar travel and bill-splitting apps ask about US$40 to US$50 a year. Marked as a plan that may change | W8 |
 | Who would pay for Pro | Only the organiser. The website says that joining, adding expenses and seeing reports won’t need it, as P3-R6 requires | W8 |
 | What Pro would add | Ideas, not promises: more room for photos, a second organiser, spreadsheet export, budgets and priority support. None is built | W8 |
@@ -262,7 +264,7 @@ These are labelled P2 because R1 to R9 are already used for reports.
 ### Providers
 
 - **Geoapify:** address search, places, place details, opening hours and driving distance. It needs a free key, kept in the server setting `GEOAPIFY_API_KEY`. Without it, addresses are saved as typed and everything else works.
-- **Visual Crossing:** forecast and historical weather, with a free key kept in `VISUAL_CROSSING_API_KEY`. Its free plan allows commercial use, saving the data, and 1,000 records a day. A forecast of up to 15 days is 1 record, and so is each past day, so a new week-long stay uses about 65.
+- **Visual Crossing:** forecast and historical weather, with a free key kept in `VISUAL_CROSSING_API_KEY`. Its free plan allows commercial use, saving the data, and 1,000 records a day. A forecast of up to 15 days is 1 record, and so is each past day, so a new week-long stay uses about 65. Past the limit it refuses calls for a while, and saved weather stays on the screen. The paid “Metered” plan, which nobody has chosen, was US$0.0001 a record after the first 1,000 each day, in January 2027.
 - **Open-Meteo:** used only while there is no Visual Crossing key. It needs no key, but is for non-commercial use only, and it can refuse calls from addresses that many sites share, such as Vercel’s.
 - No Google services, because Google’s terms do not allow saving this data.
 - Each provider is behind a small interface, so it can be replaced. Ask the owner before adding any paid service.

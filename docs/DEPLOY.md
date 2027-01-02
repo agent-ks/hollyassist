@@ -114,6 +114,10 @@ Visual Crossing's free plan allows 1,000 records a day, and may be used by an ap
 uses about 65 records, and each forecast update uses 1. Until you do this step, weather comes from Open-Meteo. That is only
 allowed while the app sells nothing, and it sometimes refuses calls from Vercel.
 
+Past the limit, Visual Crossing refuses calls for a while. Saved weather stays on the screen, and new stays say that the
+weather couldn't be loaded. Paying is a separate choice: their "Metered" plan was US$0.0001 a record after the first 1,000
+each day, in January 2027. Check whether it has a monthly minimum before choosing it.
+
 1. Go to <https://www.visualcrossing.com/sign-up> and create a free account. Don't add a card or choose a paid plan, so that
    it can't charge you. Make only one account, because their terms don't allow more.
 2. Open your **Account** page and copy the **Key**.
@@ -160,6 +164,7 @@ log:
 | --- | --- |
 | "EMAIL_ADDRESS and EMAIL_APP_PASSWORD must both be set" | Add both, as in step 5, for **Production** |
 | "The mailbox refused EMAIL_ADDRESS or EMAIL_APP_PASSWORD" | Make a new app password while signed in to that same Gmail account, and save both settings again. The normal Gmail password doesn't work |
+| "VISUAL_CROSSING_API_KEY is not set", or "Visual Crossing refused VISUAL_CROSSING_API_KEY" | This doesn't stop the build. Follow "Set up the weather" in step 6, and deploy again |
 | "GEOAPIFY_API_KEY is not set", or "Geoapify refused GEOAPIFY_API_KEY" | This doesn't stop the build. Add or correct the key, as in step 6, and deploy again |
 | "No storage is connected, so receipt photos are off" | This doesn't stop the build. Connect the storage, as in step 7, and deploy again |
 | "DATABASE_URL is not set" | Connect the database, as in step 3 |
