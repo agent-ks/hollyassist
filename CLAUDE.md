@@ -77,12 +77,16 @@ language and give click-by-click steps for anything they must do themselves.
   the forecast updates in `askIfDue`.
 - `lib/weather.ts`: fetches the usual weather and the forecast, which are saved side by side for each day, and decides when
   an update is due. `lib/weather-words.ts` works out the season and the one line. Never label usual weather as a forecast.
+- `components/weather.tsx`: the one line and the compact Weather panel, which the owner asked to keep to one line for each day.
 - `lib/places.ts`: looks up the places near a stay. `lib/hours.ts` reads their opening hours, and gives null for anything it
   can't read for certain. Never guess hours. `PLACE_KINDS` in `lib/options.ts` holds the types.
 - `lib/suggestions.ts`: every checklist suggestion rule, with no screen, server or database code. A rule gives "unknown" when
   data is missing. Never change a `key` that is in use, because answers are saved with it. `lib/offers.ts` adds what is
   listed and answered. Every query on `suggestion_answers` is limited to the member's family and the shared list.
-- `tests/samples/open-meteo.json`: real responses, so the tests never call Open-Meteo.
+- `tests/samples/open-meteo.json`: real responses, so the tests never call Open-Meteo. Never commit recorded responses from
+  Visual Crossing: its terms forbid publishing the data, and this repository is public.
+- Weather comes from Visual Crossing when `VISUAL_CROSSING_API_KEY` is set, and otherwise from Open-Meteo, which must not be used
+  once the app sells anything. Each saved day says who it came from (`by`), so that the right credit is shown.
 - `lib/providers`: one file for each outside service, chosen in `index.ts`. Every call goes through `callProvider`, which
   records it. No Google services: the
   "Check on Google Maps" link is a plain web address. Never send or record names, notes, wifi or safe details, and never log an address,
@@ -135,7 +139,7 @@ language and give click-by-click steps for anything they must do themselves.
   kind of session. Replacing the password replaces the key, which logs out every device. Never log or return passwords,
   codes or email addresses, and never send an email address to other members or to `/super`.
 - `scripts/check-settings.mjs` stops the production build when the email settings are missing or refused, because
-  otherwise nobody could sign up. It only warns about a missing Geoapify key or photo storage, because the app works without
+  otherwise nobody could sign up. It only warns about a missing Geoapify or weather key, or photo storage, because the app works without
   them.
 - `app/(app)/trip/[tripId]/page.tsx`: a short list of rows, each with one line, that open their details or form in a panel. The
   owner found the earlier sections crowded, so add a row and a panel rather than a section.
@@ -175,7 +179,7 @@ language and give click-by-click steps for anything they must do themselves.
   trip. Build first, then use `next start`. Check at 320px and 390px wide: no sideways scrolling, nothing cut off, and
   every button at least 44px tall.
 - The browser scripts aren't kept in the repository. To run without real services, replace `fetch` for
-  `api.geoapify.com`, and for `vercel.com` and `*.blob.vercel-storage.com`, in a file loaded with `NODE_OPTIONS=--require`, and point `EMAIL_SERVER` at a small local mail server
+  `api.geoapify.com` and `weather.visualcrossing.com`, and for `vercel.com` and `*.blob.vercel-storage.com`, in a file loaded with `NODE_OPTIONS=--require`, and point `EMAIL_SERVER` at a small local mail server
   (`smtp://localhost:2525`). Repeated runs reach the app's own limit on tries: clear `login_attempts` in the local
   database only.
 - Never use the live site or its database for tests.

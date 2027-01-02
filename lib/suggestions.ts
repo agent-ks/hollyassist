@@ -28,9 +28,11 @@ export type Suggestion = {
   forecast: boolean;
   /** Whose data the reason comes from, so that the provider is credited. */
   source: "weather" | "places" | null;
+  /** The weather's providers, when the reason comes from it. */
+  credits: string[];
 };
 
-export type Ruled = Suggestion & {
+export type Ruled = Omit<Suggestion, "credits"> & {
   /** For the whole trip, including days that have passed. */
   needed: "yes" | "no" | "unknown";
   /** Needed for the days that are left. */

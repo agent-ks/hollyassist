@@ -26,6 +26,8 @@ export interface PlacesProvider {
 
 /** Dates are days in the given time zone. Days without an answer are left out. */
 export interface WeatherProvider {
+  /** Saved with each day, to show the right credit. */
+  name: string;
   /** How many days after today in UTC "forecast" covers. */
   daysAhead: number;
   forecast(point: Point, timeZone: string, from: string, to: string, who: For): Promise<DayWeather[]>;

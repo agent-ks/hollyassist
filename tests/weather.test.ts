@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { stayByDay, tripDays } from "@/lib/stays";
 import type { SavedDay, Trip, UsualDay } from "@/lib/types";
 import { lookUpWeather, savedDays, updateDue } from "@/lib/weather";
-import { season, usualLine, weatherLine, type TripDay } from "@/lib/weather-words";
+import { season, usualLine, weatherLine, weatherSources, type TripDay } from "@/lib/weather-words";
 import { NEW_TRIP, tripWithTwoPhones } from "./helpers";
 // Real Open-Meteo responses, recorded on 1 January 2027.
 import samples from "./samples/open-meteo.json";
@@ -32,6 +32,7 @@ beforeEach(() => {
   broken = "";
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubEnv("GEOAPIFY_API_KEY", "");
+  vi.stubEnv("VISUAL_CROSSING_API_KEY", "");
   vi.stubGlobal("fetch", async (address: string) => {
     const url = new URL(address);
     const kind = url.host.startsWith("archive") ? "archive" : "forecast";
@@ -59,8 +60,8 @@ test("a trip 60 days away gets the usual weather from the last five complete yea
   expect(calls.sort()).toEqual([2022, 2023, 2024, 2025, 2026].map((y) => `archive ${y}-02-${y === 2024 ? 28 : 27} ${y}-03-11`));
   expect(days).toHaveLength(7);
   // Worked out separately from the same recorded responses.
-  expect(days![0]).toEqual({ date: "2027-03-02", forecast: null, usual: { high: 25.7, low: 19.4, humidity: 81, wind: 21.5, rainyDays: 66 } });
-  expect(days![6].usual).toEqual({ high: 25.9, low: 18.2, humidity: 77.3, wind: 21.3, rainyDays: 54 });
+  expect(days![0]).toEqual({ date: "2027-03-02", forecast: null, usual: { high: 25.7, low: 19.4, humidity: 81, wind: 21.5, rainyDays: 66, by: "Open-Meteo" } });
+  expect(days![6].usual).toEqual({ high: 25.9, low: 18.2, humidity: 77.3, wind: 21.3, rainyDays: 54, by: "Open-Meteo" });
   expect(weatherLine(tripDaysAt("sydney", days!), "2027-01-01")).toBe("Autumn. Usually warm and humid, 18 to 26°C, often rainy.");
 });
 
@@ -75,8 +76,8 @@ test("a trip 5 days away gets the forecast for every day, and keeps the usual we
   expect(calls.filter((c) => c.startsWith("forecast"))).toEqual(["forecast 2027-01-06 2027-01-10"]);
   expect(days![0]).toEqual({
     date: "2027-01-06",
-    usual: { high: 25.3, low: 18.5, humidity: 77.2, wind: 22.5, rainyDays: 57 },
-    forecast: { date: "2027-01-06", high: 29.3, low: 19.9, humidity: 72, rain: 0, rainChance: 4, wind: 23.6, uv: 9.35, code: 0, fetchedAt: NOW.toISOString() },
+    usual: { high: 25.3, low: 18.5, humidity: 77.2, wind: 22.5, rainyDays: 57, by: "Open-Meteo" },
+    forecast: { date: "2027-01-06", high: 29.3, low: 19.9, humidity: 72, rain: 0, rainChance: 4, wind: 23.6, uv: 9.35, code: 0, fetchedAt: NOW.toISOString(), by: "Open-Meteo" },
   });
   expect(weatherLine(tripDaysAt("sydney", days!), "2027-01-01")).toBe("Mostly cloudy, 20 to 32°C.");
 });
@@ -165,16 +166,16 @@ test("weather saved before this update can still be read", () => {
   expect(read).toHaveLength(2);
 });
 
-test("an update is due 14, 7 and 1 days before the start, once for each date that has come", () => {
-  const due = (askedOn: string, today: string) => updateDue("2027-03-15", "2027-03-20", askedOn, today);
-  expect([due("2027-01-01", "2027-02-28"), due("2027-01-01", "2027-03-01"), due("2027-03-01", "2027-03-07")]).toEqual([false, true, false]);
-  expect([due("2027-03-01", "2027-03-08"), due("2027-03-08", "2027-03-13"), due("2027-03-08", "2027-03-14")]).toEqual([true, false, true]);
-  expect([due("2027-03-14", "2027-03-18"), due("2027-03-08", "2027-03-18"), due("2027-03-08", "2027-03-21")]).toEqual([false, true, false]);
+test("an update is due 6 hours after the last one, from when the forecast reaches the trip until it ends", () => {
+  vi.stubEnv("VISUAL_CROSSING_API_KEY", "weather-key");
+  const due = (today: string, hours: number) => updateDue("2027-03-15", "2027-03-20", new Date(0), today, hours * 3_600_000);
+  expect([due("2027-02-28", 900), due("2027-03-01", 900), due("2027-03-01", 5.9), due("2027-03-01", 6)]).toEqual([false, true, false, true]);
+  expect([due("2027-03-20", 6), due("2027-03-21", 900)]).toEqual([true, false]);
 });
 
 const TODAY = todayIn(PLACES.sydney.timeZone);
 
-/** A trip with one stay, set up "ago" days ago and starting in "startsIn" days. */
+/** A trip with one stay, set up "ago" hours ago and starting in "startsIn" days. */
 async function savedTrip(startsIn: number, ago: number) {
   const made = await tripWithTwoPhones();
   const { tripId, admin, bo } = made;
@@ -182,17 +183,17 @@ async function savedTrip(startsIn: number, ago: number) {
   const stay = { id: randomUUID(), address: "Sydney", ...PLACES.sydney };
   expect((await admin.call(trip.PATCH, { tripId }, { ...NEW_TRIP, ...dates, stays: [stay] })).status).toBe(200);
   await settle();
-  await db.query("update stay_lookups set asked_on = $2 where trip_id = $1", [tripId, addDays(TODAY, -ago)]);
   // Places have no key in these tests, so they count as done to keep out of the way.
   await db.query("update stay_lookups set state = 'done' where trip_id = $1 and kind = 'places'", [tripId]);
   calls = [];
   const open = async (phone = bo): Promise<Trip> => (await phone.call(trip.GET, { tripId })).data;
   const wait = (minutes: number) => db.query("update stay_lookups set changed_at = changed_at - $2 * interval '1 minute' where trip_id = $1", [tripId, minutes]);
+  await wait(ago * 60);
   return { ...made, stay, open, wait };
 }
 
 test("two members opening a trip together cause one call, and everyone sees the new forecast", async () => {
-  const { admin, bo, open } = await savedTrip(5, 30); // 14 and 7 days before have both come.
+  const { admin, bo, open } = await savedTrip(5, 7);
   const seen = await Promise.all([open(admin), open(bo), open(admin), open(bo)]);
   await settle();
   expect(calls).toEqual([`forecast ${addDays(TODAY, 5)} ${addDays(TODAY, 9)}`]);
@@ -206,12 +207,12 @@ test("two members opening a trip together cause one call, and everyone sees the 
   expect(calls).toHaveLength(1);
 });
 
-test("opening makes no call when setup was after the last update's date, or the trip is complete", async () => {
-  const early = await savedTrip(60, 30);
+test("opening makes no call when the forecast is fresh or out of reach, or the trip is complete", async () => {
+  const early = await savedTrip(60, 700);
   await early.open();
-  const recent = await savedTrip(5, 1);
+  const recent = await savedTrip(5, 5);
   await recent.open();
-  const done = await savedTrip(5, 30);
+  const done = await savedTrip(5, 7);
   await done.admin.call(complete.POST, { tripId: done.tripId }, { complete: true });
   await done.open();
   await settle();
@@ -219,7 +220,7 @@ test("opening makes no call when setup was after the last update's date, or the 
 });
 
 test("a forecast update that fails keeps the old one, and opening retries hourly, up to three times", async () => {
-  const { open, wait, admin, tripId } = await savedTrip(5, 30);
+  const { open, wait, admin, tripId } = await savedTrip(5, 7);
   const before = (await db.query("select data from stay_lookups where trip_id = $1 and kind = 'weather'", [tripId])).rows[0].data;
   broken = "forecast";
   const openAndSettle = async () => {
@@ -238,9 +239,9 @@ test("a forecast update that fails keeps the old one, and opening retries hourly
   }
   await wait(61);
   expect(await openAndSettle()).toBe(0);
-  // The next date starts afresh.
+  // Six hours after the last try, it starts afresh.
   broken = "";
-  await db.query("update stay_lookups set asked_on = $2 where trip_id = $1", [tripId, addDays(TODAY, -3)]);
+  await wait(300);
   expect(await openAndSettle()).toBe(1);
   expect((await open()).stays[0].weather!.state).toBe("done");
 });
@@ -260,4 +261,74 @@ test("each day is filled from its own stay", () => {
   const days = stayByDay("2027-01-30", "2027-02-04", stays).map((d) => ({ date: d.date, latitude: latitude[d.stayId] }));
   expect(usualLine(days)).toBe(""); // Three days each, and the first stay has no season.
   expect(usualLine(days.slice(1))).toBe("Summer.");
+});
+
+/** Answers in Visual Crossing's form, with made-up figures, because its terms forbid publishing real ones. */
+function visualCrossing(answer: (from: string, to: string) => object[], refusals = 0) {
+  const asked: URL[] = [];
+  let open = 0;
+  vi.stubEnv("VISUAL_CROSSING_API_KEY", "weather-key");
+  vi.stubGlobal("fetch", async (address: string) => {
+    const url = new URL(address);
+    asked.push(url);
+    expect(++open).toBe(1); // The free plan takes one request at a time.
+    await new Promise((done) => setTimeout(done, 2));
+    open--;
+    if (refusals-- > 0) return new Response("Too many", { status: 429 });
+    const [from, to] = url.pathname.split("/").slice(-2);
+    return Response.json({ queryCost: 1, days: answer(from, to) });
+  });
+  return asked;
+}
+const made = (date: string, more: object = {}) =>
+  ({ datetime: date, tempmax: 26.4, tempmin: 17.2, humidity: 60.5, precip: 0.4, precipprob: 12.9, windspeed: 20.1, uvindex: 8, cloudcover: 10, icon: "clear-day", ...more });
+
+test("with its key, Visual Crossing gives the usual weather and the forecast, one request at a time", async () => {
+  const asked = visualCrossing((from, to) => tripDays(from, to).map((d) => made(d, d < "2027" ? { precip: d.startsWith("2025") ? 4 : 0 } : {})));
+  const { days, failed } = await look("sydney", "2027-01-14", "2027-01-17");
+  expect(failed).toBe(false);
+  expect(asked.map((u) => u.pathname.split("/").slice(-3).join(" ")).sort()).toEqual([
+    ...[2022, 2023, 2024, 2025, 2026].map((y) => `-33.87,151.21 ${y}-01-11 ${y}-01-20`), "-33.87,151.21 2027-01-14 2027-01-15",
+  ]);
+  expect(asked.every((u) => u.searchParams.get("unitGroup") === "metric" && u.searchParams.get("include") === "days")).toBe(true);
+  expect(days![0]).toEqual({
+    date: "2027-01-14",
+    usual: { high: 26.4, low: 17.2, humidity: 60.5, wind: 20.1, rainyDays: 20, by: "Visual Crossing" },
+    forecast: { date: "2027-01-14", high: 26.4, low: 17.2, humidity: 60.5, rain: 0.4, rainChance: 13, wind: 20.1, uv: 8, code: 0, fetchedAt: NOW.toISOString(), by: "Visual Crossing" },
+  });
+  expect(days!.map((d) => !!d.forecast)).toEqual([true, true, false, false]);
+});
+
+test("Visual Crossing's icons become the words the app uses, and missing figures stay missing", async () => {
+  const icons = ["clear-day", "partly-cloudy-day", "cloudy", "fog", "rain", "showers-day", "snow", "snow-showers-night", "thunder-rain", "thunder-showers-day", "wind", "new"];
+  visualCrossing((from, to) => tripDays(from, to).map((d, i) => made(d, { icon: icons[i], cloudcover: i === 10 ? 95 : null })));
+  const { days } = await look("sydney", "2027-01-02", "2027-01-13");
+  expect(days!.map((d) => d.forecast!.code)).toEqual([0, 2, 3, 45, 63, 80, 73, 85, 95, 95, 3, null]);
+  visualCrossing((from) => [made(from, { precip: null, precipprob: null, humidity: null }), { datetime: addDays(from, 1), tempmax: null, tempmin: null }]);
+  const gaps = (await look("sydney", "2027-01-02", "2027-01-03")).days!;
+  expect(gaps.map((d) => d.forecast && [d.forecast.rain, d.forecast.rainChance, d.forecast.humidity])).toEqual([[null, null, null], null]);
+});
+
+test("a busy answer is tried again shortly, and the key is never recorded", async () => {
+  const asked = visualCrossing((from, to) => tripDays(from, to).map((d) => made(d)), 1);
+  const { tripId } = await tripWithTwoPhones();
+  const was = (await look("sydney", "2027-01-02", "2027-01-02")).days!;
+  asked.length = 0;
+  visualCrossing((from, to) => tripDays(from, to).map((d) => made(d)), 1);
+  const { days, failed } = await lookUpWeather(PLACES.sydney, PLACES.sydney.timeZone, ["2027-01-02"], was, { tripId }, NOW);
+  expect([failed, days!.length]).toEqual([false, 1]);
+  const { rows } = await db.query("select * from provider_calls where trip_id = $1 order by worked", [tripId]);
+  expect(rows.map((r) => [r.provider, r.purpose, r.result])).toEqual([["Visual Crossing", "forecast", "Refused with 429"], ["Visual Crossing", "forecast", "OK"]]);
+  expect(JSON.stringify(rows)).not.toMatch(/weather-key|151\.21/);
+});
+
+test("a forecast older than six hours says which day it is from, and each source gets its own credit", () => {
+  const day = (fetchedAt: string, by?: string): TripDay => ({
+    date: "2027-01-05", latitude: -33.87,
+    saved: { date: "2027-01-05", usual: null, forecast: { date: "2027-01-05", high: 28, low: 19, humidity: 50, rain: 0, rainChance: 0, wind: 1, uv: 1, code: 0, fetchedAt, by } },
+  });
+  const line = (fetchedAt: string) => weatherLine([day(fetchedAt)], "2027-01-03", new Date("2027-01-03T06:00:00Z"));
+  expect(line("2027-01-03T06:00:01Z")).toBe("Mostly sunny, 19 to 28°C.");
+  expect(line("2027-01-02T12:00:00Z")).toBe("Mostly sunny, 19 to 28°C. Forecast from Sat 2 Jan.");
+  expect(weatherSources([day("", "Visual Crossing").saved!, day("").saved!, { date: "2027-01-06", usual: null, forecast: null }])).toEqual(["Visual Crossing", "Open-Meteo"]);
 });

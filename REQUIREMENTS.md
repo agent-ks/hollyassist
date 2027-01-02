@@ -58,6 +58,9 @@ The original list left these open. The app uses the choice shown. To change one,
 | Chart on “My year” | One bar for each trip’s total, and one chart for each currency. Left out when a currency has one trip, because there is nothing to compare | P3-R6 |
 | Checklist items that came from a suggestion | Not copied to a template, because they were for that trip’s weather and places. The new trip makes its own suggestions | P3-R5 |
 | “Who is bringing it” in a template | Copied, and left empty if that family is unticked | P3-R5 |
+| How often the forecast is updated | At most every 6 hours while people open the trip, instead of 14, 7 and 1 days before it. Visual Crossing’s terms say that an older forecast may not be shown as current | P2-R1 |
+| Whether to keep the weather | Kept, on the free plan only. Ask the owner before any paid one | P2-R1 |
+| The Weather panel | One line for each day, because the owner asked for a more compact screen. Daily humidity and millimetres of rain are left out | P2-R1 |
 | Price of Pro | Planned at A$4.99 a month or A$39 a year. Similar travel and bill-splitting apps ask about US$40 to US$50 a year. Marked as a plan that may change | W8 |
 | Who would pay for Pro | Only the organiser. The website says that joining, adding expenses and seeing reports won’t need it, as P3-R6 requires | W8 |
 | What Pro would add | Ideas, not promises: more room for photos, a second organiser, spreadsheet export, budgets and priority support. None is built | W8 |
@@ -261,10 +264,11 @@ These are labelled P2 because R1 to R9 are already used for reports.
 ### Providers
 
 - **Geoapify:** address search, places, place details, opening hours and driving distance. It needs a free key, kept in the server setting `GEOAPIFY_API_KEY`. Without it, addresses are saved as typed and everything else works.
-- **Open-Meteo:** forecast and historical weather, with no key on the free plan.
+- **Visual Crossing:** forecast and historical weather, with a free key kept in `VISUAL_CROSSING_API_KEY`. Its free plan allows commercial use, saving the data, and 1,000 records a day. A forecast of up to 15 days is 1 record, and so is each past day, so a new week-long stay uses about 65. Past the limit it refuses calls for a while, and saved weather stays on the screen. The paid “Metered” plan, which nobody has chosen, was US$0.0001 a record after the first 1,000 each day, in January 2027.
+- **Open-Meteo:** used only while there is no Visual Crossing key. It needs no key, but is for non-commercial use only, and it can refuse calls from addresses that many sites share, such as Vercel’s.
 - No Google services, because Google’s terms do not allow saving this data.
 - Each provider is behind a small interface, so it can be replaced. Ask the owner before adding any paid service.
-- **Before the app sells anything or shows ads:** Open-Meteo’s free plan is for non-commercial use only. The app then needs its Professional plan or higher, because Standard excludes historical weather.
+- **Before the app sells anything or shows ads:** the Visual Crossing key must be set, so that Open-Meteo is no longer used.
 
 ### When the server looks things up
 
@@ -295,16 +299,16 @@ These are labelled P2 because R1 to R9 are already used for reports.
 
 **Usual weather.** Looked up once, when a stay or new days are added, and then kept.
 
-- It uses Open-Meteo’s history for the same dates in the last 5 complete years, plus 3 days either side.
+- It uses the provider’s history for the same dates in the last 5 complete years, plus 3 days either side.
 - For each trip day it saves the average high, low, humidity and maximum wind, and the share of past days with 1 mm of rain or more.
 - The trip is described by its average high: hot from 30°C, warm from 23, mild from 16, cool from 8, otherwise cold.
 - It is humid at 70% humidity or more with an average high of 23°C or more, often rainy when 40% or more of past days had rain, and usually dry at 15% or less.
 
-**Forecast.** It reaches 16 days at most, counting today. In Australia it is 15 for about half of each day, because the provider counts from the date in UTC.
+**Forecast.** It reaches 15 days at most, counting today. In Australia it is 14 for about half of each day, because the app counts from the date in UTC. With Open-Meteo it is one day more.
 
 - Trip days already in range are fetched at setup.
-- It is updated from 14 days, 7 days and 1 day before the start. The first member to open the trip on or after each date triggers it for everyone. If several dates have come, that is one update, with one call for each stay.
-- Dates that had already come at the last lookup are skipped. A trip that has ended is not updated.
+- Once part of the trip is in reach, and until it ends, it is updated when a member opens the trip and the last lookup was 6 hours ago or more. That is one call for each stay, for everyone. Nothing is updated while nobody opens the trip.
+- Until that update arrives, or if it fails, the one line ends with the day the forecast is from, such as “Forecast from Sat 2 Jan.”
 - If an update fails, the old forecast stays. Opening the trip tries again at most once an hour, up to 3 times.
 - For each day it saves the weather code, high, low, humidity, rain chance and amount, maximum wind, maximum UV and when it was fetched.
 - A forecast replaces the usual weather for that day only. The usual figures stay saved.
@@ -312,7 +316,7 @@ These are labelled P2 because R1 to R9 are already used for reports.
 **Display.**
 
 - One row at the top of the trip screen with a single line, such as “Summer. Usually hot and humid, 22 to 31°C, often rainy.” and later “Mostly sunny, 19 to 28°C. Rain likely Tuesday.”
-- Tapping it opens a panel with one row for each day, labelled “Usual” or “Forecast”, with the high, low, rain and humidity. Rows are grouped by stay if there are several, with when they were updated.
+- Tapping it opens a compact panel with one line for each day: the date, a small picture of the sky for a forecast, the chance of rain or share of rainy days, and the high and low. The days sit under one “Forecast” and one “Usual” heading, grouped by stay if there are several, with when they were updated. Humidity and millimetres are left out to keep it short, and humidity still counts in the one line and the suggestions.
 - Usual weather is never presented as a forecast.
 - The row is hidden once the trip is completed or its last day has passed.
 - There is no weather tab, hourly data, map or large card.
@@ -409,7 +413,7 @@ Plain text notes about each stay. Every field is optional, can be added at any t
 
 ### Credits
 
-The opened sections, and an opened suggestion that uses the data, show these in small text, all linked: “Weather data by Open-Meteo.com” with “CC BY 4.0”, “Powered by Geoapify” and “© OpenStreetMap contributors”.
+The opened sections, and an opened suggestion that uses the data, show these in small text, all linked: “Weather data provided by Visual Crossing Weather”, or “Weather data by Open-Meteo.com” with “CC BY 4.0”, for whichever the days on show came from, “Powered by Geoapify” and “© OpenStreetMap contributors”.
 
 ## Phase 3 requirements
 

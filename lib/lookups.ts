@@ -64,10 +64,10 @@ export async function lookUpNow(tripId: string): Promise<void> {
       }
       // Ignored if the address or the dates have changed meanwhile, because a newer lookup is then waiting.
       await db.query(
-        `update stay_lookups set state = $5, changed_at = now(), asked_on = $6,
+        `update stay_lookups set state = $5, changed_at = now(),
                 data = coalesce($4::jsonb, data), data_at = case when $4::jsonb is null then data_at else now() end
          where stay_id = $1 and kind = $2 and version = $3`,
-        [job.stayId, job.kind, job.version, data && JSON.stringify(data), failed ? "failed" : "done", todayIn(job.timeZone)],
+        [job.stayId, job.kind, job.version, data && JSON.stringify(data), failed ? "failed" : "done"],
       );
     }),
   );
@@ -78,13 +78,13 @@ const savedPlaces = (data: any[] | null): SavedPlace[] | null => (data?.every((p
 
 type LookupRow = {
   stayId: string; kind: Kind; state: string; retries: number; version: number; changedAt: Date; data: any; dataAt: Date | null;
-  askedOn: string | null; byOpening: boolean;
+  byOpening: boolean;
 };
 
 const loadLookups = async (on: Db, tripId: string) =>
   (await on.query<LookupRow>(
     `select stay_id as "stayId", kind, state, retries, version, changed_at as "changedAt", data, data_at as "dataAt",
-            asked_on as "askedOn", by_opening as "byOpening"
+            by_opening as "byOpening"
      from stay_lookups where trip_id = $1`,
     [tripId],
   )).rows;
@@ -126,14 +126,14 @@ async function askIfDue(trip: Opened, stays: { id: string; timeZone: string | nu
     if (trip.completed || !timeZone || row.kind !== "weather" || state === "looking") continue;
     if (state === "failed" && now - row.changedAt.getTime() < HOUR) continue;
     const today = todayIn(timeZone, new Date(now));
-    const due = updateDue(trip.startDate, trip.endDate, row.askedOn ?? todayIn(timeZone, row.changedAt), today);
+    const due = updateDue(trip.startDate, trip.endDate, row.changedAt, today, now);
     const retry = !due && state === "failed" && row.byOpening && row.retries < MAX_RETRIES && today <= trip.endDate;
     if (!due && !retry) continue;
     const retries = retry ? row.retries + 1 : 0;
     const { rowCount } = await db.query(
-      `update stay_lookups set state = 'waiting', version = version + 1, retries = $4, by_opening = true, asked_on = $5, changed_at = now()
+      `update stay_lookups set state = 'waiting', version = version + 1, retries = $4, by_opening = true, changed_at = now()
        where stay_id = $1 and kind = $2 and version = $3`,
-      [row.stayId, row.kind, row.version, retries, today],
+      [row.stayId, row.kind, row.version, retries],
     );
     if (!rowCount) continue;
     Object.assign(row, { state: "waiting", changedAt: new Date(now) });

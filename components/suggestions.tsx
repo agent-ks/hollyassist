@@ -41,7 +41,7 @@ export function Suggestions({ url, suggestions, refresh }: { url: string; sugges
                 <div className="answers">
                   {s.list === "family" ? [family, shared] : [shared, family]}
                   <button type="button" className="no" disabled={saving} onClick={() => answer(s, "declined")}>No thanks</button>
-                  {s.source === "weather" && <WeatherCredits />}
+                  {s.source === "weather" && <WeatherCredits sources={s.credits} />}
                   {s.source === "places" && <PlacesCredits />}
                 </div>
               )}

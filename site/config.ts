@@ -11,4 +11,4 @@ export const STORES = { apple: "", google: "" };
 export const PRO_PRICE = { currency: "A$", month: "4.99", year: "39", yearAsMonth: "3.25", saving: "35%" };
 
 /** When the privacy policy or the terms last changed. */
-export const LEGAL_DATE = "1 January 2027";
+export const LEGAL_DATE = "2 January 2027";

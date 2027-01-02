@@ -12,20 +12,27 @@ export function Freshness({ lookup, what }: { lookup: Pick<StayLookup<unknown>, 
   const saved = lookup.updatedAt && shortDate(today(new Date(lookup.updatedAt)));
   return (
     <p className="quiet">
-      {lookup.state === "looking" && `Looking up the ${what}…`}
+      {lookup.state === "looking" && (saved ? `Updating the ${what}. This is from ${saved}.` : `Looking up the ${what}…`)}
       {lookup.state === "failed" && (saved ? `The last update didn’t work. This is from ${saved}.` : `The ${what} couldn’t be loaded.`)}
       {lookup.state === "done" && `Updated ${saved}.`}
     </p>
   );
 }
 
-export function WeatherCredits() {
+export function WeatherCredits({ sources }: { sources: string[] }) {
   return (
-    <p className="credits">
-      <Credit href="https://open-meteo.com/">Weather data by Open-Meteo.com</Credit>
-      {" · "}
-      <Credit href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Credit>
-    </p>
+    <>
+      {sources.includes("Visual Crossing") && (
+        <p className="credits"><Credit href="https://www.visualcrossing.com/">Weather data provided by Visual Crossing Weather</Credit></p>
+      )}
+      {sources.includes("Open-Meteo") && (
+        <p className="credits">
+          <Credit href="https://open-meteo.com/">Weather data by Open-Meteo.com</Credit>
+          {" · "}
+          <Credit href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Credit>
+        </p>
+      )}
+    </>
   );
 }
 

@@ -36,6 +36,7 @@ beforeEach(() => {
   calls.length = waiting.length = 0;
   broken = "";
   vi.stubEnv("GEOAPIFY_API_KEY", "secret-key");
+  vi.stubEnv("VISUAL_CROSSING_API_KEY", "");
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubGlobal("fetch", async (address: string, init: RequestInit) => {
     const url = new URL(address);

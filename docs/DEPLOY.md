@@ -89,7 +89,7 @@ The app sends at most 300 codes a day, and at most 10 a day to one address.
 
 Geoapify finds addresses and the places near them. Its free plan needs no card and allows 3,000 credits a day, which is
 far more than a few families use. Without this step everything else still works, but an address can only be saved as
-typed, without weather or places. Weather comes from Open-Meteo, which needs no setting.
+typed, without weather or places.
 
 **Get the key**
 
@@ -107,6 +107,24 @@ typed, without weather or places. Weather comes from Open-Meteo, which needs no 
 
 Never write the key in GitHub. If it is ever seen by someone else, make a new one in Geoapify, save it in Vercel, deploy
 again, and then remove the old one.
+
+**Set up the weather**
+
+Visual Crossing's free plan allows 1,000 records a day, and may be used by an app that sells something. A new week-long stay
+uses about 65 records, and each forecast update uses 1. Until you do this step, weather comes from Open-Meteo. That is only
+allowed while the app sells nothing, and it sometimes refuses calls from Vercel.
+
+Past the limit, Visual Crossing refuses calls for a while. Saved weather stays on the screen, and new stays say that the
+weather couldn't be loaded. Paying is a separate choice: their "Metered" plan was US$0.0001 a record after the first 1,000
+each day, in January 2027. Check whether it has a monthly minimum before choosing it.
+
+1. Go to <https://www.visualcrossing.com/sign-up> and create a free account. Don't add a card or choose a paid plan, so that
+   it can't charge you. Make only one account, because their terms don't allow more.
+2. Open your **Account** page and copy the **Key**.
+3. In Vercel, open the **hollyassist** project, then **Settings → Environment Variables**.
+4. Add `VISUAL_CROSSING_API_KEY`, with the key as its value. Choose **Production** only, turn on **Sensitive** if offered,
+   then **Save**.
+5. Deploy again, as in step 8. The build log should say "Weather key works."
 
 ## 7. Set up storage for receipt photos
 
@@ -146,6 +164,7 @@ log:
 | --- | --- |
 | "EMAIL_ADDRESS and EMAIL_APP_PASSWORD must both be set" | Add both, as in step 5, for **Production** |
 | "The mailbox refused EMAIL_ADDRESS or EMAIL_APP_PASSWORD" | Make a new app password while signed in to that same Gmail account, and save both settings again. The normal Gmail password doesn't work |
+| "VISUAL_CROSSING_API_KEY is not set", or "Visual Crossing refused VISUAL_CROSSING_API_KEY" | This doesn't stop the build. Follow "Set up the weather" in step 6, and deploy again |
 | "GEOAPIFY_API_KEY is not set", or "Geoapify refused GEOAPIFY_API_KEY" | This doesn't stop the build. Add or correct the key, as in step 6, and deploy again |
 | "No storage is connected, so receipt photos are off" | This doesn't stop the build. Connect the storage, as in step 7, and deploy again |
 | "DATABASE_URL is not set" | Connect the database, as in step 3 |
@@ -202,8 +221,8 @@ by itself after the next deploy.
 
 ## Before you charge for anything
 
-The free plans are for personal use. Before selling a Pro plan, move to paid plans at Vercel and Open-Meteo, whose free
-plans don't allow commercial use, and check the terms of Neon and Geoapify.
+The free plans are for personal use. Before selling a Pro plan, move to a paid plan at Vercel, whose free
+plan doesn't allow commercial use, make sure the weather key above is set, and check the terms of Neon and Geoapify.
 
 ## Quiet periods between trips
 
