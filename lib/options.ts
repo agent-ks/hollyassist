@@ -10,6 +10,8 @@ export const MAX_SAFES = 20;
 /** For the website's contact form. */
 export const CONTACT_TOPICS = ["A question", "A problem", "An idea", "Hollyassist Pro", "My account or data"];
 export const MAX_MESSAGE = 4000;
+/** In milliseconds. A forecast older than this may not be shown as current, by Visual Crossing's terms. */
+export const FORECAST_FRESH = 6 * 60 * 60 * 1000;
 /** For each person. */
 export const MAX_TEMPLATES = 30;
 /** Photos of receipts on one expense, and the size of each after the phone has shrunk it. */

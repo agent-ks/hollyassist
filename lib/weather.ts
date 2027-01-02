@@ -1,6 +1,7 @@
 import { addDays, todayIn, yearsBefore } from "./dates";
+import { FORECAST_FRESH } from "./options";
 import { weatherProvider } from "./providers";
-import type { DayWeather, For, Point } from "./providers/types";
+import type { DayWeather, For, Point, WeatherProvider } from "./providers/types";
 import type { SavedDay, UsualDay } from "./types";
 
 const YEARS = 5;
@@ -8,16 +9,10 @@ const YEARS = 5;
 const EITHER_SIDE = 3;
 /** This much rain, in millimetres, counts as a rainy day. */
 const RAINY = 1;
-/** The forecast is fetched again this many days before the trip starts. */
-const UPDATES = [14, 7, 1];
 
-/** Whether an update's date has come since the weather was last asked for. Several dates still mean one update. */
-export const updateDue = (startDate: string, endDate: string, askedOn: string, today: string): boolean =>
-  today <= endDate &&
-  UPDATES.some((days) => {
-    const date = addDays(startDate, -days);
-    return askedOn < date && date <= today;
-  });
+/** Whether some of the trip is in the forecast's reach, and the weather was last asked for too long ago. */
+export const updateDue = (startDate: string, endDate: string, askedAt: Date, today: string, now: number): boolean =>
+  today <= endDate && startDate <= addDays(today, weatherProvider().daysAhead) && now - askedAt.getTime() >= FORECAST_FRESH;
 
 /**
  * Fetches the forecast for the days in range, and the usual weather for the days that don't have it yet.
@@ -26,16 +21,17 @@ export const updateDue = (startDate: string, endDate: string, askedOn: string, t
 export async function lookUpWeather(
   point: Point, timeZone: string, dates: string[], saved: SavedDay[], who: For, now = new Date(),
 ): Promise<{ days: SavedDay[] | null; failed: boolean }> {
+  const provider = weatherProvider();
   const today = todayIn(timeZone, now);
   // The provider counts from today in UTC, which can be a day behind the stay.
   const from = [today, todayIn("UTC", now)].sort()[0];
-  const near = dates.filter((d) => d >= today && d <= addDays(from, weatherProvider.daysAhead));
+  const near = dates.filter((d) => d >= today && d <= addDays(from, provider.daysAhead));
   const before = new Map(saved.map((d) => [d.date, d]));
   const without = dates.filter((d) => (before.get(d)?.usual?.humidity ?? null) === null);
 
   const [forecast, usual] = await Promise.allSettled([
-    near.length ? weatherProvider.forecast(point, timeZone, near[0], near.at(-1)!, who) : [],
-    without.length ? usualWeather(point, timeZone, without, today, who) : new Map<string, UsualDay>(),
+    near.length ? provider.forecast(point, timeZone, near[0], near.at(-1)!, who) : [],
+    without.length ? usualWeather(provider, point, timeZone, without, today, who) : new Map<string, UsualDay>(),
   ]);
   const failures = [forecast, usual].filter((r) => r.status === "rejected");
   for (const { reason } of failures) console.error("A weather lookup failed.", (reason as Error).message);
@@ -51,14 +47,14 @@ export async function lookUpWeather(
       return {
         date,
         usual: usuals.get(date) ?? before.get(date)?.usual ?? null,
-        forecast: fresh ? { ...fresh, fetchedAt } : before.get(date)?.forecast ?? null,
+        forecast: fresh ? { ...fresh, fetchedAt, by: provider.name } : before.get(date)?.forecast ?? null,
       };
     }),
   };
 }
 
 /** From the same dates in the last five complete years, with a few days either side. */
-async function usualWeather(point: Point, timeZone: string, dates: string[], today: string, who: For) {
+async function usualWeather(provider: WeatherProvider, point: Point, timeZone: string, dates: string[], today: string, who: For) {
   const yearOf = (date: string) => Number(date.slice(0, 4));
   const lastYear = yearOf(today) - 1;
   const past: DayWeather[][] = await Promise.all(
@@ -70,7 +66,7 @@ async function usualWeather(point: Point, timeZone: string, dates: string[], tod
         const from = addDays(yearsBefore(part[0], back), -EITHER_SIDE);
         const to = addDays(yearsBefore(part.at(-1)!, back), EITHER_SIDE);
         const yesterday = addDays(today, -1);
-        return from > yesterday ? [] : weatherProvider.past(point, timeZone, from, to < yesterday ? to : yesterday, who);
+        return from > yesterday ? [] : provider.past(point, timeZone, from, to < yesterday ? to : yesterday, who);
       });
     }),
   );
@@ -89,6 +85,7 @@ async function usualWeather(point: Point, timeZone: string, dates: string[], tod
       low,
       humidity: average(days.map((d) => d.humidity)),
       wind: average(days.map((d) => d.wind)),
+      by: provider.name,
       rainyDays: rain.length ? Math.round((rain.filter((mm) => mm >= RAINY).length / rain.length) * 100) : null,
     });
   }

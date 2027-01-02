@@ -1,5 +1,5 @@
 // The season, and the one line that describes a trip's weather. No screen, server or database code.
-import { addDays, longWeekday, weekday } from "./dates";
+import { addDays, longWeekday, today as todayAt, weekday } from "./dates";
 import type { SavedDay } from "./types";
 
 /** One day of a trip, with the latitude of that day's stay. */
@@ -93,12 +93,22 @@ function forecastLine(days: { date: string; forecast: Forecast }[], untilTheEnd:
   return `${start} ${what} likely ${when}.`;
 }
 
-/** The forecast once it covers at least half of the days that are left, and until then what is usual. */
-export function weatherLine(days: TripDay[], today: string): string {
+/** The providers of the days on show, for their credits. */
+export const weatherSources = (days: SavedDay[]) =>
+  [...new Set(days.map((d) => d.forecast ?? d.usual).filter((d) => d !== null).map((d) => d.by ?? "Open-Meteo"))];
+
+/** The forecast once it covers at least half of the days that are left, and until then what is usual.
+ * With "freshFrom", a forecast fetched before it says from which day it is, because it may not pass for a current one.
+ */
+export function weatherLine(days: TripDay[], today: string, freshFrom?: Date): string {
   const left = days.filter((d) => d.date >= today);
   const end = left.findIndex((d) => !d.saved?.forecast);
   const covered = (end === -1 ? left : left.slice(0, end)).map((d) => ({ date: d.date, forecast: d.saved!.forecast! }));
   const hasUsual = days.some((d) => d.saved?.usual);
-  if (covered.length && (covered.length * 2 >= left.length || !hasUsual)) return forecastLine(covered, covered.length === left.length, today);
+  if (covered.length && (covered.length * 2 >= left.length || !hasUsual)) {
+    const fetched = covered.map((d) => d.forecast.fetchedAt).sort()[0];
+    const old = freshFrom && new Date(fetched) < freshFrom;
+    return `${forecastLine(covered, covered.length === left.length, today)}${old ? ` Forecast from ${weekday(todayAt(new Date(fetched)))}.` : ""}`;
+  }
   return usualLine(days);
 }

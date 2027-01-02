@@ -31,7 +31,7 @@ export const Footer = () => (
       <div className="footer-end">
         <p>© {new Date().getFullYear()} Hollyassist</p>
         <p>
-          <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> · <a href="https://www.geoapify.com/">Powered by Geoapify</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+          <a href="https://www.visualcrossing.com/">Weather data provided by Visual Crossing Weather</a> and <a href="https://open-meteo.com/">Open-Meteo.com</a> · <a href="https://www.geoapify.com/">Powered by Geoapify</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
         </p>
       </div>
     </div>

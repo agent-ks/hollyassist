@@ -51,9 +51,11 @@ export type Family = {
 };
 
 /** Averages for that date in recent years. "rainyDays" is the percentage of past days with rain. */
-export type UsualDay = { high: number; low: number; humidity: number | null; wind: number | null; rainyDays: number | null };
+export type UsualDay = { high: number; low: number; humidity: number | null; wind: number | null; rainyDays: number | null; by?: string };
+/** "by" is the provider. Days saved before there were two don't say, and came from Open-Meteo. */
+export type ForecastDay = DayWeather & { fetchedAt: string; by?: string };
 /** The usual weather stays saved once there is a forecast, and is never shown as one. */
-export type SavedDay = { date: string; usual: UsualDay | null; forecast: (DayWeather & { fetchedAt: string }) | null };
+export type SavedDay = { date: string; usual: UsualDay | null; forecast: ForecastDay | null };
 /** "metres" and "seconds" are by car, unless "straight": then it is the straight-line distance, without a time. */
 export type SavedPlace = FoundPlace & { kind: string; metres: number; seconds: number | null; straight: boolean };
 

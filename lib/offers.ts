@@ -4,6 +4,7 @@ import { todayIn } from "./dates";
 import { readStays } from "./lookups";
 import type { Member } from "./session";
 import { askAbout, isAnswered, isListed, runRules, type Answer, type Ruled, type Suggestion } from "./suggestions";
+import { weatherSources } from "./weather-words";
 
 /** The answers this family may know about: its own, and those that added something to the shared list. */
 const MY_ANSWERS = "trip_id = $1 and (family_id is null or family_id = $2)";
@@ -36,8 +37,10 @@ export async function loadSuggestions(on: Db, me: Member) {
   // One item on the shared list is for everyone, so its quantity counts every family.
   const everyone = over ? [] : runRules(facts, total(families));
 
+  const credits = weatherSources(stays.flatMap((s) => s.weather?.days ?? []));
+
   return {
-    offers: mine.filter((r) => r.offer && !isListed(r, items) && !isAnswered(r, answers)).map(toSend),
+    offers: mine.filter((r) => r.offer && !isListed(r, items) && !isAnswered(r, answers)).map((r) => toSend(r, credits)),
     ask: (key: string, shared: boolean) => (over ? null : askAbout(key, shared ? everyone : mine)),
     rule: (key: string, shared: boolean) => (shared ? everyone : mine).find((r) => r.key === key && r.offer),
     isListed: (rule: Ruled, shared: boolean) => isListed(rule, shared ? items.filter((i) => i.shared) : items),
@@ -45,7 +48,8 @@ export async function loadSuggestions(on: Db, me: Member) {
   };
 }
 
-const toSend = ({ key, name, list, onGoing, onReturn, reason, forecast, source }: Ruled): Suggestion => ({ key, name, list, onGoing, onReturn, reason, forecast, source });
+const toSend = ({ key, name, list, onGoing, onReturn, reason, forecast, source }: Ruled, weather: string[]): Suggestion =>
+  ({ key, name, list, onGoing, onReturn, reason, forecast, source, credits: source === "weather" ? weather : [] });
 
 /** Saves one answer for a list. An item that was added stays added, and a second "No thanks" is final. */
 export const saveAnswer = (tx: Db, tripId: string, familyId: string | null, key: string, answer: Answer["answer"], onForecast: boolean) =>

@@ -2,9 +2,10 @@
 import { Freshness, WeatherCredits } from "@/components/credits";
 import { today, weekday } from "@/lib/dates";
 import { stayName } from "@/lib/describe";
+import { FORECAST_FRESH } from "@/lib/options";
 import { stayByDay } from "@/lib/stays";
 import type { SavedDay, Trip } from "@/lib/types";
-import { weatherLine, type TripDay } from "@/lib/weather-words";
+import { weatherLine, weatherSources, type TripDay } from "@/lib/weather-words";
 
 /** One line about the trip's weather. Null when there is nothing to show: no known stay, or the trip is over. */
 export function weatherSummary(trip: Trip): string | null {
@@ -20,7 +21,7 @@ export function weatherSummary(trip: Trip): string | null {
   const nothing = days.some((d) => d.saved) ? ""
     : states.includes("looking") ? "Looking up the weather…"
     : "The weather couldn’t be loaded.";
-  return [weatherLine(days, day), nothing].filter(Boolean).join(" ");
+  return [weatherLine(days, day, new Date(Date.now() - FORECAST_FRESH)), nothing].filter(Boolean).join(" ");
 }
 
 /** One row for each day, by stay. */
@@ -44,8 +45,8 @@ export function WeatherDays({ trip }: { trip: Trip }) {
           </section>
         );
       })}
-      <p className="quiet">“Usual” is the average around that date over the last five years. It is not a forecast.</p>
-      <WeatherCredits />
+      <p className="quiet">“Usual” is the average around that date over the last five years. It is not a forecast. Forecasts can be wrong, so check official warnings if your safety depends on the weather.</p>
+      <WeatherCredits sources={weatherSources(trip.stays.flatMap((s) => s.weather?.days ?? []))} />
     </>
   );
 }
