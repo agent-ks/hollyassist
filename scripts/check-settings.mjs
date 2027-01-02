@@ -19,11 +19,11 @@ async function checkGeoapify() {
   else console.warn("Geoapify couldn't be reached to check its key:", status);
 }
 
-/** Never stops the build: without a working key, the app uses another source or shows no weather. */
+/** Never stops the build: without a working key, the app works but shows no new weather. */
 async function checkWeather() {
   const key = process.env.VISUAL_CROSSING_API_KEY?.trim();
   const help = "See “Set up the weather” in docs/DEPLOY.md.";
-  if (!key) return console.warn(`VISUAL_CROSSING_API_KEY is not set, so weather comes from Open-Meteo, which is only for free apps. ${help}`);
+  if (!key) return console.warn(`VISUAL_CROSSING_API_KEY is not set, so weather is off. ${help}`);
   const url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/Sydney/today?${new URLSearchParams({ include: "days", elements: "tempmax", key })}`;
   const status = await fetch(url, { signal: AbortSignal.timeout(10_000) }).then((res) => res.status, () => 0);
   if (status === 200) console.log("Weather key works.");

@@ -111,8 +111,7 @@ again, and then remove the old one.
 **Set up the weather**
 
 Visual Crossing's free plan allows 1,000 records a day, and may be used by an app that sells something. A new week-long stay
-uses about 65 records, and each forecast update uses 1. Until you do this step, weather comes from Open-Meteo. That is only
-allowed while the app sells nothing, and it sometimes refuses calls from Vercel.
+uses about 65 records, and each forecast update uses 1. Without this key, the app works but can't look up any weather.
 
 Past the limit, Visual Crossing refuses calls for a while. Saved weather stays on the screen, and new stays say that the
 weather couldn't be loaded. Paying is a separate choice: their "Metered" plan was US$0.0001 a record after the first 1,000

@@ -2,7 +2,7 @@ import { callProvider } from "./call";
 import type { DayWeather, For, Point, WeatherProvider } from "./types";
 
 // https://open-meteo.com/en/docs. Free for non-commercial use, without a key. It counts addresses that
-// many sites share, such as Vercel's, together, so it can refuse calls. Only used until there is a Visual Crossing key.
+// many sites share, such as Vercel's, together, so it can refuse calls. Only used for development without a Visual Crossing key.
 const DAILY = ["temperature_2m_max", "temperature_2m_min", "precipitation_sum", "weather_code", "wind_speed_10m_max", "relative_humidity_2m_mean"];
 
 async function daily(purpose: string, api: string, fields: string[], point: Point, timeZone: string, from: string, to: string, who: For) {
