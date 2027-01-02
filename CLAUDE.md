@@ -9,8 +9,8 @@ language and give click-by-click steps for anything they must do themselves.
 - Prompts 1 to 5 and all of phase 2 are built, merged and online at
   <https://hollyassist-umber.vercel.app>. The owner is testing by hand, so expect corrections and small features.
 - The public website (W1 to W11, “Public website” in `REQUIREMENTS.md`) is at `/`, and the app starts at `/trips`.
-- Phase 3 (P3-R1 to P3-R8 in `REQUIREMENTS.md`) is built too. **Next:** help the owner check analytics on the live site and build a PostHog
-  dashboard (the end of P3-R8). Guide them one step at a time and wait for "done". For new requirements, use
+- Phase 3 (P3-R1 to P3-R8 in `REQUIREMENTS.md`) is built too, and analytics was checked on the live site. The owner
+  put off the PostHog dashboard: when they ask for it, follow `docs/DASHBOARD.md` one step at a time and wait for "done". For new requirements, use
   one pull request each: **stop after each one and ask the owner to approve and merge it before starting the next.**
 - The owner shouldn't have to repeat anything. Before asking them, look in `REQUIREMENTS.md`: "Where everything is" turns
   the words on a screen into a place, "Choices made" says what was already decided and why, and "Known gaps" lists what
